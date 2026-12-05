@@ -663,6 +663,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.add('-heal', target, target.getHealth, '[from] move: Healing Wish');
 					target.side.removeSlotCondition(target, 'healingwish');
 					target.lastMove = this.lastMove;
+					target.lastMoveSketch = target.lastMove;
 				} else {
 					target.switchFlag = true;
 				}
@@ -1092,7 +1093,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				const move = this.dex.getActiveMove('pursuit');
 				source.deductPP(move.id);
-				source.moveUsed(move, pokemon.position);
+				source.lastMove = move;
 				if (this.actions.useMove(move, source, { target: pokemon, sourceEffect: this.effectState.sourceEffect }) &&
 					source.getItem().isChoice) {
 					source.addVolatile('choicelock');

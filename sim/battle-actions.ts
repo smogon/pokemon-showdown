@@ -127,13 +127,16 @@ export class BattleActions {
 				let lastMoveSketch = null;
 				if (sourceEffect) {
 					if (this.battle.gen === 3) lastMoveSketch = oldActive.lastMoveSketch;
-					if (this.battle.gen === 4) lastMove = oldActive.lastMove;
+					if (this.battle.gen === 4) {
+						lastMove = oldActive.lastMove;
+						lastMoveSketch = oldActive.lastMoveSketch;
+					}
 				}
 				if (switchCopyFlag) {
 					pokemon.copyVolatileFrom(oldActive, switchCopyFlag);
 				}
-				if (lastMove) pokemon.lastMove = this.battle.lastMove;
-				if (lastMoveSketch) pokemon.lastMoveSketch = this.battle.lastMove;
+				if (lastMove) pokemon.lastMove = lastMove;
+				if (lastMoveSketch) pokemon.lastMoveSketch = lastMoveSketch;
 				oldActive.clearVolatile();
 			}
 		}
@@ -344,6 +347,8 @@ export class BattleActions {
 				if (!pokemon.deductPP(baseMove, null, target) && (move.id !== 'struggle')) {
 					this.battle.add('cant', pokemon, 'nopp', move);
 					this.battle.clearActiveMove(true);
+					// The Gen 4 no-PP script records the attempted move
+					if (this.battle.gen === 4) this.battle.lastMove = move;
 					pokemon.moveThisTurnResult = false;
 					return;
 				}
@@ -457,7 +462,9 @@ export class BattleActions {
 		if (sourceEffect && ['instruct', 'custapberry'].includes(sourceEffect.id)) sourceEffect = null;
 
 		let move = this.dex.getActiveMove(moveOrMoveName);
-		pokemon.lastMoveUsed = move;
+		if (!(this.battle.gen === 4 && target?.pursuitActivated)) {
+			pokemon.lastMoveUsed = move;
+		}
 		if (move.id === 'weatherball' && zMove) {
 			// Z-Weather Ball only changes types if it's used directly,
 			// not if it's called by Z-Sleep Talk or something.

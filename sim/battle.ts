@@ -391,7 +391,9 @@ export class Battle {
 	clearActiveMove(failed?: boolean) {
 		if (this.activeMove) {
 			if (!failed) {
-				this.lastMove = this.activeMove;
+				if (!(this.gen >= 3 && this.gen <= 4 && this.activeTarget?.pursuitActivated)) {
+					this.lastMove = this.activeMove;
+				}
 			} else if (this.activePokemon && this.gen >= 3 && this.gen <= 4) {
 				this.activePokemon.lastMove = null;
 			}
