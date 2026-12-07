@@ -23,6 +23,25 @@ describe('Illusion', () => {
 		assert.false.log(battle, '|-end|p1a: Zoroark|Illusion');
 	});
 
+	for (const format of ['[Gen 6] Custom Game', '[Gen 9 Champions] Custom Game']) {
+		it(`should clear the disguise on switch-out after Mega Evolution in ${format}`, () => {
+			battle = common.createBattle({ formatid: format + '@@@!Team Preview' }, [[
+				{ species: 'Charizard', ability: 'illusion', item: 'charizarditex', moves: ['splash'] },
+				{ species: 'Pikachu', moves: ['splash'] },
+			], [
+				{ species: 'Snorlax', moves: ['splash'] },
+			]]);
+			const charizard = battle.p1.active[0];
+			battle.makeChoices('move splash mega', 'auto');
+			assert.equal(charizard.ability, 'toughclaws');
+			assert.equal(charizard.illusion, battle.p1.pokemon[1]);
+
+			battle.makeChoices('switch 2', 'auto');
+			battle.makeChoices('switch 2', 'auto');
+			assert.log(battle, '|switch|p1a: Charizard|Charizard-Mega-X');
+		});
+	}
+
 	for (const disguised of [true, false]) {
 		it(`should ${disguised ? 'hide' : 'send'} Kyogre's forme regression after fainting ${disguised ? 'under Illusion' : 'undisguised'}`, () => {
 			const ability = disguised ? 'illusion' : 'pressure';
