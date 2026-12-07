@@ -799,7 +799,6 @@ export const Scripts: ModdedBattleScriptsData = {
 
 				// will definitely switch out at this point
 
-				oldActive.illusion = null;
 				this.battle.singleEvent('End', oldActive.getAbility(), oldActive.abilityState, oldActive);
 
 				// if a pokemon is forced out by Whirlwind/etc or Eject Button/Pack, it can't use its chosen move
