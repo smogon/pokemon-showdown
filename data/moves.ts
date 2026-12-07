@@ -8328,8 +8328,10 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				if (effect && (effect.id === 'zpower' || (effect as Move).isZ)) return damage;
 				if (target.hp !== target.maxhp) {
 					if (effect?.effectType === 'Move') {
-						if (effect.target !== 'allies') this.add('cant', target, 'move: Heal Block', effect);
-						return null;
+						if (effect.target !== 'allies') {
+							this.add('cant', target, 'move: Heal Block', effect);
+							return null;
+						}
 					} else if (effect?.effectType === 'Ability') {
 						if (source && source !== target) {
 							this.add('-block', target, 'move: Heal Block', effect, `[of] ${source}`);
