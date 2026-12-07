@@ -1247,6 +1247,7 @@ export class BattleActions {
 		move: ActiveMove, moveData: ActiveMove, isSecondary?: boolean, isSelf?: boolean
 	) {
 		let didAnything: number | boolean | null | undefined = damage.reduce(this.combineResults);
+		let stillOnFailure = false;
 		for (const [i, target] of targets.entries()) {
 			if (target === false) continue;
 			let hitResult;
@@ -1260,7 +1261,7 @@ export class BattleActions {
 				if (moveData.heal && !target.fainted) {
 					if (target.hp >= target.maxhp) {
 						this.battle.add('-fail', target, 'heal');
-						this.battle.attrLastMove('[still]');
+						stillOnFailure = true;
 						damage[i] = this.combineResults(damage[i], false);
 						didAnything = this.combineResults(didAnything, null);
 						continue;
@@ -1269,8 +1270,8 @@ export class BattleActions {
 					const d = this.battle.heal((this.battle.gen < 5 ? Math.floor : Math.round)(amount), target, source, move);
 					if (!d && d !== 0) {
 						if (d !== null) {
-							this.battle.add('-fail', source);
-							this.battle.attrLastMove('[still]');
+							this.battle.add('-fail', target);
+						stillOnFailure = true;
 						}
 						this.battle.debug('heal interrupted');
 						damage[i] = this.combineResults(damage[i], false);
@@ -1359,11 +1360,12 @@ export class BattleActions {
 			didAnything = this.combineResults(didAnything, didSomething);
 		}
 
-		if (!didAnything && didAnything !== 0 && !moveData.self && !moveData.selfdestruct) {
+		const failed = !didAnything && didAnything !== 0;
+		if (failed && !moveData.self && !moveData.selfdestruct) {
 			if (!isSelf && !isSecondary) {
 				if (didAnything === false) {
 					this.battle.add('-fail', source);
-					this.battle.attrLastMove('[still]');
+					stillOnFailure = true;
 				}
 			}
 			this.battle.debug('move failed because it did nothing');
@@ -1371,6 +1373,7 @@ export class BattleActions {
 			(this.battle.canSwitch(source.side) || move.id === 'revivalblessing')) {
 			source.switchFlag = move.id;
 		}
+		if (failed && stillOnFailure) this.battle.attrLastMove('[still]');
 
 		return damage;
 	}
