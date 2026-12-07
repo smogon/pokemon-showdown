@@ -5831,20 +5831,17 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1, reflectable: 1, heal: 1, allyanim: 1, metronome: 1 },
 		onHit(target, source) {
-			let success = false;
-			if (this.field.isTerrain('grassyterrain')) {
-				success = !!this.heal(this.modify(target.baseMaxhp, 0.667));
-			} else {
-				success = !!this.heal(Math.ceil(target.baseMaxhp * 0.5));
-			}
-			if (success && !target.isAlly(source)) {
-				target.staleness = 'external';
-			}
-			if (!success) {
-				this.add('-fail', target, 'heal');
+			const amount = this.field.isTerrain('grassyterrain') ?
+				this.modify(target.baseMaxhp, 0.667) : Math.ceil(target.baseMaxhp * 0.5);
+			const healed = this.heal(amount);
+			if (!healed) {
+				if (healed !== null) this.add('-fail', target, 'heal');
 				return this.NOT_FAIL;
 			}
-			return success;
+			if (!target.isAlly(source)) {
+				target.staleness = 'external';
+			}
+			return true;
 		},
 		target: "normal",
 		type: "Fairy",
@@ -8331,7 +8328,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				if (effect && (effect.id === 'zpower' || (effect as Move).isZ)) return damage;
 				if (target.hp !== target.maxhp) {
 					if (effect?.effectType === 'Move') {
-						this.add('cant', target, 'move: Heal Block', effect);
+						if (effect.target !== 'allies') this.add('cant', target, 'move: Heal Block', effect);
 						return null;
 					} else if (effect?.effectType === 'Ability') {
 						if (source && source !== target) {
@@ -8420,20 +8417,17 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1, reflectable: 1, distance: 1, heal: 1, allyanim: 1, metronome: 1, pulse: 1 },
 		onHit(target, source) {
-			let success = false;
-			if (source.hasAbility('megalauncher')) {
-				success = !!this.heal(this.modify(target.baseMaxhp, 0.75));
-			} else {
-				success = !!this.heal(Math.ceil(target.baseMaxhp * 0.5));
-			}
-			if (success && !target.isAlly(source)) {
-				target.staleness = 'external';
-			}
-			if (!success) {
-				this.add('-fail', target, 'heal');
+			const amount = source.hasAbility('megalauncher') ?
+				this.modify(target.baseMaxhp, 0.75) : Math.ceil(target.baseMaxhp * 0.5);
+			const healed = this.heal(amount);
+			if (!healed) {
+				if (healed !== null) this.add('-fail', target, 'heal');
 				return this.NOT_FAIL;
 			}
-			return success;
+			if (!target.isAlly(source)) {
+				target.staleness = 'external';
+			}
+			return true;
 		},
 		target: "any",
 		type: "Psychic",

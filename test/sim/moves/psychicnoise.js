@@ -36,4 +36,31 @@ describe('Psychic Noise', () => {
 		assert.false.fullHP(wynaut, `Wynaut should not be healed, because it is affected by Psychic Noise`);
 		assert.fullHP(blissey, `Blissey should be healed, because it is not affected by Psychic Noise`);
 	});
+
+	it('should report blocked Heal Pulse recovery only once', () => {
+		battle = common.createBattle({ gameType: 'doubles' }, [[
+			{ species: 'Mew', moves: ['healpulse'] },
+			{ species: 'Squirtle', moves: ['splash'] },
+		], [
+			{ species: 'Regieleki', moves: ['psychicnoise'] },
+			{ species: 'Magikarp', moves: ['splash'] },
+		]]);
+		battle.makeChoices('move healpulse -2, move splash', 'move psychicnoise 2, move splash');
+		assert.log(battle, '|cant|p1b: Squirtle|move: Heal Block|Heal Pulse');
+		assert.false.log(battle, '|-fail|');
+	});
+
+	it('should only report the overall failure when Lunar Blessing cannot heal anyone', () => {
+		battle = common.createBattle({ gameType: 'doubles' }, [[
+			{ species: 'Cresselia', moves: ['lunarblessing'] },
+			{ species: 'Squirtle', moves: ['splash'] },
+		], [
+			{ species: 'Regieleki', moves: ['psychicnoise'] },
+			{ species: 'Magikarp', moves: ['splash'] },
+		]]);
+		battle.makeChoices('move lunarblessing, move splash', 'move psychicnoise 2, move splash');
+		assert.false.fullHP(battle.p1.active[1]);
+		assert.false.log(battle, '|cant|');
+		assert.log(battle, '|-fail|p1a: Cresselia');
+	});
 });
