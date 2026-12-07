@@ -20954,9 +20954,10 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			},
 			onEnd(target) {
 				if (target && !target.fainted) {
+					this.add('-activate', target, '[from] move: Wish', '[wisher] ' + this.effectState.source.name);
 					const damage = this.heal(this.effectState.hp, target, target);
 					if (damage) {
-						this.add('-heal', target, target.getHealth, '[from] move: Wish', '[wisher] ' + this.effectState.source.name);
+						this.add('-heal', target, target.getHealth);
 					}
 				}
 			},
