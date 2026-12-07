@@ -286,7 +286,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Water') {
-				if (!this.heal(target.baseMaxhp / 4)) {
+				if (!this.heal(target.baseMaxhp / 4, target, target)) {
 					this.add('-immune', target, '[from] ability: Still Water');
 				}
 				return null;
@@ -959,7 +959,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onTryHit(pokemon, target, move) {
 			if (move.selfSwitch) {
 				this.add('-immune', pokemon, '[from] ability: Jello Body');
-				this.heal(target.baseMaxhp / 2);
+				this.heal(target.baseMaxhp / 2, pokemon, pokemon);
 				return null;
 			}
 		},

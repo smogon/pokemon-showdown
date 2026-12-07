@@ -8334,7 +8334,11 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 						this.add('cant', target, 'move: Heal Block', effect);
 						return null;
 					} else if (effect?.effectType === 'Ability') {
-						this.add('-block', target, 'move: Heal Block', effect);
+						if (source && source !== target) {
+							this.add('-block', target, 'move: Heal Block', effect, `[of] ${source}`);
+						} else {
+							this.add('-block', target, 'move: Heal Block', effect);
+						}
 					} else if (!(effect?.effectType === 'Item' && effect.isBerry)) {
 						this.add('-block', target, 'move: Heal Block');
 					}

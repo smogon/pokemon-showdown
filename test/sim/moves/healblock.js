@@ -61,6 +61,7 @@ describe('Heal Block', () => {
 		const hp = battle.p2.active[0].hp;
 		battle.makeChoices('move surf', 'move calmmind');
 		assert.equal(battle.p2.active[0].hp, hp);
+		assert.log(battle, '|-block|p2a: Quagsire|move: Heal Block|Water Absorb\n');
 	});
 
 	it('should prevent Leech Seed from healing HP', () => {

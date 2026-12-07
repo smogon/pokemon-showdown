@@ -336,7 +336,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		name: "Absorb Phys",
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Normal') {
-				if (!this.heal(target.baseMaxhp / 4)) {
+				if (!this.heal(target.baseMaxhp / 4, target, target)) {
 					this.add('-immune', target, '[from] ability: Absorb Phys');
 				}
 				return null;
@@ -2225,7 +2225,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			}
 		},
 		onEatItem(item, pokemon) {
-			this.heal(pokemon.baseMaxhp / 3);
+			this.heal(pokemon.baseMaxhp / 3, pokemon, pokemon);
 		},
 		flags: {},
 	},
@@ -2564,7 +2564,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		name: "See No Evil, Hear No Evil, Speak No Evil",
 		onTryHit(target, source, move) {
 			if (target !== source && move.flags['sound'] && target.species.id.startsWith('ogerponcornerstone')) {
-				if (!this.heal(target.baseMaxhp / 4)) {
+				if (!this.heal(target.baseMaxhp / 4, target, target)) {
 					this.add('-immune', target, '[from] ability: See No Evil, Hear No Evil, Speak No Evil');
 				}
 				return null;
@@ -2707,7 +2707,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				let didSomething = false;
 				switch (this.random(5)) {
 				case 0:
-					didSomething = !!this.heal(target.baseMaxhp / 4);
+					didSomething = !!this.heal(target.baseMaxhp / 4, target, target);
 					break;
 				case 1:
 					didSomething = !!this.boost({ spa: 1 }, target, target);
