@@ -62,6 +62,7 @@ describe('Heal Block', () => {
 		battle.makeChoices('move surf', 'move calmmind');
 		assert.equal(battle.p2.active[0].hp, hp);
 		assert.log(battle, '|-block|p2a: Quagsire|move: Heal Block|Water Absorb\n');
+		assert.false.log(battle, '|-immune|p2a: Quagsire');
 	});
 
 	it('should prevent Leech Seed from healing HP', () => {
@@ -75,6 +76,20 @@ describe('Heal Block', () => {
 		battle.makeChoices('move healblock', 'move leechseed');
 		assert.equal(battle.p2.active[0].hp, hp);
 		assert.notEqual(battle.p1.active[0].hp, battle.p1.active[0].maxhp);
+	});
+
+	it('should prevent a pending Wish from healing HP', () => {
+		battle = common.createBattle([[
+			{ species: 'Spiritomb', ability: 'pressure', moves: ['healblock', 'watergun'] },
+		], [
+			{ species: 'Deoxys', ability: 'pressure', moves: ['wish', 'splash'] },
+		]]);
+		battle.makeChoices('move watergun', 'move wish');
+		const deoxys = battle.p2.active[0];
+		const hp = deoxys.hp;
+		battle.makeChoices('move healblock', 'move splash');
+		assert.equal(deoxys.hp, hp);
+		assert.log(battle, '|-block|p2a: Deoxys|move: Heal Block\n');
 	});
 
 	it('should not prevent the target from using Z-Powered healing status moves or healing from Z Power', () => {

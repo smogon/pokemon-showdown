@@ -55,7 +55,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		inherit: true,
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === target.teraType) {
-				if (!this.heal(target.baseMaxhp / 4, target, target)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Dry Skin');
 				}
 				return null;
@@ -71,7 +71,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		inherit: true,
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === target.teraType) {
-				if (!this.heal(target.baseMaxhp / 4, target, target)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Earth Eater');
 				}
 				return null;
@@ -532,7 +532,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		inherit: true,
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === target.teraType) {
-				if (!this.heal(target.baseMaxhp / 4, target, target)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Volt Absorb');
 				}
 				return null;
@@ -543,7 +543,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		inherit: true,
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === target.teraType) {
-				if (!this.heal(target.baseMaxhp / 4, target, target)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Water Absorb');
 				}
 				return null;

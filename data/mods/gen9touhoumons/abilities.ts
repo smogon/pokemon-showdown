@@ -337,7 +337,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	healbydesire: {
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Ghost') {
-				if (!this.heal(target.baseMaxhp / 4, target, target)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Heal by Desire');
 				}
 				return null;

@@ -46,7 +46,7 @@ describe('Psychic Noise', () => {
 			{ species: 'Magikarp', moves: ['splash'] },
 		]]);
 		battle.makeChoices('move healpulse -2, move splash', 'move psychicnoise 2, move splash');
-		assert.log(battle, '|cant|p1b: Squirtle|move: Heal Block|Heal Pulse');
+		assert.log(battle, '|-block|p1b: Squirtle|move: Heal Block|Heal Pulse');
 		assert.false.log(battle, '|-fail|');
 	});
 

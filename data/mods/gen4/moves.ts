@@ -658,6 +658,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						this.add('-block', target, 'move: Heal Block');
 					}
 				}
+				return false;
 			},
 		},
 	},
