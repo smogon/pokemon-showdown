@@ -1271,7 +1271,7 @@ export class BattleActions {
 					if (!d && d !== 0) {
 						if (d !== null) {
 							this.battle.add('-fail', target);
-						stillOnFailure = true;
+							stillOnFailure = true;
 						}
 						this.battle.debug('heal interrupted');
 						damage[i] = this.combineResults(damage[i], false);
