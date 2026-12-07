@@ -20,15 +20,15 @@ export const RUBBA_DUB_SUB_MOVES: { [f: string]: string } = {
 	'pileoftrubbish': 'Mortal Spin',
 	'desktopini': 'Toxic',
 	'yvonneon': 'Sizzly Slide',
-	'chang21': 'Wish',
+	'cchang21': 'Wish',
 	'goodchap': 'Sketch',
 	'cat111ca': 'Giga Drain',
 	'dragonpheonix333': 'Tailwind',
 	'bloatationdevice': 'Rage Fist',
 	'mena': 'Wish',
 	'mafusimp': 'Thunder',
-	'awesomedude82': 'Synthesis',
-	'vishyfishy': 'Fishous Rend',
+	'awesomedoom82': 'Synthesis',
+	'vishyfishy': 'Fishious Rend',
 	'thehisuiregion': 'Jaw Lock',
 	'toxicariados': 'Toxic Thread',
 	'retrosquad': 'Thunder',
@@ -85,6 +85,15 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 					pokemon.baseMoveSlots[index] = pokemon.moveSlots[index] = { ...newSlot };
 				}
 			}
+		},
+	},
+	dynamaxclause: {
+		inherit: true,
+		onBegin() {
+			this.add('rule', 'Oops! All Petmodder!: All Pokemon are Petmodder formes.');
+		},
+		onBattleStart() {
+			this.add(`raw`, `<img src='https://cdn.discordapp.com/emojis/1269814686728327240.webp?size=480'>`);
 		},
 	},
 };
