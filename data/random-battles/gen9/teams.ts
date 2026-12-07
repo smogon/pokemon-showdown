@@ -137,7 +137,7 @@ const PRIORITY_POKEMON = [
 ];
 
 /** Pokemon who should never be in the lead slot */
-const NO_LEAD_POKEMON = [
+export const NO_LEAD_POKEMON = [
 	'dugtrio', 'gothitelle', 'ironthorns', 'kingambit', 'zacian', 'zaciancrowned', 'zamazenta', 'zamazentacrowned',
 ];
 const DOUBLES_NO_LEAD_POKEMON = [

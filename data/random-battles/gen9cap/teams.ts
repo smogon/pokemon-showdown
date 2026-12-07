@@ -1,9 +1,4 @@
-import { RandomTeams, type MoveCounter } from "../gen9/teams";
-
-/** Pokemon who should never be in the lead slot */
-const NO_LEAD_POKEMON = [
-	'Zacian', 'Zamazenta',
-];
+import { RandomTeams, NO_LEAD_POKEMON, type MoveCounter } from "../gen9/teams";
 
 export class RandomCAPTeams extends RandomTeams {
 	getCAPAbility(
@@ -304,7 +299,7 @@ export class RandomCAPTeams extends RandomTeams {
 			let set: RandomTeamsTypes.RandomSet;
 
 			if (leadsRemaining) {
-				if (NO_LEAD_POKEMON.includes(species.baseSpecies)) {
+				if (NO_LEAD_POKEMON.includes(species.id)) {
 					if (pokemon.length + leadsRemaining === this.maxTeamSize) continue;
 					set = this.randomCAPSet(species, teamDetails, false, isDoubles);
 					pokemon.push(set);
