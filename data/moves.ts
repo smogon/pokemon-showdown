@@ -8329,7 +8329,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				if (target.hp !== target.maxhp) {
 					if (effect?.effectType === 'Move') {
 						if (effect.target !== 'allies') {
-							this.add('cant', target, 'move: Heal Block', effect);
+							this.add('-block', target, 'move: Heal Block', effect);
 							return null;
 						}
 					} else if (effect?.effectType === 'Ability') {

@@ -640,9 +640,23 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			inherit: true,
 			onResidualOrder: 10,
 			onResidualSubOrder: 17,
-			onTryHeal(damage, pokemon, source, effect) {
-				if (effect && (effect.id === 'drain' || effect.id === 'leechseed' || effect.id === 'wish')) {
-					return false;
+			onTryHeal(damage, target, source, effect) {
+				if (!effect || !['drain', 'leechseed', 'wish'].includes(effect.id)) return;
+				if (target.hp !== target.maxhp) {
+					if (effect?.effectType === 'Move') {
+						if (effect.target !== 'allies') {
+							this.add('-block', target, 'move: Heal Block', effect);
+							return null;
+						}
+					} else if (effect?.effectType === 'Ability') {
+						if (source && source !== target) {
+							this.add('-block', target, 'move: Heal Block', effect, `[of] ${source}`);
+						} else {
+							this.add('-block', target, 'move: Heal Block', effect);
+						}
+					} else if (!(effect?.effectType === 'Item' && effect.isBerry)) {
+						this.add('-block', target, 'move: Heal Block');
+					}
 				}
 			},
 		},
