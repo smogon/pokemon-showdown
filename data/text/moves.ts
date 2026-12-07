@@ -7605,8 +7605,7 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 			shortDesc: "Next turn, heals 50% of the recipient's max HP.",
 		},
 
-		activate: "  {NICKNAME}'s wish came true!",
-		heal: "  {NICKNAME}'s wish came true!", // backwards compatibility
+		heal: "  {NICKNAME}'s wish came true!",
 	},
 	withdraw: {
 		name: "Withdraw",

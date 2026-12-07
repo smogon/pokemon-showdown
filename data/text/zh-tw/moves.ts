@@ -3260,6 +3260,7 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 
 		start: "  {POKEMON}的回復行為被封住了！",
 		end: "  {POKEMON}的回復封鎖效果消失了！",
+		block: "  {POKEMON}的回復行為被封住了！",
 		cant: "{POKEMON}因回復封鎖而無法使出{MOVE}！",
 		fail: "  但是，對{POKEMON}沒有效果！",
 	},

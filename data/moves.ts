@@ -8333,9 +8333,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 					if (effect?.effectType === 'Move') {
 						this.add('cant', target, 'move: Heal Block', effect);
 						return null;
-					} else if (effect?.effectType !== 'Item') {
+					} else if (effect?.effectType === 'Ability') {
 						this.add('-block', target, 'move: Heal Block', effect);
-					} else if (!effect.isBerry) {
+					} else if (!(effect?.effectType === 'Item' && effect.isBerry)) {
 						this.add('-block', target, 'move: Heal Block');
 					}
 				}
@@ -20954,10 +20954,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			},
 			onEnd(target) {
 				if (target && !target.fainted) {
-					this.add('-activate', target, '[from] move: Wish', '[wisher] ' + this.effectState.source.name);
 					const damage = this.heal(this.effectState.hp, target, target);
 					if (damage) {
-						this.add('-heal', target, target.getHealth);
+						this.add('-heal', target, target.getHealth, '[from] move: Wish', '[wisher] ' + this.effectState.source.name);
 					}
 				}
 			},
