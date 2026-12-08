@@ -73,3 +73,8 @@ local_settings.py
 pip-log.txt
 # redis dumps
 *.rdb
+
+# AMC quiz mod: problem data and release files are not committed (see AMC-QUIZ.md)
+/data/amc/
+/amc-data.zip
+/*.patch

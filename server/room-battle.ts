@@ -21,6 +21,7 @@ import type { RoomSettings } from './rooms';
 import type { BestOfGame } from './room-battle-bestof';
 import type { GameTimerSettings } from '../sim/dex-formats';
 import type { LadderRating } from './ladders';
+import * as QuizGate from './quiz-gate';
 
 type ChannelIndex = 0 | 1 | 2 | 3 | 4;
 export type PlayerIndex = 1 | 2 | 3 | 4;
@@ -115,6 +116,11 @@ export class RoomBattlePlayer extends RoomGamePlayer<RoomBattle> {
 	 * in which case players will need to bring their own team.
 	 */
 	hasTeam: boolean;
+	/** Quiz Gate: question the player must answer before their move is committed */
+	quiz: QuizGate.PendingQuiz | null = null;
+	/** Quiz Gate: problems already asked this battle (no repeats) and the running log for the review */
+	quizAsked = new Set<string>();
+	quizLog: QuizGate.QuizLogEntry[] = [];
 	constructor(user: User | string | null, game: RoomBattle, num: PlayerIndex) {
 		super(user, game, num);
 		if (typeof user === 'string') user = null;
@@ -450,7 +456,7 @@ export class RoomBattleTimer {
 			if (player.eliminated) continue;
 			if (player.turnSecondsLeft > 0) continue;
 			if (this.settings.timeoutAutoChoose && player.secondsLeft > 0 && player.knownActive) {
-				void this.battle.stream.write(`>${player.slot} default`);
+				if (!this.battle.quizTimeout(player)) void this.battle.stream.write(`>${player.slot} default`);
 				didSomething = true;
 			} else {
 				this.battle.forfeitPlayer(player, ' lost due to inactivity.');
@@ -636,11 +642,122 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
 			player.sendRoom(`|error|[Invalid choice] Sorry, too late to make a different move; the next turn has already started`);
 			return;
 		}
+		if (this.quizEnabled() && QuizGate.isMoveRequest(request.request) && QuizGate.choiceHasMove(choice)) {
+			if (this.startQuiz(player, choice, request.rqid)) return;
+		}
 		request.isWait = true;
 		request.choice = choice;
 
 		void this.stream.write(`>${player.slot} ${choice}`);
 	}
+
+	// ---- Quiz Gate ----------------------------------------------------
+
+	quizEnabled() {
+		return (Config as any).quizgate !== false;
+	}
+	/** Returns true if a question was opened (the move is held); false means "no quiz, commit the move normally". */
+	startQuiz(player: RoomBattlePlayer, choice: string, rqid: number): boolean {
+		if (player.quiz) {
+			// Same question stays up (no rerolling an easy one); just remember the newer choice.
+			player.quiz.choice = choice;
+			player.sendRoom(`|error|You already have a question pending! Use /answer [A-E] or /skip.`);
+			return true;
+		}
+		let question, html;
+		const seconds = Number((Config as any).quizseconds) || QuizGate.QUIZ_SECONDS;
+		try {
+			question = QuizGate.pickQuestion(player.id, player.quizAsked);
+			html = QuizGate.renderQuestion(question, seconds, QuizGate.getLevel(player.id));
+		} catch (err: any) {
+			console.error(`[quizgate] could not load a question: ${err.message}`);
+			player.sendRoom(`|error|Quiz data is missing on this server (data/amc), so your move goes through. Tell the host.`);
+			return false;
+		}
+		player.quiz = {
+			choice, rqid, question,
+			timeout: setTimeout(() => this.resolveQuiz(player, ''), seconds * 1000),
+		};
+		player.sendRoom(`|html|${html}`);
+		return true;
+	}
+	clearQuiz(player: RoomBattlePlayer) {
+		if (player.quiz?.timeout) clearTimeout(player.quiz.timeout);
+		player.quiz = null;
+	}
+	override answer(user: User, data: string) {
+		const player = this.playerTable[user.id];
+		if (!player) return;
+		if (!player.quiz) {
+			player.sendRoom(`|error|You don't have a question pending. Pick a move first!`);
+			return;
+		}
+		const letter = QuizGate.parseAnswer(data);
+		if (letter === null) {
+			player.sendRoom(`|error|Answer with a letter A-E, like /answer C (or /skip).`);
+			return;
+		}
+		this.resolveQuiz(player, letter);
+	}
+	/** letter: 'A'-'E' for an answer, '' for blank/timeout */
+	resolveQuiz(player: RoomBattlePlayer, letter: string) {
+		const quiz = player.quiz;
+		if (!quiz) return;
+		this.clearQuiz(player);
+		const request = player.request;
+		if (this.ended || this.frozen || quiz.rqid !== request.rqid || request.isWait !== false) return;
+		if (this.players.every(p => !!p.request.isWait)) return; // too late
+
+		let finalChoice = quiz.choice;
+		if (letter && QuizGate.isCorrect(quiz.question, letter)) {
+			player.quizLog.push({ q: quiz.question, picked: letter, outcome: 'correct' });
+			player.sendRoom(`|html|<b>✅ Correct!</b> Your move goes through.`);
+		} else {
+			player.quizLog.push({ q: quiz.question, picked: letter, outcome: letter ? 'wrong' : 'blank' });
+			finalChoice = QuizGate.randomMoveChoice(request.request) || quiz.choice;
+			if (letter) {
+				const stat = QuizGate.pickBoostStat();
+				void this.stream.write(`>quizresult ${player.slot} wrong ${stat}`);
+			} else {
+				void this.stream.write(`>quizresult ${player.slot} blank`);
+			}
+		}
+		request.isWait = true;
+		request.choice = finalChoice;
+		void this.stream.write(`>${player.slot} ${finalChoice}`);
+	}
+	override quizReview(user: User) {
+		const player = this.playerTable[user.id];
+		if (!player) return;
+		player.sendRoom(`|html|${QuizGate.renderReview(player.quizLog)}`);
+	}
+	sendQuizReviews() {
+		if (!this.quizEnabled()) return;
+		for (const player of this.players) {
+			this.clearQuiz(player);
+			if (player.quizLog.length) player.sendRoom(`|html|${QuizGate.renderReview(player.quizLog)}`);
+		}
+	}
+	/**
+	 * Called by the turn timer instead of `default`. Returns true if handled.
+	 * Timeout = random move, no boost.
+	 */
+	quizTimeout(player: RoomBattlePlayer): boolean {
+		if (!this.quizEnabled()) return false;
+		if (player.quiz) {
+			this.resolveQuiz(player, '');
+			return true;
+		}
+		if (!QuizGate.isMoveRequest(player.request.request)) return false;
+		const choice = QuizGate.randomMoveChoice(player.request.request);
+		if (!choice) return false;
+		void this.stream.write(`>quizresult ${player.slot} blank`);
+		player.request.isWait = true;
+		player.request.choice = choice;
+		void this.stream.write(`>${player.slot} ${choice}`);
+		return true;
+	}
+
 	override undo(user: User, data: string) {
 		const player = this.playerTable[user.id];
 		const [, rqid] = data.split('|', 2);
@@ -804,6 +921,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
 				request.choice = '';
 			} else if (lines[2].startsWith(`|request|`)) {
 				this.rqid++;
+				if (player) this.clearQuiz(player);
 				const request = JSON.parse(lines[2].slice(9));
 				request.rqid = this.rqid;
 				const requestJSON = JSON.stringify(request);
@@ -844,6 +962,7 @@ export class RoomBattle extends RoomGame<RoomBattlePlayer> {
 	end(winnerName: unknown) {
 		if (this.ended) return;
 		this.setEnded();
+		this.sendQuizReviews();
 		// Declare variables here in case we need them for non-rated battles logging.
 		let p1score = 0.5;
 		const winnerid = toID(winnerName);

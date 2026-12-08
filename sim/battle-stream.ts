@@ -190,6 +190,10 @@ export class BattleStream extends Streams.ObjectReadWriteStream<string> {
 				this.battle!.add('', '<<< error: ' + e.message);
 			}
 			break;
+		case 'quizresult':
+			this.quizresult(message);
+			this.battle!.inputLog.push(`>quizresult ${message}`);
+			break;
 		case 'requestlog':
 			this.push(`requesteddata\n${this.battle!.inputLog.join('\n')}`);
 			break;
@@ -215,6 +219,35 @@ export class BattleStream extends Streams.ObjectReadWriteStream<string> {
 		default:
 			throw new Error(`Unrecognized command ">${type} ${message}"`);
 		}
+	}
+	/**
+	 * Quiz Gate: `>quizresult p1 wrong atk` / `>quizresult p1 blank`
+	 * p1 is the player who answered. On "wrong", their opponent's active Pokemon gets +1 in the given stat.
+	 */
+	quizresult(message: string) {
+		const battle = this.battle!;
+		const [slot, outcome, stat] = message.trim().split(/\s+/);
+		const sideIndex = parseInt(slot.slice(1)) - 1;
+		const side = battle.sides[sideIndex];
+		if (!side) return;
+		if (outcome === 'blank') {
+			battle.add('-message', `${side.name} didn't answer in time! A random move was used.`);
+			return;
+		}
+		if (outcome !== 'wrong') return;
+		const names: Record<string, string> = { atk: 'Attack', def: 'Defense', spa: 'Sp. Atk', spd: 'Sp. Def' };
+		if (!names[stat]) {
+			battle.add(`||<<< Error: Invalid quizresult stat "${stat}" (only atk, def, spa, spd)`);
+			return;
+		}
+		const foe = battle.sides[sideIndex % 2 === 0 ? 1 : 0];
+		const target = foe?.active.find(p => p && !p.fainted);
+		if (!target) {
+			battle.add('-message', `${side.name} got the answer wrong! A random move was used.`);
+			return;
+		}
+		battle.add('-message', `${side.name} got the answer wrong! A random move was used, and ${foe.name}'s ${target.name} gets +1 ${names[stat]}!`);
+		battle.boost({ [stat]: 1 } as SparseBoostsTable, target);
 	}
 	editbattle(target: string) {
 		const battle = this.battle!;

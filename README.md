@@ -1,99 +1,72 @@
-Pokémon Showdown
-========================================================================
+# AMC Showdown
 
-Navigation: [Website][1] | **Server repository** | [Client repository][2] | [Dex repository][3]
+**Pokémon Showdown, but every move has to be earned by solving a real AMC problem.**
 
-  [1]: http://pokemonshowdown.com/
-  [2]: https://github.com/smogon/pokemon-showdown-client
-  [3]: https://github.com/Zarel/Pokemon-Showdown-Dex
+Pick a move and a problem from the AMC 8, 10 or 12 appears. Get it right and your move goes through. Get it wrong and
+a random move is used instead, and your opponent gets a stat boost. It started as a dumb idea and turned into a
+surprisingly good way to practice contest math.
 
-[![Build Status](https://github.com/smogon/pokemon-showdown/workflows/Node.js%20CI/badge.svg)](https://github.com/smogon/pokemon-showdown/actions?query=workflow%3A%22Node.js+CI%22)
-[![Dependency Status](https://img.shields.io/librariesio/github/smogon/pokemon-showdown)](https://libraries.io/github/smogon/pokemon-showdown)
+> Unofficial fan project. Not affiliated with Nintendo, The Pokémon Company, Smogon, the MAA, or AoPS.
 
+## How a turn works
 
-Introduction
-------------------------------------------------------------------------
+| You...                                          | What happens                                                                              |
+|-------------------------------------------------|-------------------------------------------------------------------------------------------|
+| Answer right (`/answer C`)                      | Your move goes through                                                                    |
+| Answer wrong                                    | A random legal move is used, and **your opponent** gets +1 to a random Atk / Def / SpA / SpD |
+| `/skip`, an empty `/answer`, or time runs out   | Random legal move, no boost                                                               |
 
-Pokémon Showdown is many things:
+Switching Pokémon is never gated, only moves. You get 45 seconds per problem (configurable).
 
-- A **website** you can use for Pokémon battling
+## Features
+- **Real contest problems**: about 3,100 from AMC 8 (1985-2026), AMC 10 (2000-2025, with gaps) and AMC 12 (2008-2025),
+  shown as images so the math and diagrams look exactly as published.
+- **Pick your difficulty**: `/quizlevel 8|10|12|mix`, per player, so a friend on AMC 8 can battle you on AMC 12.
+- **Study mode built in**: no repeats within a battle, and when it ends you get a review of every problem, your answer,
+  the right answer, and a link to the worked solutions on the AoPS Wiki (`/quizreview` also works mid-battle).
+- **Server-side only**: nothing to install for players. The normal Showdown client works, and the official client
+  supplies all the sprites.
+- **Fails safe**: if the problem data is missing, the server logs an error and lets moves through.
 
-  - http://pokemonshowdown.com/
+## Quick start
+    git clone <this repo> && cd <repo>
+    npm install
+    cp config/config-example.js config/config.js      # PowerShell: Copy-Item config\config-example.js config\config.js
+    # add the problem data (next section), then:
+    node pokemon-showdown start --no-security          # --no-security is for local play only
+Open `https://play.pokemonshowdown.com/~~localhost:8000`, challenge a second window, and pick a move.
+Needs Node.js 22.18 or newer. Settings (`quizgate`, `quizseconds`, `quizlevel`) are in `config/config-example.js`.
 
-- A **JavaScript library** for simulating Pokémon battles and getting Pokédex data
+## About the problem data
+The AMC problems are © the Mathematical Association of America, so **the images are not in this repo**. They are
+generated from the Toomates Colección compendium PDFs (`ALLAMC8.pdf`, `ALLAMC10.pdf`, `ALLAMC12.pdf`) by the scripts in
+[`tools/amc-importer/`](tools/amc-importer). Setup steps are in [AMC-QUIZ.md](AMC-QUIZ.md).
 
-  - [sim/README.md](./sim/README.md)
+## How the PDF cropper works
+The PDFs are web printouts and old booklets where the math is embedded as pictures, so plain text extraction loses
+every number and answer choice. Instead the importer crops each problem out as an image, so there is no transcription
+and diagrams survive. The short version:
 
-- Some **command-line tools** for simulating Pokémon battles (which can be used in non-JavaScript programs)
+1. Find each problem's top (its "Problem N" heading) and bottom (its "Solution" link) from the PDF's text and link
+   positions, and stitch the pieces together when a problem spans a page break.
+2. Split the stream of problems into exams wherever the numbering restarts at 1, then name each exam by majority vote
+   of its page footers and links. Every exam must come out as exactly 25 problems in order.
+3. For typeset booklets, find problems by their numbers (1., 2., 3., ...) accepted strictly in sequence.
+4. Read the answer keys by position and by order, never by trusting the printed digits.
 
-  - [COMMANDLINE.md](./COMMANDLINE.md)
+The full write-up is in [`tools/amc-importer/ALGORITHM.md`](tools/amc-importer/ALGORITHM.md).
 
-- A **web API** for the web site for Pokémon battling
+## What the mod changes
+| File | Change |
+|---|---|
+| `server/quiz-gate.ts` | New: problem bank, levels, picking, answer parsing, random-legal-move builder, rendering |
+| `server/room-battle.ts` | The gate in `choose()`, `/answer`, per-player history, timeout, review, turn-timer hook |
+| `sim/battle-stream.ts` | `>quizresult` command: public battle-log message and the stat boost (replay-safe) |
+| `server/chat-commands/core.ts` | `/answer`, `/skip`, `/quizlevel`, `/quizreview` |
 
-  - [pokemon-showdown-client: WEB-API.md](https://github.com/smogon/pokemon-showdown-client/blob/master/WEB-API.md)
+Showdown's original README is kept as [README-showdown.md](README-showdown.md).
 
-- A **game server** for hosting your own Pokémon Showdown community and game modes
-
-  - [server/README.md](./server/README.md)
-
-Pokémon Showdown simulates singles, doubles and triples battles in all the games out so far (Generations 1 through 9).
-
-
-Documentation quick links
-------------------------------------------------------------------------
-
-* [PROTOCOL.md][4] - How the client and server communicate with each other.
-* [sim/SIM-PROTOCOL.md][5] - The part of the protocol used for battles and battle messages.
-* [CONTRIBUTING.md][6] - Useful code standards to understand if you want to send pull requests to PS (not necessary if you're just using the code and not planning to contribute back).
-* [ARCHITECTURE.md][7] - A high-level overview of how the code works.
-* [Bot FAQ][8] - An FAQ compiled by Kaiepi regarding making Pokemon Showdown bots - mainly chatbots and battle bots.
-
-  [4]: ./PROTOCOL.md
-  [5]: ./sim/SIM-PROTOCOL.md
-  [6]: ./CONTRIBUTING.md
-  [7]: ./ARCHITECTURE.md
-  [8]: https://gist.github.com/Kaiepi/becc5d0ecd576f5e7733b57b4e3fa97e
-
-
-Community
-------------------------------------------------------------------------
-
-PS has a built-in chat service. Join our main server to talk to us!
-
-You can also visit the [Pokémon Showdown forums][9] for discussion and help.
-
-  [9]: https://www.smogon.com/forums/forums/pok%C3%A9mon-showdown.209/
-
-If you'd like to contribute to programming and don't know where to start, feel free to check out [Ideas for New Developers][10].
-
-  [10]: https://github.com/smogon/pokemon-showdown/issues/2444
-
-
-License
-------------------------------------------------------------------------
-
-Pokémon Showdown's server is distributed under the terms of the [MIT License][11].
-
-  [11]: ./LICENSE
-
-
-Credits
-------------------------------------------------------------------------
-
-Owner
-
-- Guangcong Luo [Zarel] - Development, Design, Sysadmin
-
-Staff
-
-- Andrew Werner [HoeenHero] - Development
-- Annika L. [Annika] - Development
-- Chris Monsanto [chaos] - Development, Sysadmin
-- Kris Johnson [dhelmise] - Development
-- Leonard Craft III [DaWoblefet] - Research (game mechanics)
-- Mathieu Dias-Martins [Marty-D] - Research (game mechanics), Development
-- Mia A [Cassiopeia] - Development
-
-Contributors
-
-- See http://pokemonshowdown.com/credits
+## Credits and license
+Code: MIT, same as Pokémon Showdown (see `LICENSE`). Problems: © MAA (AMC contests); solutions are on the AoPS Wiki;
+the source compendiums are by Gerard Romo Garrido (Toomates Colección, CC BY-NC 4.0). Keep this project
+**non-commercial**.

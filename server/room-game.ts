@@ -293,6 +293,10 @@ export abstract class RoomGame<PlayerClass extends RoomGamePlayer = RoomGamePlay
 	 * instead of making your own commands.
 	 */
 	choose?(user: User, text: string): void;
+	/** Quiz Gate: called when a user uses /answer [text] */
+	answer?(user: User, text: string): void;
+	/** Quiz Gate: called by /quizreview */
+	quizReview?(user: User): void;
 
 	/**
 	 * Called when a user uses /undo [text]

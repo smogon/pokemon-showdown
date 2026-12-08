@@ -13,6 +13,7 @@
  * @license MIT
  */
 
+import * as QuizGate from '../quiz-gate';
 import { Utils, ProcessManager } from '../../lib';
 import type { UserSettings } from '../users';
 import type { GlobalPermission, RoomPermission } from '../user-groups';
@@ -1130,6 +1131,42 @@ export const commands: Chat.ChatCommands = {
 	choosehelp: [
 		`/choose [text] - Make a choice for the currently active game.`,
 	],
+
+	answer(target, room, user) {
+		room = this.requireRoom();
+		if (!room.game) throw new Chat.ErrorMessage(this.TL`This room doesn't have an active game.`);
+		if (!room.game.answer) throw new Chat.ErrorMessage(`This game doesn't use /answer`);
+		room.game.answer(user, target);
+	},
+	answerhelp: [
+		`/answer [A-E] - Answer the quiz question blocking your move. /skip (or an empty /answer) gives up: random move, no penalty boost for the opponent.`,
+	],
+	quizlevel(target, room, user) {
+		const level = QuizGate.parseLevel(target);
+		if (!level) {
+			return this.sendReply(`Your quiz difficulty is ${QuizGate.levelName(QuizGate.getLevel(user.id))}. Usage: /quizlevel 8, 10, 12, or mix`);
+		}
+		let n = 0;
+		try {
+			n = QuizGate.questionCount(level);
+		} catch {}
+		QuizGate.setLevel(user.id, level);
+		this.sendReply(`Quiz difficulty set to ${QuizGate.levelName(level)}${n ? ` (${n} problems)` : ``}. It applies from your next question.`);
+	},
+	quizlevelhelp: [
+		`/quizlevel [8|10|12|mix] - Choose which AMC contest your battle questions come from. AMC 8 is the easiest, AMC 12 the hardest.`,
+	],
+	quizreview(target, room, user) {
+		room = this.requireRoom();
+		if (!room.game?.quizReview) throw new Chat.ErrorMessage(`There's no quiz to review in this room.`);
+		room.game.quizReview(user);
+	},
+	quizreviewhelp: [
+		`/quizreview - In a battle, shows every problem you've been asked so far, your answers, and links to the worked solutions. It also appears automatically when the battle ends.`,
+	],
+	skip(target, room, user) {
+		this.parse('/answer');
+	},
 
 	mv: 'move',
 	attack: 'move',
