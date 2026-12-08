@@ -164,7 +164,7 @@ export class RandomHallo extends RandomTeams {
 		const typeDoubleWeaknesses: { [k: string]: number } = {};
 		const teamDetails: RandomTeamsTypes.TeamDetails = {};
 
-		let pokemonList = Object.keys(this.randomSets);
+		const pokemonList = Object.keys(this.randomSets);
 		const [pokemonPool, baseSpeciesPool] = this.getPokemonPool(type, pokemon, isMonotype, pokemonList);
 		const petmodderPool = oopsAllPetmodder ? pokemonList.filter(s => s.startsWith('petmodder')) : [];
 
