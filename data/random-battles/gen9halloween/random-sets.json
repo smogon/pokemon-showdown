@@ -4,7 +4,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam", "Slack Off"],
+				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam"],
 				"abilities": ["Magic Guard"],
 				"items": ["Life Orb"]
 			}
@@ -15,7 +15,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam", "Slack Off"],
+				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam"],
 				"abilities": ["Fluffy"],
 				"items": ["Leftovers"]
 			}
@@ -26,7 +26,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam", "Slack Off"],
+				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam"],
 				"abilities": ["Intimidate"],
 				"items": ["Leftovers"]
 			}
@@ -37,7 +37,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam", "Slack Off"],
+				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam"],
 				"abilities": ["No Guard"],
 				"items": ["Leftovers"]
 			}
@@ -114,7 +114,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Draining Kiss", "Work Up", "Hyper Voice"],
+				"movepool": ["Draining Kiss", "Earth Power", "Hyper Voice"],
 				"abilities": ["Adaptability"],
 				"items": ["Pixie Plate"]
 			}
