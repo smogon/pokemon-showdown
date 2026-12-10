@@ -748,12 +748,13 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		desc: `Anything directly hackable onto a set (EVs, IVs, forme, ability, item, and move) and is usable in local battles is allowed.`,
 		mod: 'champions',
 		ruleset: [
-			'-Nonexistent', 'Adjust Level = 50', 'Species Clause', 'Item Clause = 1', 'Min Team Size = 6', 'OHKO Clause', 'Evasion Clause', 'Forme Clause', 'Team Preview',
-			'Cancel Mod', 'Sleep Moves Clause', 'Endless Battle Clause', 'EV Limit = 192',
+			'-Nonexistent', 'Adjust Level = 50', 'Min Team Size = 6', 'OHKO Clause', 'Evasion Clause', 'Forme Clause', 'Team Preview',
+			'Cancel Mod', 'Sleep Moves Clause', 'Endless Battle Clause', 'EV Limit = 192', 'Hackmons Forme Legality',
 		],
 		banlist: [
-			'Regigigas', 'Contrary', 'Huge Power', 'Illusion', 'Innards Out', 'Moody', 'Parental Bond', 'Poison Heal', 'Pure Power', 'Shadow Tag', 'Spicy Spray', 'Stakeout', 'Water Bubble',
-			'Gengarite', 'King\'s Rock', 'Baton Pass', 'Belly Drum', 'Ceaseless Edge', 'Electrify', 'Imprison', 'Last Respects', 'Revival Blessing', 'Shed Tail', 'Shell Smash', 'Substitute',
+			'Regigigas', 'Contrary', 'Huge Power', 'Illusion', 'Innards Out', 'Moody', 'Parental Bond', 'Poison Heal', 'Pure Power', 'Shadow Tag', 'Simple', 'Spicy Spray', 'Stakeout',
+			'Water Bubble', 'Gengarite', 'King\'s Rock', 'Baton Pass', 'Belly Drum', 'Ceaseless Edge', 'Electrify', 'Imprison', 'Last Respects', 'Revival Blessing', 'Shed Tail',
+			'Shell Smash', 'Substitute',
 		],
 	},
 	{
