@@ -1669,11 +1669,12 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 		ruleset: ['OM Unobtainable Moves'],
 		checkCanLearn(move, species, setSources, set) {
 			const nonstandard = move.isNonstandard === 'Past' && !this.ruleTable.has('natdexmod');
+			const champions = this.dex.currentMod.includes('champions');
 			if (!nonstandard && !move.isZ && !move.isMax && !this.ruleTable.isRestricted(`move:${move.id}`)) {
 				const speciesTypes: string[] = [];
 				const moveTypes: string[] = [];
 				// BDSP can't import Pokemon from Home, so it shouldn't grant moves from archaic species types
-				const minObtainableSpeciesGen = this.dex.currentMod === 'gen8bdsp' ||
+				const minObtainableSpeciesGen = champions || this.dex.currentMod === 'gen8bdsp' ||
 					(this.dex.gen === 9 && !this.ruleTable.has('natdexmod')) ?
 					this.dex.gen : species.gen;
 				for (let i = this.dex.gen; i >= minObtainableSpeciesGen && i >= move.gen; i--) {
@@ -1681,7 +1682,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 					moveTypes.push(dex.moves.get(move.name).type);
 
 					const pokemon = dex.species.get(species.name);
-					if (pokemon.forme || pokemon.otherFormes) {
+					if (!champions && (pokemon.forme || pokemon.otherFormes)) {
 						const baseSpecies = dex.species.get(pokemon.baseSpecies);
 						const originalForme = dex.species.get(pokemon.changesFrom || pokemon.name);
 						speciesTypes.push(...originalForme.types);
@@ -1701,11 +1702,13 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 						speciesTypes.push(...pokemon.types);
 					}
 
-					let prevo = pokemon.prevo;
-					while (prevo) {
-						const prevoSpecies = dex.species.get(prevo);
-						speciesTypes.push(...prevoSpecies.types);
-						prevo = prevoSpecies.prevo;
+					if (!champions) {
+						let prevo = pokemon.prevo;
+						while (prevo) {
+							const prevoSpecies = dex.species.get(prevo);
+							speciesTypes.push(...prevoSpecies.types);
+							prevo = prevoSpecies.prevo;
+						}
 					}
 				}
 				if (moveTypes.some(m => speciesTypes.includes(m))) return null;
