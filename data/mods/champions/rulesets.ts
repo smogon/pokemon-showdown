@@ -24,7 +24,7 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 		inherit: true,
 		ruleset: [
 			'Standard AG',
-			'Nickname Clause', 'OHKO Clause', 'Evasion Clause', 'Overflow Stat Mod',
+			'Sleep Moves Clause', 'Nickname Clause', 'OHKO Clause', 'Evasion Clause', 'Overflow Stat Mod',
 		],
 	},
 	standardnatdex: {

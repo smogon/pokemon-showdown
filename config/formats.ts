@@ -736,7 +736,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		name: "[Gen 9 Champions] Almost Any Ability",
 		desc: `Pok&eacute;mon have access to almost any ability.`,
 		mod: 'champions',
-		ruleset: ['Standard OMs', '+Unobtainable', '!Obtainable Abilities', 'Ability Clause = 2', 'Sleep Moves Clause'],
+		ruleset: ['Standard OMs', '+Unobtainable', '!Obtainable Abilities', 'Ability Clause = 2'],
 		banlist: [
 			'Gengar-Mega', 'Regigigas', 'Arena Trap', 'Comatose', 'Contrary', 'Fur Coat', 'Good as Gold', 'Gorilla Tactics', 'Huge Power', 'Ice Scales', 'Illusion', 'Imposter', 'Innards Out',
 			'Magic Bounce', 'Magnet Pull', 'Moody', 'Neutralizing Gas', 'Orichalcum Pulse', 'Parental Bond', 'Poison Heal', 'Pure Power', 'Shadow Tag', 'Simple', 'Speed Boost', 'Spicy Spray',
@@ -761,7 +761,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		name: "[Gen 9 Champions] Godly Gift",
 		desc: `Each Pok&eacute;mon receives one base stat from a God (permanent in-battle forme change) depending on its position in the team. If there is no restricted Pok&eacute;mon, it uses the Pok&eacute;mon in the first slot.`,
 		mod: 'champions',
-		ruleset: ['Standard OMs', 'Sleep Moves Clause', 'Godly Gift Mod'],
+		ruleset: ['Standard OMs', 'Godly Gift Mod'],
 		banlist: [
 			'Araquanid', 'Dragapult', 'Gengar-Mega', 'Gholdengo', 'Medicham', 'Huge Power', 'Moody', 'Focus Band', 'King\'s Rock', 'Quick Claw', 'Baton Pass', 'Last Respects', 'Shed Tail',
 		],
@@ -771,7 +771,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		name: "[Gen 9 Champions] Mix and Mega",
 		desc: `Mega evolve any Pok&eacute;mon with any mega stone, or transform them with Genesect Drives, Primal orbs, Origin orbs, Rusted items, Ogerpon Masks, Arceus Plates, and Silvally Memories with no limit. Mega and Primal boosts based on form changes from gen 7.`,
 		mod: 'mixandmega',
-		ruleset: ['Standard OMs', 'Sleep Moves Clause'],
+		ruleset: ['Standard OMs'],
 		banlist: [
 			'Moody', 'Beedrillite', 'Blazikenite', 'Gengarite', 'Kangaskhanite', 'Lucarionite Z', 'Malamarite', 'Mawilite', 'Medichamite', 'Pidgeotite', 'Raichunite Y',
 			'Red Orb', 'Scovillainite', 'Starminite', 'Baton Pass', 'Last Respects', 'Shed Tail',
@@ -835,7 +835,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		name: "[Gen 9 Champions] STABmons",
 		desc: `Pok&eacute;mon can use any move of their typing, in addition to the moves they can normally learn.`,
 		mod: 'champions',
-		ruleset: ['Standard OMs', 'STABmons Move Legality', 'Sleep Moves Clause'],
+		ruleset: ['Standard OMs', 'STABmons Move Legality'],
 		banlist: ['Baxcalibur', 'Dragapult', 'Gengar-Mega', 'Kingambit', 'Salamence-Mega', 'Starmie-Mega', 'Moody', 'King\'s Rock', 'Baton Pass', 'Last Respects', 'Shed Tail'],
 		restricted: [
 			'Belly Drum', 'Ceaseless Edge', 'Clangorous Soul', 'Dragon Energy', 'Electro Shot', 'Extreme Speed', 'Final Gambit', 'No Retreat', 'Revival Blessing',
