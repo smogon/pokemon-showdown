@@ -103,6 +103,10 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			pokemon.maybeTrapped = false;
 		},
 	},
+	specialorder: {
+		inherit: true,
+		isNonstandard: null,
+	},
 	spicyspray: {
 		inherit: true,
 		isNonstandard: null,
