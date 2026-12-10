@@ -1477,6 +1477,9 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		desc: `Pet Mods's Halloween Advent Calendar! Play with entirely new Pokemon, moves, abilities, and more.`,
 		mod: 'gen9halloween',
 		searchShow: false,
+		threads: [
+			`&bullet; <a href="https://docs.google.com/spreadsheets/d/1qiu_cQPA2Bvwjm690NxF61k6Ss7_TcR1P2IYtgtEcQo/">Info Sheet</a>`,
+		],
 		ruleset: ['Standard', 'Evasion Abilities Clause', 'Sleep Moves Clause', '!Sleep Clause Mod', 'Terastal Clause', 'Data Preview', 'Rubba Dub Sub Rule'],
 		banlist: ['All Pokemon'],
 		unbanlist: ['Petmod'],
@@ -1509,6 +1512,9 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		name: "[Gen 9] Pet Mods's Halloween! Random Battle",
 		desc: `Pet Mods's Halloween Advent Calendar! Play with entirely new Pokemon, moves, abilities, and more.`,
 		mod: 'gen9halloween',
+		threads: [
+			`&bullet; <a href="https://docs.google.com/spreadsheets/d/1qiu_cQPA2Bvwjm690NxF61k6Ss7_TcR1P2IYtgtEcQo/">Info Sheet</a>`,
+		],
 		team: 'randomHallo',
 		ruleset: ['[Gen 9] Random Battle', 'Terastal Clause', 'Data Preview', 'Rubba Dub Sub Rule'],
 	},

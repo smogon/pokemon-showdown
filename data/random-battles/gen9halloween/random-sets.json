@@ -4,9 +4,9 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Flare Blitz", "First Impression", "Crunch", "Body Slam", "Slack Off"],
-				"abilities": ["Serene Grace"],
-				"items": ["Leftovers"]
+				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam"],
+				"abilities": ["Magic Guard"],
+				"items": ["Life Orb"]
 			}
 		]
 	},
@@ -15,7 +15,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Flare Blitz", "First Impression", "Crunch", "Body Slam", "Slack Off"],
+				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam"],
 				"abilities": ["Fluffy"],
 				"items": ["Leftovers"]
 			}
@@ -26,8 +26,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Flare Blitz", "First Impression", "Crunch", "Body Slam", "Slack Off"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam"],
+				"abilities": ["Intimidate"],
 				"items": ["Leftovers"]
 			}
 		]
@@ -37,8 +37,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Flare Blitz", "First Impression", "Crunch", "Body Slam", "Slack Off"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Flare Blitz", "First Impression", "Crunch", "Body Slam"],
+				"abilities": ["No Guard"],
 				"items": ["Leftovers"]
 			}
 		]
@@ -48,7 +48,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Draining Kiss", "Work Up", "Hyper Voice"],
+				"movepool": ["Draining Kiss", "Work Up", "Hyper Voice"],
 				"abilities": ["Magic Bounce"],
 				"items": ["Pixie Plate"]
 			}
@@ -59,7 +59,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Draining Kiss", "Work Up", "Hyper Voice"],
+				"movepool": ["Draining Kiss", "Work Up", "Hyper Voice"],
 				"abilities": ["Fairy Aura"],
 				"items": ["Pixie Plate"]
 			}
@@ -70,8 +70,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Draining Kiss", "Work Up", "Hyper Voice"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Draining Kiss", "Work Up", "Hyper Voice"],
+				"abilities": ["Fairy Aura"],
 				"items": ["Pixie Plate"]
 			}
 		]
@@ -81,8 +81,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Draining Kiss", "Work Up", "Hyper Voice"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Draining Kiss", "Work Up", "Hyper Voice"],
+				"abilities": ["Regenerator"],
 				"items": ["Pixie Plate"]
 			}
 		]
@@ -92,8 +92,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Draining Kiss", "Work Up", "Hyper Voice"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Draining Kiss", "Work Up", "Hyper Voice"],
+				"abilities": ["Triage"],
 				"items": ["Pixie Plate"]
 			}
 		]
@@ -103,8 +103,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Draining Kiss", "Work Up", "Hyper Voice"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Draining Kiss", "Work Up", "Hyper Voice"],
+				"abilities": ["Pixilate"],
 				"items": ["Pixie Plate"]
 			}
 		]
@@ -114,8 +114,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Draining Kiss", "Work Up", "Hyper Voice"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Draining Kiss", "Earth Power", "Hyper Voice"],
+				"abilities": ["Adaptability"],
 				"items": ["Pixie Plate"]
 			}
 		]
@@ -125,8 +125,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Draining Kiss", "Work Up", "Hyper Voice"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Draining Kiss", "Work Up", "Hyper Voice"],
+				"abilities": ["Competitive"],
 				"items": ["Pixie Plate"]
 			}
 		]
@@ -136,8 +136,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Draining Kiss", "Work Up", "Hyper Voice"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Draining Kiss", "Work Up", "Hyper Voice"],
+				"abilities": ["Sharpness"],
 				"items": ["Pixie Plate"]
 			}
 		]
@@ -147,9 +147,9 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Thunderbolt", "Ice Beam", "Aura Sphere"],
+				"movepool": ["Thunderbolt", "Ice Beam", "Aura Sphere"],
 				"abilities": ["Levitate"],
-				"items": ["Air Balloon"]
+				"items": ["Life Orb"]
 			}
 		]
 	},
@@ -158,14 +158,14 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Thunderbolt", "Ice Beam", "Aura Sphere"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Thunderbolt", "Ice Beam", "Aura Sphere"],
+				"abilities": ["Drizzle"],
 				"items": ["Air Balloon"]
 			},
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Dragon Claw", "Dual Wingbeat", "U-turn"],
+				"abilities": ["Drizzle"],
 				"items": ["Draco Plate"]
 			}
 		]
@@ -175,14 +175,14 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Thunderbolt", "Ice Beam", "Aura Sphere"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Thunderbolt", "Ice Beam", "Aura Sphere"],
+				"abilities": ["Illusion"],
 				"items": ["Air Balloon"]
 			},
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Poltergeist", "U-turn", "Drain Punch"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Poltergeist", "U-turn", "Drain Punch"],
+				"abilities": ["Illusion"],
 				"items": ["Colbur Berry"]
 			}
 		]
@@ -192,8 +192,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Thunderbolt", "Ice Beam", "Aura Sphere"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Thunderbolt", "Ice Beam", "Aura Sphere"],
+				"abilities": ["Illuminate"],
 				"items": ["Air Balloon"]
 			}
 		]
@@ -203,7 +203,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
+				"movepool": ["Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
 				"abilities": ["Shed Skin"],
 				"items": ["Draco Plate"]
 			}
@@ -214,8 +214,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
+				"abilities": ["Regenerator"],
 				"items": ["Draco Plate"]
 			}
 		]
@@ -225,8 +225,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
+				"abilities": ["Strong Jaw"],
 				"items": ["Draco Plate"]
 			}
 		]
@@ -236,8 +236,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
+				"abilities": ["Dragon's Maw"],
 				"items": ["Draco Plate"]
 			}
 		]
@@ -247,8 +247,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Dragon Claw", "Fire Fang", "Dual Wingbeat", "U-turn"],
+				"abilities": ["Beast Boost"],
 				"items": ["Draco Plate"]
 			}
 		]
@@ -258,8 +258,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Poltergeist", "U-turn", "Drain Punch"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Poltergeist", "U-turn", "Drain Punch"],
+				"abilities": ["Sturdy"],
 				"items": ["Colbur Berry"]
 			}
 		]
@@ -269,8 +269,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Poltergeist", "U-turn", "Drain Punch"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Poltergeist", "U-turn", "Drain Punch"],
+				"abilities": ["Opportunist"],
 				"items": ["Colbur Berry"]
 			}
 		]
@@ -280,20 +280,9 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Poltergeist", "U-turn", "Drain Punch"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Poltergeist", "U-turn", "Drain Punch"],
+				"abilities": ["Speed Boost"],
 				"items": ["Colbur Berry"]
-			}
-		]
-	},
-	"petmodderkeeganskymin4444": {
-		"level": 80,
-		"sets": [
-			{
-				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
-				"abilities": ["Supreme Overlord"],
-				"items": ["Eject Button"]
 			}
 		]
 	},
@@ -302,8 +291,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
+				"abilities": ["Corrosion"],
 				"items": ["Eject Button"]
 			}
 		]
@@ -313,8 +302,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
+				"abilities": ["Water Absorb"],
 				"items": ["Eject Button"]
 			}
 		]
@@ -324,8 +313,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
+				"abilities": ["Grassy Surge"],
 				"items": ["Eject Button"]
 			}
 		]
@@ -335,8 +324,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
+				"abilities": ["Harvest"],
 				"items": ["Eject Button"]
 			}
 		]
@@ -346,8 +335,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
+				"abilities": ["Water Absorb"],
 				"items": ["Eject Button"]
 			}
 		]
@@ -357,8 +346,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Leaf Storm", "Dual Wingbeat", "Surf", "Poison Jab"],
+				"abilities": ["Contrary"],
 				"items": ["Eject Button"]
 			}
 		]
@@ -368,9 +357,15 @@
 		"sets": [
 			{
 				"role": "AV Pivot",
-				"movepool": ["Rubba Dub Sub", "Draco Meteor", "U-Turn", "Supercell Slam"],
+				"movepool": ["Draco Meteor", "U-turn", "Supercell Slam"],
 				"abilities": ["Victory Star"],
 				"items": ["Assault Vest"]
+			},
+			{
+				"role": "Choice Item user",
+				"movepool": ["Earth Power", "Thunderbolt", "Ice Beam"],
+				"abilities": ["Victory Star"],
+				"items": ["Choice Specs"]
 			}
 		]
 	},
@@ -379,8 +374,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "U-turn", "Surf", "Wave Crash", "Earthquake"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["U-turn", "Surf", "Wave Crash", "Earthquake"],
+				"abilities": ["Sap Sipper"],
 				"items": ["Leftovers"]
 			}
 		]
@@ -390,8 +385,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "U-turn", "Surf", "Wave Crash", "Earthquake"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["U-turn", "Surf", "Wave Crash", "Earthquake"],
+				"abilities": ["Klutz"],
 				"items": ["Leftovers"]
 			}
 		]
@@ -401,8 +396,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "U-turn", "Surf", "Wave Crash", "Earthquake"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["U-turn", "Surf", "Wave Crash", "Earthquake"],
+				"abilities": ["Cloud Nine"],
 				"items": ["Leftovers"]
 			}
 		]
@@ -412,8 +407,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "U-turn", "Surf", "Wave Crash", "Earthquake"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["U-turn", "Surf", "Wave Crash", "Earthquake"],
+				"abilities": ["Unaware"],
 				"items": ["Leftovers"]
 			}
 		]
@@ -423,7 +418,7 @@
 		"sets": [
 			{
 				"role": "Fast Attacker",
-				"movepool": ["Rubba Dub Sub", "Wish", "U-Turn", "Protect"],
+				"movepool": ["Wish", "U-Turn", "Protect"],
 				"abilities": ["Color Change"],
 				"items": ["Leftovers"]
 			}
@@ -434,8 +429,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "U-turn", "Surf", "Wave Crash", "Earthquake"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["U-turn", "Surf", "Wave Crash", "Earthquake"],
+				"abilities": ["Technician"],
 				"items": ["Leftovers"]
 			}
 		]
@@ -445,8 +440,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Close Combat", "Poison Jab", "Dual Wingbeat"],
-				"abilities": ["Intimidate"],
+				"movepool": ["Close Combat", "Poison Jab", "Dual Wingbeat"],
+				"abilities": ["Guts"],
 				"items": ["White Herb"]
 			}
 		]
@@ -456,8 +451,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Close Combat", "Poison Jab", "Dual Wingbeat"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Close Combat", "Poison Jab", "Dual Wingbeat"],
+				"abilities": ["Klutz"],
 				"items": ["White Herb"]
 			}
 		]
@@ -467,8 +462,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Body Slam", "Ice Punch", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Body Slam", "Ice Punch", "U-turn"],
+				"abilities": ["Sweet Veil"],
 				"items": ["Eject Button"]
 			}
 		]
@@ -478,8 +473,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Body Slam", "Ice Punch", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Body Slam", "Ice Punch", "U-turn"],
+				"abilities": ["Hustle"],
 				"items": ["Eject Button"]
 			}
 		]
@@ -489,8 +484,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Venoshock", "Hex", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Venoshock", "Hex", "U-turn"],
+				"abilities": ["Merciless"],
 				"items": ["Occa Berry"]
 			}
 		]
@@ -500,8 +495,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Venoshock", "Hex", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Venoshock", "Hex", "U-turn"],
+				"abilities": ["Mountaineer"],
 				"items": ["Occa Berry"]
 			}
 		]
@@ -511,8 +506,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Iron Head", "Dual Wingbeat", "Hone Claws"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Iron Head", "Dual Wingbeat", "Hone Claws"],
+				"abilities": ["Technician"],
 				"items": ["Occa Berry"]
 			}
 		]
@@ -522,8 +517,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Iron Head", "Dual Wingbeat", "Hone Claws"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Iron Head", "Dual Wingbeat", "Hone Claws"],
+				"abilities": ["Mold Breaker"],
 				"items": ["Occa Berry"]
 			}
 		]
@@ -533,7 +528,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Psychic", "Power Gem", "Thunderbolt"],
+				"movepool": ["Psychic", "Power Gem", "Thunderbolt"],
 				"abilities": ["Analytic"],
 				"items": ["Eject Button"]
 			}
@@ -544,8 +539,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Psychic", "Power Gem", "Thunderbolt"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Psychic", "Power Gem", "Thunderbolt"],
+				"abilities": ["Hadron Engine"],
 				"items": ["Eject Button"]
 			}
 		]
@@ -555,7 +550,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Crunch", "Seed Bomb", "Body Slam"],
+				"movepool": ["Crunch", "Seed Bomb", "Body Slam"],
 				"abilities": ["Strong Jaw"],
 				"items": ["Choice Band", "Choice Scarf"]
 			}
@@ -566,8 +561,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Thunderbolt", "Draining Kiss", "U-turn"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Thunderbolt", "Draining Kiss", "U-turn"],
+				"abilities": ["Electric Surge"],
 				"items": ["Terrain Extender"]
 			}
 		]
@@ -577,9 +572,20 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Recycle", "Substitute", "Draco Meteor"],
+				"movepool": ["Recycle", "Substitute", "Draco Meteor"],
 				"abilities": ["Ripen"],
 				"items": ["Sitrus Berry"]
+			}
+		]
+	},
+	"petmodderpechanerd": {
+		"level": 80,
+		"sets": [
+			{
+				"role": "Bulky Attacker",
+				"movepool": ["Gunk Shot", "Poltergeist", "Spikes", "Toxic"],
+				"abilities": ["Prankster"],
+				"items": ["Black Sludge"]
 			}
 		]
 	},
@@ -588,7 +594,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Blizzard", "Shadow Ball", "Overheat", "U-turn"],
+				"movepool": ["Blizzard", "Shadow Ball", "Overheat", "U-turn"],
 				"abilities": ["Snow Warning"],
 				"items": ["Light Clay"]
 			}
@@ -599,8 +605,8 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Dark Pulse", "Dragon Pulse", "Flash Cannon"],
-				"abilities": ["Supreme Overlord"],
+				"movepool": ["Dark Pulse", "Dragon Pulse", "Flash Cannon"],
+				"abilities": ["Mega Launcher"],
 				"items": ["Choice Scarf"]
 			}
 		]
@@ -610,7 +616,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Rubba Dub Sub", "Power Gem", "Energy Ball", "U-turn"],
+				"movepool": ["Power Gem", "Energy Ball", "U-turn"],
 				"abilities": ["No Guard"],
 				"items": ["Choice Scarf"]
 			}
@@ -776,19 +782,19 @@
 			},
 			{
 				"role": "Setup Sweeper",
-				"movepool": ["Swords Dance", "Bulk Up", "Disguise Slap", "Crunch", "Drain Punch", "Horn Leech", "Gunk Shot"],
+				"movepool": ["Swords Dance", "Disguise Slap", "Crunch", "Gunk Shot"],
 				"abilities": ["Sticky Hold"],
 				"items": ["Poison Barb"]
 			},
 			{
 				"role": "Bulky Support",
-				"movepool": ["Crunch", "Disguise Slap", "U-turn", "Body Slam", "Drain Punch", "Horn Leech"],
+				"movepool": ["Crunch", "Disguise Slap", "U-turn", "Horn Leech"],
 				"abilities": ["Sticky Hold"],
 				"items": ["Light Ball"]
 			},
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Disguise Slap", "Double-Edge", "Crunch", "Drain Punch", "Horn Leech"],
+				"movepool": ["Disguise Slap", "Double-Edge", "Crunch", "Drain Punch"],
 				"abilities": ["Immunity"],
 				"items": ["Toxic Orb"]
 			}
@@ -1055,7 +1061,7 @@
 		"sets": [
 			{
 				"role": "Bulky Attacker",
-				"movepool": ["Seed Bomb", "Recover", "Dragon Tail", "Gyro Ball"],
+				"movepool": ["Pumpkin Papow", "Recover", "Dragon Tail", "Gyro Ball"],
 				"abilities": ["Thick Fat"],
 				"items": ["Leftovers"]
 			},
@@ -1064,12 +1070,7 @@
 				"movepool": ["Iron Defense", "Body Press", "Pumpkin Papow", "Trick Room"],
 				"abilities": ["Cheek Pouch"],
 				"items": ["Ganlon Berry"]
-			}
-		]
-	},
-	"appletunp": {
-		"level": 80,
-		"sets": [
+			},
 			{
 				"role": "Wallbreaker",
 				"movepool": ["Pumpkin Papow", "Earthquake", "Dragon Claw", "Trick Room"],
@@ -1404,7 +1405,7 @@
 				"movepool": ["ironcage", "Iron Defense", "Body Press", "Rest"],
 				"abilities": ["Filter"],
 				"teraTypes": ["Fighting"],
-				"items": ["Leftovers"]
+				"items": ["Chesto Berry"]
 			}
 		]
 	},
