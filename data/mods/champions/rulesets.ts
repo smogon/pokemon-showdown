@@ -167,7 +167,7 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 				const item = this.dex.items.get(set.item);
 				if (typeof species.battleOnly === 'string') species = this.dex.species.get(species.battleOnly);
 				if (item.megaStone?.[species.name]) gods.add(item.megaStone[species.name]);
-				if (this.ruleTable.isRestrictedSpecies(species)) gods.add(species.name);
+				if (this.ruleTable.isRestrictedSpecies(species) && !item.megaStone) gods.add(species.name);
 				if (this.ruleTable.isRestricted(`ability:${this.toID(set.ability)}`)) {
 					gods.add(species.name);
 				}
@@ -189,8 +189,8 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 					if (item.megaStone?.[godSpecies.name]) {
 						isGod = true;
 					}
-					if (this.ruleTable.isRestrictedSpecies(godSpecies)) isGod = true;
 				}
+				if (this.ruleTable.isRestrictedSpecies(species)) isGod = true;
 				return isGod;
 			}) || target.side.team[0];
 			if (target.side.team.indexOf(target.set) === target.side.team.indexOf(god)) return;
@@ -208,7 +208,9 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 			}
 			const godAbility = this.dex.abilities.get(god.ability);
 			if (this.ruleTable.isRestricted(`ability:${godAbility.id}`)) {
-				godSpecies = this.dex.species.all().find(x => x.battleOnly && Object.values(x.abilities).includes(godAbility))!;
+				godSpecies = this.dex.species.all().find(x => (
+					x.battleOnly && Object.values(x.abilities).includes(godAbility.name)
+				))!;
 			}
 			if (target.side.team.indexOf(target.set) === target.side.team.indexOf(god)) return;
 			newSpecies.bst -= newSpecies.baseStats[stat];
@@ -217,8 +219,8 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 			return newSpecies;
 		},
 		onBegin() {
-			let buf = ``;
-			for (const side of this.sides) {
+			let buf = `raw|`;
+			for (const [i, side] of this.sides.entries()) {
 				const god = side.team.find(set => {
 					let godSpecies = this.dex.species.get(set.species);
 					if (typeof godSpecies.battleOnly === 'string') godSpecies = this.dex.species.get(godSpecies.battleOnly);
@@ -246,7 +248,8 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 						x.battleOnly && Object.values(x.abilities).map(this.toID).includes(this.toID(god.ability)))
 					)!;
 				}
-				buf += buf ? ` / ` : `raw|${side.name}'s God:<br />`;
+				if (i === 1) buf += `<br />`;
+				buf += `raw|${side.name}'s God:<br />`;
 				buf += `<psicon pokemon="${godSpecies.id}" />`;
 			}
 			this.add(buf);
