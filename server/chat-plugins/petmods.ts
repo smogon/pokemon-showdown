@@ -71,7 +71,7 @@ export const commands: Chat.ChatCommands = {
 	halloadvent: 'petmodrandbats',
 	petmodrandbats(target, room, user, connection, cmd) {
 		if (!target || cmd === 'petmodrandbats') return this.parse(`/help petmodrandbats`);
-		const format = Dex.formats.get(Dex.getAlias(Dex.toID(cmd))) || cmd;
+		const format = Dex.formats.get(Dex.getAlias(Dex.toID(cmd)) || cmd);
 		if (!format.exists) return this.errorReply(`No format named "${cmd}" was found.`);
 
 		if (!this.runBroadcast()) return;

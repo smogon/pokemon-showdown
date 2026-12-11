@@ -34,9 +34,7 @@ export class RandomHallo extends RandomTeams {
 		const set = this.sampleIfArray(possibleSets);
 		const role = set.role;
 		const movePool: string[] = [];
-		if (petmodder) movePool.push('rubbadubsub');
 		for (const movename of set.movepool) {
-			if (petmodder && movename === 'Rubba Dub Sub') continue;
 			movePool.push(this.dex.moves.get(movename).id);
 		}
 
@@ -47,13 +45,16 @@ export class RandomHallo extends RandomTeams {
 		const ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
 
 		const types = new Set(species.types);
-		const abilities = petmodder ? [species.abilities[0]] : set.abilities!;
+		const abilities = set.abilities!;
 
 		// Get moves
-		let moves = this.randomMoveset(types, abilities, teamDetails, species,
+		const moves = this.randomMoveset(types, abilities, teamDetails, species,
 			isLead, movePool, species.types[0], role, isDoubles);
 		// force Rubba Dub Sub on Petmodder
-		if (petmodder) moves = new Set(['rubbadubsub', ...moves].slice(1));
+		if (petmodder) {
+			if (moves.size >= ruleTable.maxMoveCount) moves.delete([...moves].pop()!);
+			moves.add('rubbadubsub');
+		}
 		const counter = this.queryMoves(moves, species, species.types[0], abilities);
 
 		// Get ability
@@ -147,6 +148,8 @@ export class RandomHallo extends RandomTeams {
 		const ruleTable = this.dex.formats.getRuleTable(this.format);
 		const pokemon: RandomTeamsTypes.RandomSet[] = [];
 
+		const oopsAllPetmodder = ruleTable.has('dynamaxclause');
+
 		// For Monotype
 		const isMonotype = !!this.forceMonotype || ruleTable.has('sametypeclause');
 		const isDoubles = this.format.gameType !== 'singles';
@@ -163,9 +166,17 @@ export class RandomHallo extends RandomTeams {
 
 		const pokemonList = Object.keys(this.randomSets);
 		const [pokemonPool, baseSpeciesPool] = this.getPokemonPool(type, pokemon, isMonotype, pokemonList);
+		const petmodderPool = oopsAllPetmodder ? pokemonList.filter(s => s.startsWith('petmodder')) : [];
 
 		// const leadsRemaining = this.format.gameType === 'doubles' ? 2 : 1;
-		while (baseSpeciesPool.length && pokemon.length < this.maxTeamSize) {
+		while ((oopsAllPetmodder ? petmodderPool : baseSpeciesPool).length && pokemon.length < this.maxTeamSize) {
+			if (oopsAllPetmodder) {
+				const forme = this.dex.species.get(this.sampleNoReplace(petmodderPool));
+				if (!forme.exists) continue;
+				pokemon.push(this.randomSet(forme, teamDetails, false, isDoubles));
+				continue;
+			}
+
 			const baseSpecies = this.sampleNoReplace(baseSpeciesPool);
 			const species = this.dex.species.get(this.sample(pokemonPool[baseSpecies]));
 			if (!species.exists) continue;
@@ -177,7 +188,7 @@ export class RandomHallo extends RandomTeams {
 			if (['ogerpon', 'ogerponhearthflame', 'terapagos'].includes(species.id) && teamDetails.teraBlast) continue;
 
 			// Illusion shouldn't be on the last slot
-			if (species.baseSpecies === 'Zoroark' && pokemon.length >= (this.maxTeamSize - 1)) continue;
+			if (species.id === 'petmodderfailuretoxic' && pokemon.length >= (this.maxTeamSize - 1)) continue;
 
 			const types = species.types;
 			const typeCombo = types.slice().sort().join();
@@ -188,7 +199,7 @@ export class RandomHallo extends RandomTeams {
 			// Dynamically scale limits for different team sizes. The default and minimum value is 1.
 			const limitFactor = Math.round(this.maxTeamSize / 6) || 1;
 
-			if (!isMonotype && !this.forceMonotype) {
+			if (!isMonotype && !this.forceMonotype && !oopsAllPetmodder) {
 				let skip = false;
 
 				// Limit two of any type
@@ -218,7 +229,7 @@ export class RandomHallo extends RandomTeams {
 						}
 					}
 				}
-				if (skip) continue;
+				if (skip && !oopsAllPetmodder) continue;
 
 				// Count Dry Skin/Fluffy as Fire weaknesses
 				if (
@@ -245,8 +256,9 @@ export class RandomHallo extends RandomTeams {
 			const set = this.randomSet(species, teamDetails, false, isDoubles);
 			pokemon.push(set);
 
-			// Don't bother tracking details for the last Pokemon
+			// Don't bother tracking details for the last Pokemon or OAP
 			if (pokemon.length === this.maxTeamSize) break;
+			if (oopsAllPetmodder) continue;
 
 			// Now that our Pokemon has passed all checks, we can increment our counters
 			baseFormes[species.baseSpecies] = 1;
