@@ -401,6 +401,47 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (this.battle.ruleTable.has('natdexmod') && isUltraBurst) pokemon.canUltraBurst = null;
 			return true;
 		},
+		terastallize(pokemon) {
+			if (pokemon.illusion?.species.baseSpecies === 'Ogerpon') {
+				this.battle.singleEvent('End', this.dex.abilities.get('Illusion'), pokemon.abilityState, pokemon);
+			}
+			if (pokemon.illusion?.species.baseSpecies === 'Terapagos') {
+				this.battle.singleEvent('End', this.dex.abilities.get('Illusion'), pokemon.abilityState, pokemon);
+			}
+
+			let type = pokemon.teraType;
+			if (pokemon.species.baseSpecies !== 'Ogerpon' && pokemon.getItem().name.endsWith('Mask')) {
+				type = this.dex.species.get(pokemon.getItem().forcedForme).requiredTeraType!;
+			}
+			this.battle.add('-terastallize', pokemon, type);
+			pokemon.terastallized = type;
+			for (const ally of pokemon.side.pokemon) {
+				ally.canTerastallize = null;
+			}
+			pokemon.addedType = '';
+			pokemon.knownType = true;
+			pokemon.apparentType = type;
+			if (pokemon.species.baseSpecies === 'Ogerpon') {
+				const tera = pokemon.species.id === 'ogerpon' ? 'tealtera' : 'tera';
+				pokemon.formeChange(pokemon.species.id + tera, pokemon.getItem(), true);
+			} else {
+				if (pokemon.getItem().name.endsWith('Mask')) {
+					const species: Species = (this as any).getMixedSpecies(pokemon.m.originalSpecies,
+						pokemon.getItem().forcedForme! + '-Tera', pokemon);
+					const oSpecies = this.dex.species.get(pokemon.m.originalSpecies);
+					const originalTeraSpecies = this.dex.species.get((species as any).originalSpecies);
+					pokemon.formeChange(species, pokemon.getItem(), true);
+					this.battle.add('-start', pokemon, originalTeraSpecies.requiredItem, '[silent]');
+					if (oSpecies.types.length !== pokemon.species.types.length || oSpecies.types[1] !== pokemon.species.types[1]) {
+						this.battle.add('-start', pokemon, 'typechange', pokemon.species.types.join('/'), '[silent]');
+					}
+				}
+			}
+			if (pokemon.species.name === 'Terapagos-Terastal' && type === 'Stellar') {
+				pokemon.formeChange('Terapagos-Stellar', null, true);
+			}
+			this.battle.runEvent('AfterTerastallization', pokemon);
+		},
 		getMixedSpecies(originalForme, formeChange, pokemon) {
 			const originalSpecies = this.dex.species.get(originalForme);
 			const formeChangeSpecies = this.dex.species.get(formeChange);
