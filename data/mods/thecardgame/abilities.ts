@@ -15,7 +15,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		inherit: true,
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Fighting') {
-				if (!this.heal(target.baseMaxhp / 4)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Earth Eater');
 				}
 				return null;
