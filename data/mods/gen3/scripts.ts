@@ -142,7 +142,9 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (sourceEffect?.id === 'instruct') sourceEffect = null;
 
 			let move = this.dex.getActiveMove(moveOrMoveName);
-			pokemon.lastMoveUsed = move;
+			if (!(this.battle.gen === 3 && target?.pursuitActivated)) {
+				pokemon.lastMoveUsed = move;
+			}
 
 			if (this.battle.activeMove) {
 				move.priority = this.battle.activeMove.priority;
