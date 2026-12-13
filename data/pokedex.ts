@@ -20818,6 +20818,18 @@ export const Pokedex: import('../sim/dex-species').SpeciesDataTable = {
 		eggGroups: ["Flying", "Monster"],
 		gen: 9,
 	},
+	mysteria: {
+		num: -81,
+		name: "Mysteria",
+		types: ["Grass", "Poison"],
+		baseStats: { hp: 131, atk: 66, def: 81, spa: 127, spd: 64, spe: 131 },
+		abilities: { 0: "Flower Veil", 1: "Lingering Aroma" },
+		heightm: 1.9,
+		weightkg: 80,
+		color: "Green",
+		eggGroups: ["Grass"],
+		gen: 9,
+	},
 	// NOTE: PokeStar "formes" are not actually formes and thus do not have a formeOrder
 	pokestarsmeargle: {
 		num: -5000,
