@@ -2,10 +2,17 @@
  * Chat parser
  * Pokemon Showdown - http://pokemonshowdown.com/
  *
- * Parses format.
+ * Handles parsing for our vaguely-Markdown-inspired chat markup, converting:
+ *
+ * `__This__ is some **text**` to `<i>This</i> is some <b>text</b>`
+ *
+ * See `formatText`.
  *
  * @license MIT
  */
+
+// bundled for client, which doesn't have a global `toID`
+declare const toID: (text: string) => string;
 
 /*
 SOURCE FOR LINKREGEX (compile with https://regexfree.k55.io/ )
