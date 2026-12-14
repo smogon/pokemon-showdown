@@ -763,9 +763,9 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		mod: 'champions',
 		ruleset: ['Standard OMs', 'Godly Gift Mod'],
 		banlist: [
-			'Araquanid', 'Dragapult', 'Gengar-Mega', 'Gholdengo', 'Medicham', 'Huge Power', 'Moody', 'Focus Band', 'King\'s Rock', 'Quick Claw', 'Baton Pass', 'Last Respects', 'Shed Tail',
+			'Araquanid', 'Dragapult', 'Gengar-Mega', 'Gholdengo', 'Huge Power', 'Moody', 'Focus Band', 'King\'s Rock', 'Quick Claw', 'Baton Pass', 'Last Respects', 'Shed Tail',
 		],
-		restricted: ['Baxcalibur', 'Zero to Hero'],
+		restricted: ['Baxcalibur', 'Medicham', 'Zero to Hero'],
 	},
 	{
 		name: "[Gen 9 Champions] Mix and Mega",
