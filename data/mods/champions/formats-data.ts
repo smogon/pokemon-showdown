@@ -282,7 +282,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	raichumegay: {
 		tier: "Uber",
 		doublesTier: "DOU",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	sandshrew: {
 		isNonstandard: "Past",
@@ -5400,7 +5400,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	naganadel: {
 		isNonstandard: "Past",
 		tier: "Illegal",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	stakataka: {
 		isNonstandard: "Past",
@@ -5966,7 +5966,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	spectrier: {
 		isNonstandard: "Past",
 		tier: "Illegal",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	calyrex: {
 		isNonstandard: "Past",
@@ -6551,7 +6551,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	walkingwake: {
 		isNonstandard: "Past",
 		tier: "Illegal",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	ironleaves: {
 		isNonstandard: "Past",
