@@ -2161,13 +2161,13 @@
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
-                "movepool": ["Body Press", "Curse", "Iron Defense", "Rest", "Rock Slide", "Stone Edge"],
+                "movepool": ["Body Press", "Curse", "Iron Defense", "Protect", "Rest", "Rock Slide", "Stone Edge"],
                 "abilities": ["Clear Body"],
                 "teraTypes": ["Fighting"]
             },
             {
                 "role": "Doubles Bulky Attacker",
-                "movepool": ["Body Press", "Iron Defense", "Protect", "Rock Slide", "Stone Edge", "Thunder Wave"],
+                "movepool": ["Body Press", "Iron Defense", "Rock Slide", "Stone Edge", "Thunder Wave"],
                 "abilities": ["Clear Body"],
                 "teraTypes": ["Fighting"]
             }

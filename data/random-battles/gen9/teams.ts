@@ -1697,9 +1697,6 @@ export class RandomTeams {
 		const doublesScreenSetters = ['meowstic', 'klefki', 'grimmsnarl', 'ninetalesalola', 'abomasnow'];
 
 		const sunSetters = ['ninetales', 'torkoal', 'groudon', 'koraidon'];
-		const rainSetters = ['politoed', 'pelipper', 'kyogre'];
-		const sandSetters = ['tyranitar', 'hippowdon'];
-		const snowSetters = ['ninetalesalola', 'abomasnow'];
 
 		const incompatiblePokemon = [
 			// These Pokemon with support roles are considered too similar to each other.
@@ -1727,15 +1724,6 @@ export class RandomTeams {
 			// These Pokemon are incompatible because the presence of one actively harms the other.
 			// Prevent Dry Skin + sun setting ability
 			['toxicroak', sunSetters],
-
-			// Prevent conflicting weather abilities from generating together
-			[sunSetters, [...rainSetters, ...sandSetters, ...snowSetters]],
-			[rainSetters, [...sandSetters, ...snowSetters]],
-			[sandSetters, snowSetters],
-
-			// Prevent conflicting terrain abilities from generating together
-			[['pincurchin', 'miraidon'], ['indeedee', 'indeedeef', 'rillaboom', 'arboliva']],
-			[['rillaboom', 'arboliva'], ['indeedee', 'indeedeef']],
 		];
 
 		const incompatibilityList = isDoubles ? doublesIncompatiblePokemon : incompatiblePokemon;
