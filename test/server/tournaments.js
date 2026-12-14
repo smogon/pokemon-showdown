@@ -112,10 +112,37 @@ describe('Tournament automatic pairing', () => {
 		await ready(tour.players[1]);
 		assert.equal(getUpdate(users[1]).challenging, users[0].name);
 		tour.disqualifyUser(users[0].id);
-		assert.equal(getUpdate(users[1]).challenging, users[2].name);
+		assert.equal(getUpdate(users[1]).challenged, users[2].name);
 		assert.equal(getUpdate(users[2]).challenged, users[1].name);
 		await ready(tour.players[2]);
+		assert.equal(battles.length, 0);
+		await ready(tour.players[1]);
 		assert.equal(battles.length, 1);
+	});
+
+	it('lets a player change teams after their opponent is auto-disqualified', async () => {
+		start(new Elimination('1'));
+		tour.autoDisqualifyTimeout = 60000;
+		const [[player, afk]] = tour.generator.getAvailableMatches();
+		const waiting = tour.players.find(p => !p.pendingMatch);
+		await ready(player);
+		await ready(waiting);
+
+		afk.lastActionTime = Date.now() - 120000;
+		afk.autoDisqualifyWarned = true;
+		tour.runAutoDisqualify();
+		assert(afk.isDisqualified);
+		assert.equal(battles.length, 0);
+		assert(waiting.ready);
+		assert.equal(player.ready, null);
+		const user = Users.getExact(player.id);
+		assert.equal(getUpdate(user).challenged, waiting.name);
+
+		const team = 'Gengar||||shadowball|||||||';
+		user.battleSettings.team = team;
+		await ready(player);
+		assert.equal(battles.length, 1);
+		assert.equal(battles[0].options.players.find(p => p.user === user).team, team);
 	});
 
 	it('does not disqualify an unpaired player waiting for a match', () => {
@@ -321,7 +348,7 @@ describe('Tournament automatic pairing', () => {
 		assert(player.pendingMatch.includes(tour.players[2]));
 		assert(player.lastActionTime > lastActionTime);
 		assert.equal(player.autoDisqualifyWarned, false);
-		tour.cancelReady(users[0], context(users[0]));
+		assert.equal(player.ready, null);
 		tour.runAutoDisqualify();
 		assert.equal(player.isDisqualified, false);
 		assert.equal(player.autoDisqualifyWarned, false);
