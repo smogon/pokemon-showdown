@@ -366,6 +366,9 @@ export const Scripts: ModdedBattleScriptsData = {
 		return false;
 	},
 	actions: {
+		canTerastallize(pokemon) {
+			return null;
+		},
 		canMegaEvo(pokemon) {
 			if (pokemon.species.isMega) return null;
 

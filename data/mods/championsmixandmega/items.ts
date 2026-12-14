@@ -15,6 +15,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 			}
 		},
 		onTakeItem: false,
+		isNonstandard: null,
 	},
 	aerodactylite: {
 		inherit: true,
@@ -95,6 +96,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 			return this.chainModify([4915, 4096]);
 		},
 		onTakeItem: false,
+		isNonstandard: null,
 	},
 	diancite: {
 		inherit: true,
@@ -128,6 +130,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 			}
 		},
 		onTakeItem: false,
+		isNonstandard: null,
 	},
 	gyaradosite: {
 		inherit: true,
@@ -139,6 +142,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 			return this.chainModify([4915, 4096]);
 		},
 		onTakeItem: false,
+		isNonstandard: null,
 	},
 	heracronite: {
 		inherit: true,
@@ -176,6 +180,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 			}
 		},
 		onTakeItem: false,
+		isNonstandard: null,
 	},
 	manectite: {
 		inherit: true,
@@ -244,10 +249,12 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	rustedshield: {
 		inherit: true,
 		onTakeItem: false,
+		isNonstandard: null,
 	},
 	rustedsword: {
 		inherit: true,
 		onTakeItem: false,
+		isNonstandard: null,
 	},
 	sablenite: {
 		inherit: true,
@@ -304,5 +311,6 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 			return this.chainModify([4915, 4096]);
 		},
 		onTakeItem: false,
+		isNonstandard: null,
 	},
 };
