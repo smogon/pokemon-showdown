@@ -397,12 +397,10 @@ export const commands: Chat.ChatCommands = {
 		if (userid.length > 18) {
 			throw new Chat.ErrorMessage(`Invalid userid. Must be <=18 characters in length.`);
 		}
-		if (Chat.parseCommand(message)) {
-			this.room = null;
-			this.pmTarget = null;
-			this.pmTargetName = username;
-			return this.parse(message);
-		}
+		this.room = null;
+		this.pmTarget = null;
+		this.pmTargetName = username;
+		if (Chat.parseCommand(message)) return this.parse(message);
 		message = this.checkChat(message);
 		if (!message) return;
 		await Chat.PrivateMessages.sendOffline(userid, user, message, this);
