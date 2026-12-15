@@ -90,25 +90,26 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 			// Validate historical sources with NatDex data while retaining this format's rules
 			const sourceValidator = Object.assign(Object.create(this), { dex: this.dex.mod(`gen${this.gen}`) });
 			this.validateSource = TeamValidator.prototype.validateSource.bind(sourceValidator);
-		},
-		checkCanLearn(move, species, setSources, set) {
-			if (!this.ruleTable.has('natdexmod')) return this.checkCanLearn(move, species, setSources, set);
-			if (!species.isNonstandard) {
-				// Prefer current Champions sources over more restrictive historical sources
-				const championsSources = this.dex.deepClone(setSources);
-				const championsProblem = this.checkCanLearn(move, species, championsSources, set);
-				if (!championsProblem) {
-					Object.assign(setSources, championsSources);
-					return null;
+
+			// NatDex supplies native learnsets, leaving the custom hook available to OM rules.
+			this.checkCanLearn = (move, species, setSources, set) => {
+				setSources ||= this.allSources(species);
+				if (!species.isNonstandard) {
+					// Prefer current Champions sources over more restrictive historical sources
+					const championsSources = this.dex.deepClone(setSources);
+					const championsProblem = TeamValidator.prototype.checkCanLearn.call(this, move, species, championsSources, set);
+					if (!championsProblem) {
+						Object.assign(setSources, championsSources);
+						return null;
+					}
+					// Pokemon unavailable in regular NatDex only get their Champions movepool
+					if (this.dex.mod(`gen${this.gen}`).species.get(species.id).natDexTier === 'Illegal') {
+						return championsProblem;
+					}
 				}
-				// Pokemon unavailable in regular NatDex only get their Champions movepool
-				if (this.dex.mod(`gen${this.gen}`).species.get(species.id).natDexTier === 'Illegal') {
-					return championsProblem;
-				}
-			}
-			const TeamValidator = this.constructor as typeof import('../../../sim/team-validator').TeamValidator;
-			return TeamValidator.get(`gen${this.gen}nationaldexag`)
-				.checkCanLearn(move, species, setSources, set);
+				return TeamValidator.get(`gen${this.gen}nationaldexag`)
+					.checkCanLearn(move, species, setSources, set);
+			};
 		},
 		onValidateSet(set) {
 			if (!this.ruleTable.has('natdexmod')) return;
