@@ -5435,6 +5435,10 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 			desc: "Has a 20% chance to make the target flinch.",
 			shortDesc: "20% chance to make the foe(s) flinch.",
 		},
+		championsregmb: {
+			desc: "Has a 30% chance to make the target flinch.",
+			shortDesc: "30% chance to make the foe(s) flinch.",
+		},
 	},
 	rocksmash: {
 		name: "Rock Smash",
