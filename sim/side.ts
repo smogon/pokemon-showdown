@@ -246,16 +246,7 @@ export class Side {
 			this.addPokemon(set);
 		}
 
-		switch (this.battle.gameType) {
-		case 'doubles':
-			this.active = [null!, null!];
-			break;
-		case 'triples': case 'rotation':
-			this.active = [null!, null!, null!];
-			break;
-		default:
-			this.active = [null!];
-		}
+		this.active = Array(this.battle.format.activePerSide).fill(null);
 
 		this.pokemonLeft = this.pokemon.length;
 		this.faintedLastTurn = null;

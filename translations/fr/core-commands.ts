@@ -160,4 +160,5 @@ export const translations: TranslationCatalog = {
 	"unlocked": null, // NEEDS TRANSLATION
 	"friended": null, // NEEDS TRANSLATION
 	"The player in slot {SLOT} has already been eliminated.": null, // NEEDS TRANSLATION
+	"Invalid team for {SLOT}.": null, // NEEDS TRANSLATION
 };

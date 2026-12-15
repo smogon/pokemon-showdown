@@ -353,6 +353,24 @@ export class TeamValidator {
 		this.toID = toID;
 	}
 
+	/** Minimal validation, just makes sure the team won't crash the sim; doesn't check anything else. */
+	static validateTeamMinimal(team: PlayerOptions['team'], format: Format): string | null {
+		if (typeof team === 'string') team = Teams.unpack(team);
+		if (!team) return null; // Battle.getTeam will generate a team.
+		if (!Array.isArray(team)) return 'Invalid team data.';
+		if (team.length < format.activePerSide) {
+			return `A ${format.gameType} battle needs at least ${format.activePerSide} Pokémon per player.`;
+		}
+		const dex = Dex.forFormat(format);
+		for (const [i, set] of team.entries()) {
+			const species = set?.species || set?.name;
+			if (typeof species !== 'string') return `Pokémon #${i + 1} has no species.`;
+			if (!dex.species.get(species).exists) return `Unknown species "${species}" for Pokémon #${i + 1}.`;
+			if (!Array.isArray(set.moves) || !set.moves.length) return `Pokémon #${i + 1} has no moves.`;
+		}
+		return null;
+	}
+
 	validateTeam(
 		team: PokemonSet[] | null,
 		options: {
