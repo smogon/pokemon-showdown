@@ -249,7 +249,7 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 					)!;
 				}
 				if (i === 1) buf += `<br />`;
-				buf += `raw|${side.name}'s God:<br />`;
+				buf += `${side.name}'s God:<br />`;
 				buf += `<psicon pokemon="${godSpecies.id}" />`;
 			}
 			this.add(buf);
