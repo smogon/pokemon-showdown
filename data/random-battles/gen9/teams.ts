@@ -639,6 +639,7 @@ export class RandomTeams {
 		if (species.id === 'cyclizar') this.incompatibleMoves(moves, movePool, 'taunt', 'knockoff');
 		// nothing else rolls these lol
 		if (species.id === 'coalossal') this.incompatibleMoves(moves, movePool, 'flamethrower', 'overheat');
+		if (species.id === 'mysteria') this.incompatibleMoves(moves, movePool, 'mysticalfire', 'earthpower');
 	}
 
 	// Checks for and removes incompatible moves, starting with the first move in movesA.
