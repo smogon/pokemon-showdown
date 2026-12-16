@@ -159,7 +159,7 @@ export class RandomChampionsTeams extends RandomTeams {
 			Ghost: (movePool, moves, abilities, types, counter) => !counter.get('Ghost'),
 			Grass: (movePool, moves, abilities, types, counter, species) => (
 				!counter.get('Grass') && species.id !== 'abomasnowmega' && (
-					species.baseStats.atk >= 100 || movePool.includes('leafstorm') ||
+					species.baseStats.atk >= 100 || ['hornleech', 'leafstorm'].some(m => movePool.includes(m)) ||
 					types.has('Ghost') || abilities.includes('Seed Sower')
 				)
 			),
@@ -279,13 +279,13 @@ export class RandomChampionsTeams extends RandomTeams {
 			[SPEED_SETUP, ['aquajet', 'quickattack']],
 			['curse', ['irondefense', 'rapidspin']],
 			['defog', HAZARDS],
-			['uturn', 'trick'],
+			['uturn', ['switcheroo', 'trick']],
 			['substitute', PIVOT_MOVES],
 
 			// These attacks are redundant with each other
 			[['psychic', 'psychicnoise'], ['psyshock', 'psychicnoise']],
 			[['scald', 'surf', 'waterfall'], 'hydropump'],
-			['muddywater', 'weatherball'],
+			['muddywater', ['scald', 'weatherball']],
 			['aquajet', 'flipturn'],
 			[['gigadrain', 'hornleech', 'tropkick'], ['leafblade', 'leafstorm', 'powerwhip', 'woodhammer']],
 			['dazzlinggleam', ['alluringvoice', 'moonblast', 'playrough']],
@@ -299,6 +299,7 @@ export class RandomChampionsTeams extends RandomTeams {
 			['gunkshot', 'sludgewave'],
 			['rockslide', 'stoneedge'],
 			['foulplay', 'knockoff'],
+			['flashcannon', 'heavyslam'],
 
 			// Status move incompatibilities
 			[['taunt', 'clearsmog'], 'encore'],
@@ -775,19 +776,22 @@ export class RandomChampionsTeams extends RandomTeams {
 		if (species.id === 'pikachu') return 'Light Ball';
 		if (role === 'AV Pivot') return 'Assault Vest';
 		if (['farfetchd', 'sirfetchd'].includes(species.id)) return 'Leek';
-		// Move this back to getDoublesItem() if Choice Band/Specs get added
-		if (role === 'Choice Item user') return 'Choice Scarf';
 		if (
 			['Cheek Pouch', 'Cud Chew', 'Emergency Exit', 'Harvest', 'Ripen'].some(m => ability === m) || moves.has('bellydrum')
 		) return 'Sitrus Berry';
+		if (ability === 'Poison Heal' || ability === 'Toxic Boost') return 'Toxic Orb';
+		if (moves.has('facade') || ability === 'Guts') return types.has('Fire') ? 'Toxic Orb' : 'Flame Orb';
 		if (species.id === 'alakazam' && this.randomChance(1, 2)) return 'Focus Sash';
 		if (species.id === 'glimmora') return 'Focus Sash';
-		if (moves.has('dragonenergy')) return 'Choice Scarf';
-		if (species.id === 'rampardos' && role === 'Fast Attacker') return 'Choice Scarf';
-		if (species.id === 'ditto' && !isDoubles) return 'Choice Scarf';
+		if (['dragonenergy', 'lastrespects'].some(m => moves.has(m))) return 'Choice Scarf';
+		if (species.id === 'rampardos' && (role === 'Fast Attacker' || role === 'Choice Item user')) return 'Choice Scarf';
+		if (species.id === 'ditto' && (!isDoubles || role === 'Choice Item user')) return 'Choice Scarf';
 		if (species.id === 'inteleon' && moves.has('focusenergy')) return 'Scope Lens';
 		if (['switcheroo', 'trick'].some(m => moves.has(m))) {
-			if (species.baseStats.spe >= 60 && species.baseStats.spe <= 108 && role !== 'Wallbreaker' && !counter.get('priority')) {
+			if (
+				species.baseStats.spe >= 60 && species.baseStats.spe <= 108 &&
+				!['Wallbreaker', 'Doubles Wallbreaker'].includes(role) && !counter.get('priority')
+			) {
 				return 'Choice Scarf';
 			} else {
 				return (counter.get('Physical') > counter.get('Special')) ? 'Choice Band' : 'Choice Specs';
@@ -795,11 +799,12 @@ export class RandomChampionsTeams extends RandomTeams {
 		}
 		if (ability === 'Unburden') return (moves.has('closecombat') || moves.has('leafstorm')) ? 'White Herb' : 'Sitrus Berry';
 		if (moves.has('shellsmash')) return 'White Herb';
-		if (ability === 'Poison Heal' || ability === 'Toxic Boost') return 'Toxic Orb';
-		if (ability === 'Guts') return types.has('Fire') ? 'Toxic Orb' : 'Flame Orb';
 		if ((ability === 'Magic Guard' || ability === 'Sheer Force') && species.id !== 'toucannon') return 'Life Orb';
 		if (moves.has('acrobatics')) return '';
-		if (moves.has('auroraveil') || moves.has('lightscreen') && moves.has('reflect')) return 'Light Clay';
+		if (
+			role !== 'Choice Item user' &&
+			(moves.has('auroraveil') || moves.has('lightscreen') && moves.has('reflect'))
+		) return 'Light Clay';
 		if (
 			moves.has('rest') && !moves.has('sleeptalk') &&
 			ability !== 'Natural Cure' && ability !== 'Shed Skin'
@@ -825,10 +830,28 @@ export class RandomChampionsTeams extends RandomTeams {
 		preferredType: string,
 		role: RandomTeamsTypes.Role,
 	): string {
+		if (role === 'Choice Item user') {
+			const scarfReqs = (
+				!counter.get('priority') && species.baseStats.spe >= 60 && species.baseStats.spe <= 108 &&
+				this.randomChance(1, 2)
+			);
+			if (scarfReqs || moves.has('finalgambit') || moves.has('auroraveil')) return 'Choice Scarf';
+			return (counter.get('Physical') > counter.get('Special')) ? 'Choice Band' : 'Choice Specs';
+		}
 		if (role === 'Doubles Fast Attacker') return 'Focus Sash';
 		if (species.baseStats.spe <= 70 && (moves.has('ragepowder') || moves.has('followme'))) return 'Rocky Helmet';
-		if (role === 'Doubles Bulky Setup' && !moves.has('dragondance')) return 'Leftovers';
+		if (role === 'Doubles Bulky Setup') {
+			return (counter.get('speedsetup') || moves.has('dragondance')) ? 'Weakness Policy' : 'Leftovers';
+		}
+		if (role === 'Doubles Wallbreaker') {
+			if (counter.get('Physical') >= moves.size) return 'Choice Band';
+			if (
+				counter.get('Special') >= moves.size ||
+				(counter.get('Special') >= moves.size - 1 && (moves.has('uturn') || moves.has('flipturn')))
+			) return 'Choice Specs';
+		}
 		if (['Offensive Protect', 'Doubles Wallbreaker', 'Doubles Setup Sweeper'].includes(role)) return 'Life Orb';
+		if (!counter.get('Status')) return 'Assault Vest';
 		return 'Sitrus Berry';
 	}
 
@@ -1060,12 +1083,11 @@ export class RandomChampionsTeams extends RandomTeams {
 			'ninetalesalola', 'abomasnow', 'abomasnowmega', 'froslassmega', 'vanilluxe', 'aurorus', 'grimmsnarl', 'meowstic',
 		];
 
-		const doublesScreenSetters = [...screenSetters, 'klefki'];
+		const doublesScreenSetters = [
+			'ninetalesalola', 'abomasnow', 'froslassmega', 'vanilluxe', 'aurorus', 'grimmsnarl', 'meowstic', 'klefki',
+		];
 
 		const sunSetters = ['charizardmegay', 'ninetales', 'torkoal'];
-		const rainSetters = ['politoed', 'pelipper'];
-		const sandSetters = ['tyranitar', 'tyranitarmega', 'hippowdon'];
-		const snowSetters = ['ninetalesalola', 'abomasnow', 'abomasnowmega', 'froslassmega', 'vanilluxe', 'aurorus'];
 
 		const incompatiblePokemon = [
 			// These combinations are prevented to avoid double webs or screens.
@@ -1092,15 +1114,6 @@ export class RandomChampionsTeams extends RandomTeams {
 			['mrrime', doublesScreenSetters],
 			// Prevent Dry Skin + sun setting ability
 			[['toxicroak', 'heliolisk'], sunSetters],
-
-			// Prevent conflicting weather abilities from generating together
-			[sunSetters, [...rainSetters, ...sandSetters, ...snowSetters]],
-			[rainSetters, [...sandSetters, ...snowSetters]],
-			[sandSetters, snowSetters],
-
-			// Prevent conflicting terrain abilities from generating together
-			['pincurchin', ['indeedee', 'indeedeef', 'rillaboom', 'arboliva']],
-			[['rillaboom', 'arboliva'], ['indeedee', 'indeedeef']],
 		];
 
 		const incompatibilityList = isDoubles ? doublesIncompatiblePokemon : incompatiblePokemon;
