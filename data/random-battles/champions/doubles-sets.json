@@ -727,10 +727,9 @@
         "level": 53,
         "sets": [
             {
-                "role": "Doubles Support",
-                "movepool": ["Body Slam", "Encore", "Helping Hand", "High Horsepower", "Icy Wind", "Yawn"],
-                "abilities": ["Thick Fat"],
-                "preferredTypes": ["Ground"]
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Body Slam", "Encore", "Helping Hand", "High Horsepower", "Yawn"],
+                "abilities": ["Thick Fat"]
             },
             {
                 "role": "Doubles Bulky Setup",
