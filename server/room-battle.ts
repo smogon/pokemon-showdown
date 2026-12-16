@@ -384,8 +384,9 @@ export class RoomBattleTimer {
 			}
 		}
 		room.update();
-		if (!this.checkTimeout()) {
-			this.timer = setTimeout(() => this.nextTick(), TICK_TIME * 1000);
+		// checkTimeout can return true without resetting the timer in FFA
+		if (!this.checkTimeout() || this.battle.gameType === 'freeforall') {
+			this.timer = setTimeout(() => this.nextTick(), TICK_TIME * SECONDS);
 		}
 	}
 	checkActivity() {
