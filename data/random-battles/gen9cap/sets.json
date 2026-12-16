@@ -648,7 +648,7 @@
         "sets": [
             {
                 "role": "Bulky Support",
-                "movepool": ["Energy Ball", "Giga Drain", "Knock Off", "Recover", "Toxic", "Toxic Spikes"],
+                "movepool": ["Energy Ball", "Giga Drain", "Recover", "Sludge Bomb", "Toxic", "Toxic Spikes"],
                 "abilities": ["Flower Veil"],
                 "teraTypes": ["Steel"]
             },
