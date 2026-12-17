@@ -360,11 +360,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	healpulse: {
 		inherit: true,
 		onHit(target, source) {
-			const success = !!this.heal(Math.ceil(target.baseMaxhp * 0.5));
-			if (success && !target.isAlly(source)) {
+			const healed = this.heal(Math.ceil(target.baseMaxhp * 0.5));
+			if (healed && !target.isAlly(source)) {
 				target.staleness = 'external';
 			}
-			return success;
+			return healed === null ? null : !!healed;
 		},
 	},
 	heatcrash: {

@@ -3269,6 +3269,7 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 
 		start: "  {POKEMON}は 回復動作を 封じられた！",
 		end: "  {POKEMON}の かいふくふうじの 効果が切れた！",
+		block: "  {POKEMON}は 回復動作を 封じられた！",
 		cant: "{POKEMON}は かいふくふうじで {MOVE}が だせない！",
 		fail: "  しかし {POKEMON}には うまく 決まらなかった！",
 	},
