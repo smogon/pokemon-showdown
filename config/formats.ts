@@ -752,9 +752,9 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			'Cancel Mod', 'Sleep Moves Clause', 'Endless Battle Clause', 'EV Limit = 192', 'Hackmons Forme Legality',
 		],
 		banlist: [
-			'Regigigas', 'Contrary', 'Huge Power', 'Illusion', 'Innards Out', 'Moody', 'Parental Bond', 'Poison Heal', 'Pure Power', 'Shadow Tag', 'Simple', 'Spicy Spray', 'Stakeout',
-			'Water Bubble', 'Gengarite', 'King\'s Rock', 'Baton Pass', 'Belly Drum', 'Ceaseless Edge', 'Electrify', 'Imprison', 'Last Respects', 'Revival Blessing', 'Shed Tail',
-			'Shell Smash', 'Substitute',
+			'Regigigas', 'Contrary', 'Huge Power', 'Illusion', 'Innards Out', 'Moody', 'Parental Bond', 'Poison Heal', 'Pure Power', 'Shadow Tag', 'Simple', 'Special Order', 'Spicy Spray',
+			'Stakeout', 'Water Bubble', 'Gengarite', 'King\'s Rock', 'Baton Pass', 'Belly Drum', 'Ceaseless Edge', 'Electrify', 'Imprison', 'Last Respects', 'Lumina Crash', 'Revival Blessing',
+			'Shed Tail', 'Shell Smash', 'Substitute',
 		],
 	},
 	{
