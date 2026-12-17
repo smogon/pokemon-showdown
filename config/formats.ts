@@ -6087,8 +6087,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		mod: 'gen2',
 		searchShow: false,
 		ruleset: ['[Gen 2] PU'],
-		banlist: ['PU', 'ZUBL', 'Baton Pass + Mean Look', 'Baton Pass + Spider Web'],
-		unbanlist: ['Baton Pass'],
+		banlist: ['PU', 'ZUBL', 'Baton Pass', 'Swagger'],
 	},
 	{
 		name: "[Gen 2] NC 2000",
