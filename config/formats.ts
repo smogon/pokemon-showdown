@@ -976,7 +976,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			'Kingambit', 'Kingdra', 'Kleavor', 'Koraidon', 'Kyogre', 'Kyurem', 'Kyurem-Black', 'Kyurem-White', 'Landorus-Incarnate', 'Lugia', 'Lunala', 'Magearna',
 			'Mewtwo', 'Mienshao', 'Miraidon', 'Necrozma-Dawn-Wings', 'Necrozma-Dusk-Mane', 'Noivern', 'Ogerpon-Hearthflame', 'Palkia', 'Palkia-Origin', 'Poliwrath', 'Porygon-Z',
 			'Raging Bolt', 'Rayquaza', 'Reshiram', 'Reuniclus', 'Roaring Moon', 'Shaymin-Sky', 'Sneasler', 'Solgaleo', 'Spectrier', 'Tornadus-Therian', 'Ursaluna', 'Ursaluna-Bloodmoon',
-			'Urshifu-Single-Strike', 'Urshifu-Rapid-Strike', 'Venusaur, 'Volcarona', 'Walking Wake', 'Weavile', 'Zacian', 'Zacian-Crowned',
+			'Urshifu-Single-Strike', 'Urshifu-Rapid-Strike', 'Venusaur', 'Volcarona', 'Walking Wake', 'Weavile', 'Zacian', 'Zacian-Crowned',
 			'Zapdos-Galar', 'Zekrom', 'Arena Trap', 'Magnet Pull', 'Moody', 'Shadow Tag', 'Regenerator > 2', 'King\'s Rock', 'Quick Claw', 'Razor Fang',
 			'Baton Pass', 'Shed Tail',
 		],
