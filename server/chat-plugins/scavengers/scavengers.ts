@@ -699,7 +699,8 @@ export class ScavengerHunt extends Rooms.RoomGame<Scavenger> {
 		} else if (user.id in this.playerTable) {
 			const player = this.playerTable[user.id];
 			// If the completion is hidden, don't show the final answer
-			qLimit = this.runEvent('HideCompletion') ? player.currentQuestion : player.currentQuestion + 1;
+			const currentPosition = player.currentQuestion + 1;
+			qLimit = this.runEvent('HideCompletion') && currentPosition >= this.questions.length ? currentPosition - 1 : currentPosition;
 		}
 
 		user.sendTo(
