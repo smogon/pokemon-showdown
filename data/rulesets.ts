@@ -1678,7 +1678,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 					(this.dex.gen === 9 && !this.ruleTable.has('natdexmod')) ?
 					this.dex.gen : species.gen;
 				for (let i = this.dex.gen; i >= minObtainableSpeciesGen && i >= move.gen; i--) {
-					const dex = this.dex.forGen(i);
+					const dex = champions ? this.dex : this.dex.forGen(i);
 					moveTypes.push(dex.moves.get(move.name).type);
 
 					const pokemon = dex.species.get(species.name);
