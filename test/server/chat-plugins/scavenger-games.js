@@ -365,6 +365,28 @@ describe("Scavenger Twists", () => {
 			const shouldHide = this.room.game.runEvent("HideCompletion");
 			assert.equal(shouldHide, true);
 		});
+
+		it("should not reveal the final answer in /viewhunt after submitting the last question", async function () {
+			await runCommand(this.user1, "/joinhunt");
+
+			await runCommand(this.user1, "/scavenge A1");
+			await runCommand(this.user1, "/scavenge A2");
+			await runCommand(this.user1, "/scavenge A3");
+
+			const player = this.room.game.playerTable[this.user1.id];
+			assert.equal(player.currentQuestion, 3);
+
+			let viewed = "";
+			this.user1.sendTo = (room, message) => {
+				viewed = message;
+			};
+			await runCommand(this.user1, "/viewhunt");
+
+			assert(viewed);
+			assert(viewed.includes("A1"), "should show the first answer");
+			assert(viewed.includes("A2"), "should show the second answer");
+			assert(!viewed.includes("A3"), "should hide the final answer");
+		});
 	});
 
 	/**
