@@ -1552,17 +1552,18 @@ export class GlobalRoomState {
 	}
 
 	/**
-	 * @param filter formatfilter, elofilter, usernamefilter
+	 * @param filter formatfilter, elofilter, usernamefilter, botFilter
 	 */
 	getBattles(filter: string) {
 		const rooms: GameRoom[] = [];
-		const [formatFilter, eloFilterString, usernameFilter] = filter.split(',');
+		const [formatFilter, eloFilterString, usernameFilter, botFilter] = filter.split(',');
 		const eloFilter = +eloFilterString;
 		for (const room of Rooms.rooms.values()) {
 			if (!room?.active || room.settings.isPrivate) continue;
 			if (room.type !== 'battle') continue;
 			if (formatFilter && formatFilter !== room.format) continue;
 			if (eloFilter && (!room.rated || room.rated < eloFilter)) continue;
+			if (botFilter && room.battle?.options.players.some(x => x.isBot)) continue;
 			if (usernameFilter && room.battle) {
 				const p1userid = room.battle.p1.id;
 				const p2userid = room.battle.p2.id;
