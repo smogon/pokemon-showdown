@@ -129,6 +129,9 @@ export const ItemsText: { [id: IDEntry]: ItemText } = {
 	berryjuice: {
 		name: "Berry Juice",
 		shortDesc: "Restores 20 HP when at 1/2 max HP or less. Single use.",
+		gen2: {
+			shortDesc: "Restores 20 HP when below 1/2 max HP. Single use.",
+		},
 	},
 	berrysweet: {
 		name: "Berry Sweet",
@@ -2582,7 +2585,7 @@ export const ItemsText: { [id: IDEntry]: ItemText } = {
 	},
 	berry: {
 		name: "Berry",
-		shortDesc: "(Gen 2) Restores 10 HP when at 1/2 max HP or less. Single use.",
+		shortDesc: "(Gen 2) Restores 10 HP when below 1/2 max HP. Single use.",
 	},
 	bitterberry: {
 		name: "Bitter Berry",
@@ -2594,7 +2597,7 @@ export const ItemsText: { [id: IDEntry]: ItemText } = {
 	},
 	goldberry: {
 		name: "Gold Berry",
-		shortDesc: "(Gen 2) Restores 30 HP when at 1/2 max HP or less. Single use.",
+		shortDesc: "(Gen 2) Restores 30 HP when below 1/2 max HP. Single use.",
 	},
 	iceberry: {
 		name: "Ice Berry",
