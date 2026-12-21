@@ -760,6 +760,11 @@ export class RandomGen3Teams extends RandomGen4Teams {
 				pokemon.push(set);
 			}
 
+			// In Gen 3, Shadow Tag users can prevent each other from switching out, possibly causing and endless battle or at least causing a long stall war
+			// To prevent this, we prevent more than one Wobbuffet in a single battle.
+			if (species.id === 'wobbuffet') this.battleHasWobbuffet = true;
+			if (species.id === 'ditto') this.battleHasDitto = true;
+
 			// Don't bother tracking details for the last Pokemon
 			if (pokemon.length === this.maxTeamSize) break;
 
@@ -800,11 +805,6 @@ export class RandomGen3Teams extends RandomGen4Teams {
 			if (set.moves.includes('aromatherapy') || set.moves.includes('healbell')) teamDetails.statusCure = 1;
 			if (set.moves.includes('spikes')) teamDetails.spikes = 1;
 			if (set.moves.includes('rapidspin')) teamDetails.rapidSpin = 1;
-
-			// In Gen 3, Shadow Tag users can prevent each other from switching out, possibly causing and endless battle or at least causing a long stall war
-			// To prevent this, we prevent more than one Wobbuffet in a single battle.
-			if (species.id === 'wobbuffet') this.battleHasWobbuffet = true;
-			if (species.id === 'ditto') this.battleHasDitto = true;
 		}
 
 		if (pokemon.length < this.maxTeamSize && !isMonotype && !this.forceMonotype && pokemon.length < 12) {
