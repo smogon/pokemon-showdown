@@ -23,9 +23,9 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 	standardoms: {
 		inherit: true,
 		ruleset: [
-			'Obtainable', 'Team Preview', 'Cancel Mod', 'Endless Battle Clause',
-			'Adjust Level = 50', 'Species Clause', 'Item Clause = 1', 'Sleep Moves Clause',
-			'Nickname Clause', 'OHKO Clause', 'Evasion Clause', 'Overflow Stat Mod',
+			'Standard AG',
+			'Sleep Moves Clause', 'Nickname Clause', 'OHKO Clause', 'Evasion Clause', 'Overflow Stat Mod',
+			'!Min Team Size',
 		],
 	},
 	standardnatdex: {
