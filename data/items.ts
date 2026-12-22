@@ -7879,7 +7879,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 
 	drashberry: {
 		name: "Drash Berry",
-		// spritenum: TODO,
+		spritenum: 121,
 		isBerry: true,
 		naturalGift: {
 			basePower: 100,
@@ -7905,7 +7905,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	},
 	eggantberry: {
 		name: "Eggant Berry",
-		// spritenum: TODO,
+		spritenum: 122,
 		isBerry: true,
 		naturalGift: {
 			basePower: 100,
@@ -7931,7 +7931,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	},
 	ginemaberry: {
 		name: "Ginema Berry",
-		// spritenum: TODO,
+		spritenum: 123,
 		isBerry: true,
 		naturalGift: {
 			basePower: 100,
@@ -7965,7 +7965,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	},
 	pumkinberry: {
 		name: "Pumkin Berry",
-		// spritenum: TODO,
+		spritenum: 125,
 		isBerry: true,
 		naturalGift: {
 			basePower: 100,
@@ -7991,7 +7991,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	},
 	tougaberry: {
 		name: "Touga Berry",
-		// spritenum: TODO,
+		spritenum: 126,
 		isBerry: true,
 		naturalGift: {
 			basePower: 100,
@@ -8015,7 +8015,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	},
 	yagoberry: {
 		name: "Yago Berry",
-		// spritenum: TODO,
+		spritenum: 127,
 		isBerry: true,
 		naturalGift: {
 			basePower: 100,
