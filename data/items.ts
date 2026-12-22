@@ -507,6 +507,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	},
 	blackaugurite: {
 		name: "Black Augurite",
+		spritenum: 762,
 		num: 1691,
 		gen: 8,
 		isNonstandard: "Legends",
@@ -561,6 +562,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	},
 	blankplate: {
 		name: "Blank Plate",
+		spritenum: 763,
 		num: 1780,
 		gen: 8,
 		isNonstandard: "Legends",
@@ -3365,6 +3367,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	},
 	legendplate: {
 		name: "Legend Plate",
+		spritenum: 764,
 		num: 1828,
 		gen: 8,
 		isNonstandard: "Legends",
@@ -4516,6 +4519,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	},
 	peatblock: {
 		name: "Peat Block",
+		spritenum: 765,
 		num: 1692,
 		gen: 8,
 		isNonstandard: "Legends",
