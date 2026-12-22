@@ -25,6 +25,7 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 		ruleset: [
 			'Standard AG',
 			'Sleep Moves Clause', 'Nickname Clause', 'OHKO Clause', 'Evasion Clause', 'Overflow Stat Mod',
+			'!Min Team Size',
 		],
 	},
 	standardnatdex: {
