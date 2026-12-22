@@ -459,7 +459,6 @@ export const Scripts: ModdedBattleScriptsData = {
 			}
 			action.target.fainted = false;
 			action.target.faintQueued = false;
-			action.target.subFainted = false;
 			action.target.status = '';
 			action.target.hp = 1; // Needed so hp functions works
 			action.target.sethp(action.target.maxhp / 2);

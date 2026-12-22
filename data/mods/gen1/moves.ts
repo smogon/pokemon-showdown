@@ -857,7 +857,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					target.volatiles['substitute'].hp : uncappedDamage;
 				if (target.volatiles['substitute'].hp <= 0) {
 					target.removeVolatile('substitute');
-					target.subFainted = true;
 				} else {
 					this.add('-activate', target, 'Substitute', '[damage]');
 				}

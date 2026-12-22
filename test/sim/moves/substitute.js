@@ -56,45 +56,6 @@ describe('Substitute', () => {
 		assert.notEqual(pokemon.maxhp - pokemon.hp, Math.floor(pokemon.maxhp / 4));
 	});
 
-	it('should take specific recoil damage in Gen 1', () => {
-		battle = common.gen(1).createBattle([[
-			{ species: 'Hitmonlee', moves: ['substitute', 'highjumpkick'] },
-		], [
-			{ species: 'Hitmonchan', moves: ['substitute', 'agility'] },
-		]]);
-
-		const hitmonlee = battle.p1.active[0];
-		const hitmonchan = battle.p2.active[0];
-		battle.makeChoices('move substitute', 'move substitute');
-
-		const subhp = hitmonlee.volatiles['substitute'].hp;
-		assert.equal(subhp, hitmonchan.volatiles['substitute'].hp);
-
-		// Modding accuracy so High Jump Kick will miss and cause recoil
-		battle.onEvent('Accuracy', battle.format, false);
-		battle.makeChoices('move highjumpkick', 'move agility');
-
-		// Both Pokemon had a substitute, so the *target* Substitute takes recoil damage.
-		assert.equal(hitmonlee.maxhp - hitmonlee.hp, Math.floor(hitmonlee.maxhp / 4));
-		assert.equal(hitmonlee.volatiles['substitute'].hp, subhp);
-
-		assert.equal(hitmonchan.maxhp - hitmonchan.hp, Math.floor(hitmonchan.maxhp / 4));
-		assert.equal(hitmonchan.volatiles['substitute'].hp, subhp - 1);
-
-		// Modding accuracy so High Jump Kick will hit and break Substitute
-		battle.onEvent('Accuracy', battle.format, true);
-		battle.makeChoices('move highjumpkick', 'move agility');
-
-		// Modding accuracy so High Jump Kick will miss and cause recoil
-		battle.onEvent('Accuracy', battle.format, false);
-		battle.makeChoices('move highjumpkick', 'move agility');
-
-		// Only P1 has a substitute, so no one takes recoil damage.
-		assert.equal(hitmonlee.maxhp - hitmonlee.hp, Math.floor(hitmonlee.maxhp / 4));
-		assert.equal(hitmonlee.volatiles['substitute'].hp, subhp);
-		assert.equal(hitmonchan.maxhp - hitmonchan.hp, Math.floor(hitmonchan.maxhp / 4));
-	});
-
 	it('should cause recoil damage from an opponent\'s moves to be based on damage dealt to the substitute', () => {
 		battle = common.createBattle([[
 			{ species: 'Mewtwo', ability: 'pressure', moves: ['substitute'] },
@@ -142,80 +103,139 @@ describe('Substitute', () => {
 		assert.notEqual(battle.p1.active[0].hp, battle.p1.active[0].maxhp);
 	});
 
-	it(`[Gen 1] should track what the actual damage would have been without the Substitute`, () => {
-		battle = common.gen(1).createBattle([[
-			{ species: 'Rapidash', moves: ['substitute'], evs: { hp: 252, spd: 252 } },
-		], [
-			{ species: 'Squirtle', moves: ['clamp'], evs: { spa: 252 } },
-		]]);
-		const rapidash = battle.p1.active[0];
-		battle.makeChoices();
-		assert(rapidash.volatiles['substitute']);
-		const damage = battle.p2.active[0].volatiles['partialtrappinglock'].damage;
-		battle.makeChoices();
-		assert.false(rapidash.volatiles['substitute']);
-		// check the damage is uncapped
-		assert.equal(battle.lastDamage, damage);
-	});
+	describe('[Gen 1]', () => {
+		it('should take specific recoil damage', () => {
+			battle = common.gen(1).createBattle([[
+				{ species: 'Hitmonlee', moves: ['substitute', 'highjumpkick'] },
+			], [
+				{ species: 'Hitmonchan', moves: ['substitute', 'agility'] },
+			]]);
 
-	it(`[Gen 1] Substitute should not block secondary effect confusion if it is unbroken`, () => {
-		battle = common.gen(1).createBattle({ forceRandomChance: true }, [[
-			{ species: 'Magikarp', moves: ['psybeam'] },
-		], [
-			{ species: 'Alakazam', moves: ['substitute'] },
-		]]);
+			const hitmonlee = battle.p1.active[0];
+			const hitmonchan = battle.p2.active[0];
+			battle.makeChoices('move substitute', 'move substitute');
 
-		battle.makeChoices();
-		assert.log(battle, 'confusion');
-	});
+			const subhp = hitmonlee.volatiles['substitute'].hp;
+			assert.equal(subhp, hitmonchan.volatiles['substitute'].hp);
 
-	it(`[Gen 1] if a Pokemon with a Substitute hurts itself due to confusion and the target does not have a Substitute, there is no damage dealt.`, () => {
-		battle = common.gen(1).createBattle({ forceRandomChance: true }, [[
-			{ species: 'Magikarp', moves: ['substitute', 'agility'] },
-		], [
-			{ species: 'Alakazam', moves: ['confuseray', 'agility'] },
-		]]);
-		const magikarp = battle.p1.active[0];
-		const alakazam = battle.p2.active[0];
+			// Modding accuracy so High Jump Kick will miss and cause recoil
+			battle.onEvent('Accuracy', battle.format, false);
+			battle.makeChoices('move highjumpkick', 'move agility');
 
-		battle.makeChoices();
-		magikarp.volatiles['confusion'].time = 5;
-		const magikarpHp = magikarp.hp;
-		const magikarpSubstituteHp = magikarp.volatiles['substitute'].hp;
-		const alakaxamHp = alakazam.hp;
+			// Both Pokemon had a substitute, so the *target* Substitute takes recoil damage.
+			assert.equal(hitmonlee.maxhp - hitmonlee.hp, Math.floor(hitmonlee.maxhp / 4));
+			assert.equal(hitmonlee.volatiles['substitute'].hp, subhp);
 
-		battle.forceRandomChance = false; // to hit self in confusion
-		battle.makeChoices('move agility', 'move agility');
-		assert.log(battle, "|-hint|In Gen 1, if a Pokemon with a Substitute hurts itself due to confusion or Jump Kick/Hi Jump Kick recoil and the target does not have a Substitute there is no damage dealt.");
-		assert.equal(magikarp.hp, magikarpHp);
-		assert.equal(magikarp.volatiles['substitute'].hp, magikarpSubstituteHp);
-		assert.equal(alakazam.hp, alakaxamHp);
-	});
+			assert.equal(hitmonchan.maxhp - hitmonchan.hp, Math.floor(hitmonchan.maxhp / 4));
+			assert.equal(hitmonchan.volatiles['substitute'].hp, subhp - 1);
 
-	it(`[Gen 1] if a Pokemon with a Substitute hurts itself due to confusion and the target has a Substitute, the target's Substitute takes the damage.`, () => {
-		battle = common.gen(1).createBattle({ forceRandomChance: true }, [[
-			{ species: 'Magikarp', moves: ['substitute', 'agility'] },
-		], [
-			{ species: 'Alakazam', moves: ['confuseray', 'substitute', 'agility'] },
-		]]);
-		const magikarp = battle.p1.active[0];
-		const alakazam = battle.p2.active[0];
+			// Modding accuracy so High Jump Kick will hit and break Substitute
+			battle.onEvent('Accuracy', battle.format, true);
+			battle.makeChoices('move highjumpkick', 'move agility');
 
-		battle.makeChoices();
-		magikarp.volatiles['confusion'].time = 5;
+			// Modding accuracy so High Jump Kick will miss and cause recoil
+			battle.onEvent('Accuracy', battle.format, false);
+			battle.makeChoices('move highjumpkick', 'move agility');
 
-		battle.makeChoices('move agility', 'move substitute');
-		const magikarpHp = magikarp.hp;
-		const magikarpSubstituteHp = magikarp.volatiles['substitute'].hp;
-		const alakaxamHp = alakazam.hp;
-		const alakaxamSubstituteHp = alakazam.volatiles['substitute'].hp;
+			// Only P1 has a substitute, so no one takes recoil damage.
+			assert.equal(hitmonlee.maxhp - hitmonlee.hp, Math.floor(hitmonlee.maxhp / 4));
+			assert.equal(hitmonlee.volatiles['substitute'].hp, subhp);
+			assert.equal(hitmonchan.maxhp - hitmonchan.hp, Math.floor(hitmonchan.maxhp / 4));
+		});
 
-		battle.forceRandomChance = false; // to hit self in confusion
-		battle.makeChoices('move agility', 'move agility');
-		assert.log(battle, "|-hint|In Gen 1, if a Pokemon with a Substitute hurts itself due to confusion or Jump Kick/Hi Jump Kick recoil and the target has a Substitute, the target's Substitute takes the damage.");
-		assert.equal(magikarp.hp, magikarpHp);
-		assert.equal(magikarp.volatiles['substitute'].hp, magikarpSubstituteHp);
-		assert.equal(alakazam.hp, alakaxamHp);
-		assert.notEqual(alakazam.volatiles['substitute'].hp, alakaxamSubstituteHp);
+		it(`should track what the actual damage would have been without the Substitute`, () => {
+			battle = common.gen(1).createBattle([[
+				{ species: 'Rapidash', moves: ['substitute'], evs: { hp: 252, spd: 252 } },
+			], [
+				{ species: 'Squirtle', moves: ['clamp'], evs: { spa: 252 } },
+			]]);
+			const rapidash = battle.p1.active[0];
+			battle.makeChoices();
+			assert(rapidash.volatiles['substitute']);
+			const damage = battle.p2.active[0].volatiles['partialtrappinglock'].damage;
+			battle.makeChoices();
+			assert.false(rapidash.volatiles['substitute']);
+			// check the damage is uncapped
+			assert.equal(battle.lastDamage, damage);
+		});
+
+		it(`Substitute should not block secondary effect confusion if it is unbroken`, () => {
+			battle = common.gen(1).createBattle({ forceRandomChance: true }, [[
+				{ species: 'Magikarp', moves: ['psybeam'] },
+			], [
+				{ species: 'Alakazam', moves: ['substitute'] },
+			]]);
+
+			battle.makeChoices();
+			assert.log(battle, 'confusion');
+		});
+
+		it(`if a Pokemon with a Substitute hurts itself due to confusion and the target does not have a Substitute, there is no damage dealt.`, () => {
+			battle = common.gen(1).createBattle({ forceRandomChance: true }, [[
+				{ species: 'Magikarp', moves: ['substitute', 'agility'] },
+			], [
+				{ species: 'Alakazam', moves: ['confuseray', 'agility'] },
+			]]);
+			const magikarp = battle.p1.active[0];
+			const alakazam = battle.p2.active[0];
+
+			battle.makeChoices();
+			magikarp.volatiles['confusion'].time = 5;
+			const magikarpHp = magikarp.hp;
+			const magikarpSubstituteHp = magikarp.volatiles['substitute'].hp;
+			const alakaxamHp = alakazam.hp;
+
+			battle.forceRandomChance = false; // to hit self in confusion
+			battle.makeChoices('move agility', 'move agility');
+			assert.log(battle, "|-hint|In Gen 1, if a Pokemon with a Substitute hurts itself due to confusion or Jump Kick/Hi Jump Kick recoil and the target does not have a Substitute there is no damage dealt.");
+			assert.equal(magikarp.hp, magikarpHp);
+			assert.equal(magikarp.volatiles['substitute'].hp, magikarpSubstituteHp);
+			assert.equal(alakazam.hp, alakaxamHp);
+		});
+
+		it(`if a Pokemon with a Substitute hurts itself due to confusion and the target has a Substitute, the target's Substitute takes the damage.`, () => {
+			battle = common.gen(1).createBattle({ forceRandomChance: true }, [[
+				{ species: 'Magikarp', moves: ['substitute', 'agility'] },
+			], [
+				{ species: 'Alakazam', moves: ['confuseray', 'substitute', 'agility'] },
+			]]);
+			const magikarp = battle.p1.active[0];
+			const alakazam = battle.p2.active[0];
+
+			battle.makeChoices();
+			magikarp.volatiles['confusion'].time = 5;
+
+			battle.makeChoices('move agility', 'move substitute');
+			const magikarpHp = magikarp.hp;
+			const magikarpSubstituteHp = magikarp.volatiles['substitute'].hp;
+			const alakaxamHp = alakazam.hp;
+			const alakaxamSubstituteHp = alakazam.volatiles['substitute'].hp;
+
+			battle.forceRandomChance = false; // to hit self in confusion
+			battle.makeChoices('move agility', 'move agility');
+			assert.log(battle, "|-hint|In Gen 1, if a Pokemon with a Substitute hurts itself due to confusion or Jump Kick/Hi Jump Kick recoil and the target has a Substitute, the target's Substitute takes the damage.");
+			assert.equal(magikarp.hp, magikarpHp);
+			assert.equal(magikarp.volatiles['substitute'].hp, magikarpSubstituteHp);
+			assert.equal(alakazam.hp, alakaxamHp);
+			assert.notEqual(alakazam.volatiles['substitute'].hp, alakaxamSubstituteHp);
+		});
+
+		it(`should reuse the first damage roll if Pin Missile breaks the Substitute on its second hit`, () => {
+			battle = common.gen(1).createBattle({ seed: [1, 1, 1, 1], forceRandomChance: true }, [[
+				{ species: 'Beedrill', level: 75, moves: ['pinmissile'] },
+			], [
+				{ species: 'Exeggutor', moves: ['substitute'] },
+			]]);
+			const hitDamage = [];
+			battle.onEvent('Damage', battle.format, (damage, defender, attacker, move) => {
+				if (move.id === 'pinmissile') hitDamage.push(damage);
+			});
+			battle.makeChoices('move pinmissile', 'move substitute');
+			assert.log(battle, '|-end|p2a: Exeggutor|Substitute');
+			assert.log(battle, '|-hitcount|p2a: Exeggutor|4');
+			for (let i = 1; i < hitDamage.length; i++) {
+				assert.equal(hitDamage[i], hitDamage[0]);
+			}
+		});
 	});
 });
