@@ -401,9 +401,9 @@ export class MySQLDatabase extends Database<mysql.Pool, mysql.OkPacket> {
 
 export class PGDatabase extends Database<pg.Pool, { affectedRows: number | null }> {
 	override type = 'pg' as const;
-	constructor(config: pg.PoolConfig) {
+	constructor(config: pg.PoolConfig | { pool: pg.Pool }) {
 		if (!pgRuntime) throw new Error(`Install the 'pg' module to use a Postgres database`);
-		super(config ? new pgRuntime.Pool(config) : null!);
+		super(config ? 'pool' in config ? config.pool : new pgRuntime.Pool(config) : null!);
 	}
 	override _resolveSQL(query: SQLStatement): [query: string, values: BasicSQLValue[]] {
 		let sql = query.sql[0];
