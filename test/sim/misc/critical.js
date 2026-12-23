@@ -5,20 +5,20 @@ const common = require('./../../common');
 
 let battle;
 
-describe('Critical hits', function () {
-	afterEach(function () {
+describe('Critical hits', () => {
+	afterEach(() => {
 		battle.destroy();
 	});
 
-	it(`should not happen on self-hits`, function () {
-		battle = common.createBattle({forceRandomChance: true}, [[
-			{species: 'Zubat', moves: ['confuseray']},
+	it(`should not happen on self-hits`, () => {
+		battle = common.createBattle({ forceRandomChance: true }, [[
+			{ species: 'Zubat', moves: ['confuseray'] },
 		], [
-			{species: 'Chansey', item: 'luckypunch', ability: 'superluck', moves: ['softboiled']},
+			{ species: 'Chansey', item: 'luckypunch', ability: 'superluck', moves: ['softboiled'] },
 		]]);
 
 		battle.makeChoices('move confuseray', 'move softboiled');
-		assert(battle.log.some(line => line.includes('[from] confusion')));
-		assert(battle.log.every(line => !line.startsWith('|-crit')));
+		assert.log(battle, '[from] confusion');
+		assert.false.log(battle, '|-crit');
 	});
 });

@@ -2,10 +2,11 @@
  * Friends chat-plugin database handler.
  * @author mia-pi-git
  */
+// oxlint-disable-next-line typescript/ban-ts-comment
 // @ts-ignore in case it isn't installed
 import type * as Database from 'better-sqlite3';
-import {Utils, FS, ProcessManager, Repl} from '../lib';
-import {Config} from './config-loader';
+import { Utils, FS, ProcessManager } from '../lib';
+import * as ConfigLoader from './config-loader';
 import * as path from 'path';
 
 /** Max friends per user */
@@ -50,27 +51,22 @@ export class FailureMessage extends Error {
 	}
 }
 
-export function sendPM(message: string, to: string, from = '&') {
-	const senderID = toID(to);
-	const receiverID = toID(from);
+export function sendPM(message: string, to: string, from: string) {
+	const senderID = toID(from);
+	const receiverID = toID(to);
 	const sendingUser = Users.get(senderID);
 	const receivingUser = Users.get(receiverID);
-	const fromIdentity = sendingUser ? sendingUser.getIdentity() : ` ${senderID}`;
-	const toIdentity = receivingUser ? receivingUser.getIdentity() : ` ${receiverID}`;
+	const fromIdentity = sendingUser?.connected ? sendingUser.getIdentity() : ` ${senderID}`;
+	const toIdentity = receivingUser?.connected ? receivingUser.getIdentity() : ` ${receiverID}`;
 
-	if (from === '&') {
-		return sendingUser?.send(`|pm|&|${toIdentity}|${message}`);
+	if (from === '~') {
+		return receivingUser?.send(`|pm|~|${toIdentity}|${message}`);
 	}
-	if (sendingUser) {
-		sendingUser.send(`|pm|${fromIdentity}|${toIdentity}|${message}`);
-	}
-	if (receivingUser) {
-		receivingUser.send(`|pm|${fromIdentity}|${toIdentity}|${message}`);
-	}
+	receivingUser?.send(`|pm|${fromIdentity}|${toIdentity}|${message}`);
 }
 
 function canPM(sender: User, receiver: User | null) {
-	if (!receiver || !receiver.settings.blockPMs) return true;
+	if (!receiver?.settings.blockPMs) return true;
 	if (receiver.settings.blockPMs === true) return sender.can('lock');
 	if (receiver.settings.blockPMs === 'friends') return false;
 	return Users.globalAuth.atLeast(sender, receiver.settings.blockPMs);
@@ -98,7 +94,9 @@ export class FriendsDatabase {
 		} else {
 			let val;
 			try {
-				val = database.prepare(`SELECT val FROM database_settings WHERE name = 'version'`).get().val;
+				val = (database
+					.prepare(`SELECT val FROM database_settings WHERE name = 'version'`)
+					.get() as AnyObject).val;
 			} catch {}
 			const actualVersion = FS(`databases/migrations/friends`).readdirIfExistsSync().length;
 			if (val === undefined) {
@@ -128,53 +126,49 @@ export class FriendsDatabase {
 		}
 
 		statements.expire.run();
-		return database;
+		return { database, statements };
 	}
 	async getFriends(userid: ID): Promise<Friend[]> {
 		return (await this.all('get', [userid, MAX_FRIENDS])) || [];
 	}
 	async getRequests(user: User) {
-		const sent: Set<string> = new Set();
-		const received: Set<string> = new Set();
+		const sent = new Set<string>();
+		const received = new Set<string>();
 		if (user.settings.blockFriendRequests) {
 			// delete any pending requests that may have been sent to them while offline
 			// we used to return but we will not since you can send requests while blocking
 			await this.run('deleteReceivedRequests', [user.id]);
 		}
 		const sentResults = await this.all('getSent', [user.id]);
-		if (sentResults === null) return {sent, received};
+		if (sentResults === null) return { sent, received };
 		for (const request of sentResults) {
 			sent.add(request.receiver);
 		}
 		const receivedResults = await this.all('getReceived', [user.id]) || [];
-		if (!Array.isArray(receivedResults)) {
-			Monitor.crashlog(new Error("Malformed results received"), 'A friends process', {
-				user: user.id,
-				result: JSON.stringify(receivedResults),
-			});
-			return {received, sent};
+		if (!receivedResults) {
+			return { received, sent };
 		}
 		for (const request of receivedResults) {
 			received.add(request.sender);
 		}
-		return {sent, received};
+		return { sent, received };
 	}
-	all(statement: string, data: any[] | AnyObject) {
-		return this.query({type: 'all', data, statement});
+	all(statement: string, data: any[] | AnyObject): Promise<any[] | null> {
+		return this.query({ type: 'all', data, statement });
 	}
-	transaction(statement: string, data: any[] | AnyObject) {
-		return this.query({data, statement, type: 'transaction'});
+	transaction(statement: string, data: any[] | AnyObject): Promise<{ result: any } | null> {
+		return this.query({ data, statement, type: 'transaction' });
 	}
-	run(statement: string, data: any[] | AnyObject) {
-		return this.query({statement, data, type: 'run'});
+	run(statement: string, data: any[] | AnyObject): Promise<{ changes: number, lastInsertRowid: number }> {
+		return this.query({ statement, data, type: 'run' });
 	}
-	get(statement: string, data: any[] | AnyObject) {
-		return this.query({statement, data, type: 'get'});
+	get(statement: string, data: any[] | AnyObject): Promise<AnyObject | null> {
+		return this.query({ statement, data, type: 'get' });
 	}
 	private async query(input: DatabaseRequest) {
 		const process = PM.acquire();
-		if (!process || !Config.usesqlite) {
-			return {result: null};
+		if (!process || !Config.usesqlite || !Config.usesqlitefriends) {
+			return null;
 		}
 		const result = await process.query(input);
 		if (result.error) {
@@ -206,19 +200,20 @@ export class FriendsDatabase {
 
 		const result = await this.transaction('send', [user.id, receiverID]);
 		if (receiver) {
-			sendPM(`/raw <span class="username">${user.name}</span> sent you a friend request!`, receiver.id);
-			sendPM(buf, receiver.id);
-			sendPM(disclaimer, receiver.id);
+			sendPM(`/raw <span class="username">${user.name}</span> sent you a friend request!`, receiver.id, user.id);
+			sendPM(buf, receiver.id, user.id);
+			sendPM(disclaimer, receiver.id, user.id);
 		}
 		sendPM(
 			`/nonotify You sent a friend request to ${receiver?.connected ? receiver.name : receiverID}!`,
-			user.name
+			user.name,
+			receiverID
 		);
 		sendPM(
 			`/uhtml undo-${receiverID},<button class="button" name="send" value="/friends undorequest ${Utils.escapeHTML(receiverID)}">` +
-			`<i class="fa fa-undo"></i> Undo</button>`, user.name
+			`<i class="fa fa-undo"></i> Undo</button>`, user.name, receiverID
 		);
-		sendPM(disclaimer, user.id);
+		sendPM(disclaimer, user.id, receiverID);
 		return result;
 	}
 	async removeRequest(receiverID: ID, senderID: ID) {
@@ -233,7 +228,7 @@ export class FriendsDatabase {
 	async removeFriend(userid: ID, friendID: ID) {
 		if (!friendID || !userid) throw new Chat.ErrorMessage(`Invalid usernames supplied.`);
 
-		const result = await this.run('delete', {user1: userid, user2: friendID});
+		const result = await this.run('delete', { user1: userid, user2: friendID });
 		if (result.changes < 1) {
 			throw new Chat.ErrorMessage(`You do not have ${friendID} friended.`);
 		}
@@ -259,10 +254,15 @@ export class FriendsDatabase {
 		// name, send_login_data, last_login, public_list
 		return this.run('toggleList', [userid, num, num]);
 	}
+	async findFriendship(user1: string, user2: string): Promise<boolean> {
+		user1 = toID(user1);
+		user2 = toID(user2);
+		return !!(await this.get('findFriendship', { user1, user2 }))?.length;
+	}
 }
 
-const statements: {[k: string]: Database.Statement} = {};
-const transactions: {[k: string]: Database.Transaction} = {};
+const statements: { [k: string]: Database.Statement } = {};
+const transactions: { [k: string]: Database.Transaction } = {};
 
 const ACTIONS = {
 	add: (
@@ -307,24 +307,26 @@ const ACTIONS = {
 	),
 };
 
-const FUNCTIONS: {[k: string]: (...input: any[]) => any} = {
+const FUNCTIONS: { [k: string]: (...input: any[]) => any } = {
 	'should_expire': (sentTime: number) => {
 		if (Date.now() - sentTime > REQUEST_EXPIRY_TIME) return 1;
 		return 0;
 	},
 };
 
-const TRANSACTIONS: {[k: string]: (input: any[]) => DatabaseResult} = {
+const TRANSACTIONS: { [k: string]: (input: any[]) => DatabaseResult } = {
 	send: requests => {
 		for (const request of requests) {
 			const [senderID, receiverID] = request;
-			const hasSentRequest = statements.findRequest.get({user1: senderID, user2: receiverID})['num'];
-			const friends = statements.countFriends.get(senderID, senderID)['num'];
-			const totalRequests = statements.countRequests.get(senderID, senderID)['num'];
+			const hasSentRequest = (
+				statements.findRequest.get({ user1: senderID, user2: receiverID }) as AnyObject
+			)['num'];
+			const friends = (statements.countFriends.get(senderID, senderID) as AnyObject)['num'];
+			const totalRequests = (statements.countRequests.get(senderID, senderID) as AnyObject)['num'];
 			if (friends >= MAX_FRIENDS) {
 				throw new FailureMessage(`You are at the maximum number of friends.`);
 			}
-			const existingFriendship = statements.findFriendship.all({user1: senderID, user2: receiverID});
+			const existingFriendship = statements.findFriendship.all({ user1: senderID, user2: receiverID });
 			if (existingFriendship.length) {
 				throw new FailureMessage(`You are already friends with '${receiverID}'.`);
 			}
@@ -338,14 +340,14 @@ const TRANSACTIONS: {[k: string]: (input: any[]) => DatabaseResult} = {
 			}
 			statements.insertRequest.run(senderID, receiverID, Date.now());
 		}
-		return {result: []};
+		return { result: [] };
 	},
 	add: requests => {
 		for (const request of requests) {
 			const [senderID, receiverID] = request;
-			statements.add.run({user1: senderID, user2: receiverID});
+			statements.add.run({ user1: senderID, user2: receiverID });
 		}
-		return {result: []};
+		return { result: [] };
 	},
 	accept: requests => {
 		for (const request of requests) {
@@ -354,26 +356,44 @@ const TRANSACTIONS: {[k: string]: (input: any[]) => DatabaseResult} = {
 			if (friends?.length >= MAX_FRIENDS) {
 				throw new FailureMessage(`You are at the maximum number of friends.`);
 			}
-			const {result} = TRANSACTIONS.removeRequest([request]);
+			const { result } = TRANSACTIONS.removeRequest([request]);
 			if (!result.length) throw new FailureMessage(`You have no request pending from ${senderID}.`);
 			TRANSACTIONS.add([request]);
 		}
-		return {result: []};
+		return { result: [] };
 	},
 	removeRequest: requests => {
 		const result = [];
 		for (const request of requests) {
 			const [to, from] = request;
-			const {changes} = statements.deleteRequest.run(to, from);
+			const { changes } = statements.deleteRequest.run(to, from);
 			if (changes) result.push(changes);
 		}
-		return {result};
+		return { result };
 	},
 };
 
-export const PM = new ProcessManager.QueryProcessManager<DatabaseRequest, DatabaseResult>(module, query => {
-	const {type, statement, data} = query;
-	const start = Date.now();
+/**
+ * API STUFF - For use in other database child processes that may want to interface with the friends list.
+ * todo: should these be under a namespace?
+ */
+
+/** Find if a friendship exists between two users. */
+export function findFriendship(users: [string, string]) {
+	setup();
+	return !!statements.findFriendship.get({ user1: users[0], user2: users[1] });
+}
+
+// internal for child process api - ensures statements are only set up
+const setup = () => {
+	if (!process.send) throw new Error("You should not be using this function in the main process");
+	if (!Object.keys(statements).length) FriendsDatabase.setupDatabase();
+};
+
+/** Process manager for main process use. */
+export const PM = new ProcessManager.QueryProcessManager<DatabaseRequest, DatabaseResult>('friends', module, query => {
+	const { type, statement, data } = query;
+	const startTime = Date.now();
 	const result: DatabaseResult = {};
 	try {
 		switch (type) {
@@ -399,7 +419,7 @@ export const PM = new ProcessManager.QueryProcessManager<DatabaseRequest, Databa
 		}
 		return result;
 	}
-	const delta = Date.now() - start;
+	const delta = Date.now() - startTime;
 	if (delta > 1000) {
 		Monitor.slow(`[Slow friends list query] ${JSON.stringify(query)}`);
 	}
@@ -410,27 +430,33 @@ export const PM = new ProcessManager.QueryProcessManager<DatabaseRequest, Databa
 	}
 });
 
-if (require.main === module) {
-	global.Config = (require as any)('./config-loader').Config;
-	if (Config.usesqlite) {
+if (!PM.isParentProcess) {
+	ConfigLoader.ensureLoaded();
+	if (Config.usesqlite && Config.usesqlitefriends) {
 		FriendsDatabase.setupDatabase();
 	}
 	global.Monitor = {
 		crashlog(error: Error, source = 'A friends database process', details: AnyObject | null = null) {
 			const repr = JSON.stringify([error.name, error.message, source, details]);
-			process.send!(`THROW\n@!!@${repr}\n${error.stack}`);
+			process.send!(`THROW\n@!!@${repr}\n${error.stack ?? error}`);
 		},
 		slow(message: string) {
 			process.send!(`CALLBACK\nSLOW\n${message}`);
 		},
-	};
+	} as any;
 	process.on('uncaughtException', err => {
 		if (Config.crashguard) {
 			Monitor.crashlog(err, 'A friends child process');
 		}
 	});
-	// eslint-disable-next-line no-eval
-	Repl.start(`friends-${process.pid}`, cmd => eval(cmd));
-} else if (!process.send) {
-	PM.spawn(Config.friendsprocesses || 1);
+	// oxlint-disable-next-line no-eval
+	PM.startRepl(cmd => eval(cmd));
+}
+
+export function start(processCount: ConfigLoader.SubProcessesConfig) {
+	PM.spawn(processCount['friends'] ?? 1);
+}
+
+export function destroy() {
+	void PM.destroy();
 }

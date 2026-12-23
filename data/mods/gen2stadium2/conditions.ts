@@ -4,7 +4,7 @@
  * a volatile along with them to keep track of if their respective stat changes should be factored
  * in during stat calculations or not.
  */
-export const Conditions: {[k: string]: ModdedConditionData} = {
+export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDataTable = {
 	brn: {
 		name: 'brn',
 		effectType: 'Status',
@@ -16,7 +16,7 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 		onAfterMoveSelf(pokemon) {
 			residualdmg(this, pokemon);
 		},
-		onSwitchIn(pokemon) {
+		onEntryHazard(pokemon) {
 			pokemon.addVolatile('brnattackdrop');
 		},
 		onAfterSwitchInSelf(pokemon) {
@@ -37,7 +37,7 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 				return false;
 			}
 		},
-		onSwitchIn(pokemon) {
+		onEntryHazard(pokemon) {
 			pokemon.addVolatile('parspeeddrop');
 		},
 	},
@@ -45,8 +45,8 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 		name: 'slp',
 		effectType: 'Status',
 		onStart(target, source, sourceEffect) {
-			if (sourceEffect && sourceEffect.effectType === 'Move') {
-				this.add('-status', target, 'slp', '[from] move: ' + sourceEffect.name);
+			if (sourceEffect?.effectType === 'Move') {
+				this.add('-status', target, 'slp', `[from] move: ${sourceEffect.name}`);
 			} else {
 				this.add('-status', target, 'slp');
 			}
@@ -75,7 +75,7 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 		inherit: true,
 		// Stadium 2 fixed Berserk Gene afflicting Confusion for 255 turns.
 		onStart(target, source, sourceEffect) {
-			if (sourceEffect && sourceEffect.id === 'lockedmove') {
+			if (sourceEffect?.id === 'lockedmove') {
 				this.add('-start', target, 'confusion', '[silent]');
 			} else {
 				this.add('-start', target, 'confusion');

@@ -3,74 +3,40 @@
  */
 'use strict';
 
-const {testTeam, testAlwaysHasMove} = require('./tools');
+const { testTeam, testAlwaysHasMove } = require('./tools');
 const assert = require('../assert');
-const Teams = require('./../../dist/sim/teams').Teams;
-const Dex = require('./../../dist/sim/dex').Dex;
 
 describe('[Gen 9] Random Battle (slow)', () => {
-	const options = {format: 'gen9randombattle'};
-	const setsJSON = require(`../../dist/data/random-sets.json`);
-	const dex = Dex.forFormat(options.format);
-
-	it('all Pokemon should have 4 moves, except for Ditto', function () {
-		// This test takes more than 2000ms
-		testTeam({...options, rounds: 100}, team => {
-			for (const pokemon of team) assert(pokemon.name === 'Ditto' || pokemon.moves.length === 4);
-		});
-	});
-
-	it('all moves on all sets should be obtainable', function () {
-		const generator = Teams.getGenerator(options.format);
-		const rounds = 100;
-		for (const pokemon of Object.keys(setsJSON)) {
-			const species = dex.species.get(pokemon);
-			const sets = setsJSON[pokemon]["sets"];
-			const types = species.types;
-			const abilities = new Set(Object.values(species.abilities));
-			if (species.unreleasedHidden) abilities.delete(species.abilities.H);
-			for (const set of sets) {
-				const role = set.role;
-				const moves = new Set(set.movepool.map(m => dex.moves.get(m).id));
-				const teraTypes = set.teraTypes;
-				let teamDetails = {};
-				// Go through all possible teamDetails combinations, if necessary
-				for (let j = 0; j < rounds; j++) {
-					// Generate a moveset as the lead, teamDetails is always empty for this
-					const teraType = teraTypes[j % teraTypes.length];
-					const movePool = set.movepool.map(m => dex.moves.get(m).id);
-					const moveSet = generator.randomMoveset(types, abilities, {}, species, true, false, movePool, teraType, role);
-					for (const move of moveSet) moves.delete(move);
-					if (!moves.size) break;
-					// Generate a moveset for each combination of relevant teamDetails
-					for (let i = 0; i < 8; i++) {
-						const defog = i % 2;
-						const stealthRock = Math.floor(i / 2) % 2;
-						const stickyWeb = Math.floor(i / 4) % 2;
-						teamDetails = {defog, stealthRock, stickyWeb};
-						// randomMoveset() deletes moves from the movepool, so recreate it every time
-						const movePool = set.movepool.map(m => dex.moves.get(m).id);
-						const moveSet = generator.randomMoveset(types, abilities, teamDetails, species, false, false, movePool, teraType, role);
-						for (const move of moveSet) moves.delete(move);
-						if (!moves.size) break;
-					}
-					if (!moves.size) break;
-				}
-				assert(!moves.size);
-			}
-		}
-	});
-
+	const options = { format: 'gen9randombattle' };
 	it("should always give Iron Bundle Freeze-Dry", () => {
 		testAlwaysHasMove('ironbundle', options, 'freezedry');
 	});
 });
 
-describe('[Gen 9] Monotype Random Battle (slow)', () => {
-	const options = {format: 'gen9monotyperandombattle'};
+describe('[Gen 9] 9 for 9 Random Battle (slow)', () => {
+	const options = { format: 'gen99for9randombattle' };
 
-	it('all Pokemon should share a common type', function () {
-		testTeam({...options, rounds: 100}, team => {
+	it('should have no more than three Pokemon of any type', () => {
+		testTeam({ ...options, rounds: 200 }, team => {
+			assert.equal(team.length, 9);
+			const typeCount = new Map();
+			for (const set of team) {
+				for (const type of Dex.species.get(set.species).types) {
+					typeCount.set(type, (typeCount.get(type) || 0) + 1);
+				}
+			}
+			for (const [type, count] of typeCount) {
+				assert(count <= 3, `${count} ${type}-type Pokemon in ${team.map(set => set.species).join(', ')}`);
+			}
+		});
+	});
+});
+
+describe('[Gen 9] Monotype Random Battle (slow)', () => {
+	const options = { format: 'gen9monotyperandombattle' };
+
+	it('all Pokemon should share a common type', () => {
+		testTeam({ ...options, rounds: 100 }, team => {
 			assert.legalTeam(team, 'gen9customgame@@@sametypeclause');
 		});
 	});

@@ -1,4 +1,4 @@
-export const Items: {[k: string]: ModdedItemData} = {
+export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	buggem: {
 		inherit: true,
 		onSourceTryPrimaryHit(target, source, move) {
@@ -41,7 +41,7 @@ export const Items: {[k: string]: ModdedItemData} = {
 	earthplate: {
 		inherit: true,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Fighting') {
+			if (move?.type === 'Fighting') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -101,7 +101,7 @@ export const Items: {[k: string]: ModdedItemData} = {
 	hardstone: {
 		inherit: true,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Fighting') {
+			if (move?.type === 'Fighting') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -180,7 +180,7 @@ export const Items: {[k: string]: ModdedItemData} = {
 	pixieplate: {
 		inherit: true,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Psychic') {
+			if (move?.type === 'Psychic') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -206,7 +206,7 @@ export const Items: {[k: string]: ModdedItemData} = {
 		inherit: true,
 		onSourceTryPrimaryHit(target, source, move) {
 			if (target === source || move.category === 'Status') return;
-			if (move.type === 'FIghting' && source.useItem()) {
+			if (move.type === 'Fighting' && source.useItem()) {
 				source.addVolatile('gem');
 			}
 		},
@@ -237,7 +237,7 @@ export const Items: {[k: string]: ModdedItemData} = {
 	sharpbeak: {
 		inherit: true,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Normal') {
+			if (move?.type === 'Normal') {
 				return this.chainModify([4915, 4096]);
 			}
 		},

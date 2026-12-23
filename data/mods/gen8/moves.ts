@@ -1,18 +1,8 @@
-export const Moves: {[k: string]: ModdedMoveData} = {
-	aeroblast: {
-		inherit: true,
-		isNonstandard: null,
-	},
+export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	allyswitch: {
 		inherit: true,
-		stallingMove: false,
-		onPrepareHit() {},
-		onHit(pokemon) {
-			const newPosition = (pokemon.position === 0 ? pokemon.side.active.length - 1 : 0);
-			if (!pokemon.side.active[newPosition]) return false;
-			if (pokemon.side.active[newPosition].fainted) return false;
-			this.swapPosition(pokemon, newPosition, '[from] move: Ally Switch');
-		},
+		// Prevents setting the volatile used to check for Ally Switch failure
+		onPrepareHit: undefined, // no inherit
 	},
 	anchorshot: {
 		inherit: true,
@@ -24,11 +14,7 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 	},
 	assist: {
 		inherit: true,
-		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
-	},
-	aurawheel: {
-		inherit: true,
-		isNonstandard: null,
+		flags: { failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1 },
 	},
 	auroraveil: {
 		inherit: true,
@@ -40,9 +26,13 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		isNonstandard: null,
 	},
+	beakblast: {
+		inherit: true,
+		isNonstandard: "Past",
+	},
 	belch: {
 		inherit: true,
-		flags: {protect: 1, failmefirst: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
+		flags: { protect: 1, failmefirst: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1 },
 	},
 	blizzard: {
 		inherit: true,
@@ -50,15 +40,7 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 			if (this.field.isWeather('hail')) move.accuracy = true;
 		},
 	},
-	blueflare: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	boltbeak: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	boltstrike: {
 		inherit: true,
 		isNonstandard: null,
 	},
@@ -66,26 +48,18 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		isNonstandard: null,
 	},
+	burnup: {
+		inherit: true,
+		isNonstandard: null,
+	},
 	celebrate: {
 		inherit: true,
-		flags: {nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
+		flags: { nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1 },
 	},
 	charge: {
 		inherit: true,
 		condition: {
-			onStart(pokemon, source, effect) {
-				this.add('-start', pokemon, 'Charge');
-			},
-			onRestart(pokemon, source, effect) {
-				this.add('-start', pokemon, 'Charge');
-			},
-			onBasePowerPriority: 9,
-			onBasePower(basePower, attacker, defender, move) {
-				if (move.type === 'Electric') {
-					this.debug('charge boost');
-					return this.chainModify(2);
-				}
-			},
+			inherit: true,
 			onMoveAborted(pokemon, target, move) {
 				if (move.id !== 'charge') {
 					pokemon.removeVolatile('charge');
@@ -96,43 +70,24 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 					pokemon.removeVolatile('charge');
 				}
 			},
-			onEnd(pokemon) {
-				this.add('-end', pokemon, 'Charge', '[silent]');
-			},
 		},
 	},
 	chatter: {
 		inherit: true,
 		flags: {
 			protect: 1, mirror: 1, sound: 1, distance: 1, bypasssub: 1,
-			noassist: 1, failcopycat: 1, failinstruct: 1, failmefirst: 1, nosleeptalk: 1, failmimic: 1,
+			noassist: 1, failcopycat: 1, failinstruct: 1, failmefirst: 1, nosleeptalk: 1, failmimic: 1, nosketch: 1,
 		},
-	},
-	clangingscales: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	clangoroussoul: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	conversion: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	conversion2: {
-		inherit: true,
-		isNonstandard: null,
 	},
 	copycat: {
 		inherit: true,
-		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
+		flags: { failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1 },
 	},
 	coreenforcer: {
 		inherit: true,
 		isNonstandard: null,
 	},
-	cosmicpower: {
+	corrosivegas: {
 		inherit: true,
 		isNonstandard: null,
 	},
@@ -140,26 +95,25 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	crushgrip: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	curse: {
 		inherit: true,
 		onModifyMove(move, source, target) {
 			if (!source.hasType('Ghost')) {
-				move.target = move.nonGhostTarget as MoveTarget;
+				move.target = 'self';
+			} else if (!target) {
+				move.target = 'randomNormal';
 			}
 		},
 		target: "randomNormal",
 	},
-	decorate: {
+	cut: {
 		inherit: true,
 		isNonstandard: null,
 	},
-	doomdesire: {
+	darkvoid: {
 		inherit: true,
-		isNonstandard: null,
+		isNonstandard: "Past",
+		flags: { protect: 1, reflectable: 1, mirror: 1, metronome: 1 },
 	},
 	doubleironbash: {
 		inherit: true,
@@ -167,7 +121,7 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 	},
 	dragonhammer: {
 		inherit: true,
-		isNonstandard: null,
+		flags: { contact: 1, protect: 1, mirror: 1 },
 	},
 	dualchop: {
 		inherit: true,
@@ -179,14 +133,10 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 	},
 	eternabeam: {
 		inherit: true,
-		flags: {recharge: 1, protect: 1, mirror: 1, failinstruct: 1},
+		flags: { recharge: 1, protect: 1, mirror: 1, failinstruct: 1 },
 		isNonstandard: null,
 	},
 	fishiousrend: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	floralhealing: {
 		inherit: true,
 		isNonstandard: null,
 	},
@@ -206,10 +156,10 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 			}
 
 			// In SwSh, Fly's animation leaks the initial target through a camera focus
-			// The animation leak target itself isn't "accurate"; the target it reveals is as if Fly weren't a charge movee
+			// The animation leak target itself isn't "accurate"; the target it reveals is as if Fly weren't a charge move
 			// (Fly, like all other charge moves, will actually target slots on its charging turn, relevant for things like Follow Me)
 			// We use a generic single-target move to represent this
-			if (this.gameType === 'doubles' || this.gameType === 'multi') {
+			if (this.sides.length > 2) {
 				const animatedTarget = attacker.getMoveTargets(this.dex.getActiveMove('aerialace'), defender).targets[0];
 				if (animatedTarget) {
 					this.hint(`${move.name}'s animation targeted ${animatedTarget.name}`);
@@ -219,25 +169,9 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 			return null;
 		},
 	},
-	forestscurse: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	freezeshock: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	fusionbolt: {
-		inherit: true,
-		isNonstandard: null,
-	},
-	fusionflare: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	futuresight: {
 		inherit: true,
-		flags: {futuremove: 1},
+		flags: { metronome: 1, futuremove: 1 },
 	},
 	geargrind: {
 		inherit: true,
@@ -255,9 +189,137 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		basePower: 130,
 	},
-	glaciate: {
+	gmaxbefuddle: {
 		inherit: true,
-		isNonstandard: null,
+		isNonstandard: "Gmax",
+	},
+	gmaxcannonade: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxcentiferno: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxchistrike: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxcuddle: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxdepletion: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxdrumsolo: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxfinale: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxfireball: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxfoamburst: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxgoldrush: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxgravitas: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxhydrosnipe: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxmalodor: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxmeltdown: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxoneblow: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxrapidflow: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxreplenish: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxresonance: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxsandblast: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxsmite: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxsnooze: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxsteelsurge: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxstonesurge: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxstunshock: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxsweetness: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxtartness: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxterror: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxvinelash: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxvolcalith: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxvoltcrash: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxwildfire: {
+		inherit: true,
+		isNonstandard: "Gmax",
+	},
+	gmaxwindrage: {
+		inherit: true,
+		isNonstandard: "Gmax",
 	},
 	grassyglide: {
 		inherit: true,
@@ -275,29 +337,27 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	healbell: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	heartswap: {
 		inherit: true,
 		isNonstandard: "Past",
 	},
+	holdback: {
+		inherit: true,
+		isNonstandard: null,
+	},
 	holdhands: {
 		inherit: true,
-		flags: {bypasssub: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
+		isNonstandard: null,
+		flags: { bypasssub: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1 },
 	},
 	hyperspacefury: {
 		inherit: true,
 		isNonstandard: "Past",
+		flags: { mirror: 1, bypasssub: 1 },
 	},
 	hyperspacehole: {
 		inherit: true,
 		isNonstandard: "Past",
-	},
-	iceburn: {
-		inherit: true,
-		isNonstandard: null,
 	},
 	icehammer: {
 		inherit: true,
@@ -333,7 +393,7 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 	},
 	lusterpurge: {
 		inherit: true,
-		isNonstandard: null,
+		basePower: 70,
 	},
 	magiccoat: {
 		inherit: true,
@@ -431,7 +491,7 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 	},
 	metronome: {
 		inherit: true,
-		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
+		flags: { failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1 },
 	},
 	milkdrink: {
 		inherit: true,
@@ -447,19 +507,15 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 	},
 	mirrorcoat: {
 		inherit: true,
-		flags: {protect: 1, failmefirst: 1, noassist: 1, failcopycat: 1},
+		flags: { protect: 1, failmefirst: 1, noassist: 1, failcopycat: 1 },
 	},
 	mirrormove: {
 		inherit: true,
-		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
+		flags: { failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1 },
 	},
 	mistball: {
 		inherit: true,
-		isNonstandard: null,
-	},
-	moongeistbeam: {
-		inherit: true,
-		isNonstandard: null,
+		basePower: 70,
 	},
 	multiattack: {
 		inherit: true,
@@ -468,7 +524,7 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 	naturepower: {
 		inherit: true,
 		isNonstandard: null,
-		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
+		flags: { failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1 },
 	},
 	naturesmadness: {
 		inherit: true,
@@ -490,10 +546,6 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	photongeyser: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	plasmafists: {
 		inherit: true,
 		isNonstandard: null,
@@ -502,9 +554,9 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	prismaticlaser: {
+	psychoboost: {
 		inherit: true,
-		isNonstandard: null,
+		isNonstandard: "Past",
 	},
 	psychoshift: {
 		inherit: true,
@@ -534,17 +586,9 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	rockwrecker: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	roost: {
 		inherit: true,
 		pp: 10,
-	},
-	sacredfire: {
-		inherit: true,
-		isNonstandard: null,
 	},
 	searingshot: {
 		inherit: true,
@@ -553,6 +597,10 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 	secretsword: {
 		inherit: true,
 		isNonstandard: null,
+	},
+	seedflare: {
+		inherit: true,
+		isNonstandard: "Past",
 	},
 	shadowbone: {
 		inherit: true,
@@ -566,9 +614,9 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		pp: 10,
 	},
-	simplebeam: {
+	sketch: {
 		inherit: true,
-		isNonstandard: null,
+		isNonstandard: "Past",
 	},
 	skullbash: {
 		inherit: true,
@@ -580,7 +628,7 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 	},
 	sleeptalk: {
 		inherit: true,
-		flags: {failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1},
+		flags: { failencore: 1, nosleeptalk: 1, noassist: 1, failcopycat: 1, failinstruct: 1 },
 	},
 	snaptrap: {
 		inherit: true,
@@ -590,19 +638,22 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		pp: 10,
 	},
-	sparklingaria: {
-		inherit: true,
-		isNonstandard: null,
-	},
 	spectralthief: {
 		inherit: true,
 		isNonstandard: null,
 	},
-	stormthrow: {
+	stickyweb: {
 		inherit: true,
-		isNonstandard: null,
+		condition: {
+			inherit: true,
+			onSwitchIn(pokemon) {
+				if (!pokemon.isGrounded() || pokemon.hasItem('heavydutyboots')) return;
+				this.add('-activate', pokemon, 'move: Sticky Web');
+				this.boost({ spe: -1 }, pokemon, this.effectState.source, this.dex.getActiveMove('stickyweb'));
+			},
+		},
 	},
-	strangesteam: {
+	stormthrow: {
 		inherit: true,
 		isNonstandard: null,
 	},
@@ -610,9 +661,9 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	sunsteelstrike: {
+	tailglow: {
 		inherit: true,
-		isNonstandard: null,
+		isNonstandard: "Past",
 	},
 	technoblast: {
 		inherit: true,
@@ -626,15 +677,15 @@ export const Moves: {[k: string]: ModdedMoveData} = {
 		inherit: true,
 		isNonstandard: null,
 	},
-	topsyturvy: {
+	toxicthread: {
 		inherit: true,
-		isNonstandard: null,
+		isNonstandard: "Past",
 	},
 	trickortreat: {
 		inherit: true,
 		isNonstandard: null,
 	},
-	triplekick: {
+	vcreate: {
 		inherit: true,
 		isNonstandard: null,
 	},

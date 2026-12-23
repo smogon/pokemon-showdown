@@ -1,4 +1,4 @@
-export const TypeChart: {[k: string]: ModdedTypeData} = {
+export const TypeChart: import('../../../sim/dex-data').ModdedTypeDataTable = {
 	dark: {
 		inherit: true,
 		damageTaken: {
@@ -52,7 +52,6 @@ export const TypeChart: {[k: string]: ModdedTypeData} = {
 	psychic: {
 		inherit: true,
 		damageTaken: {
-			trapped: 3,
 			Bug: 1,
 			Dark: 1,
 			Dragon: 0,

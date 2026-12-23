@@ -19,30 +19,35 @@
  * @license MIT
  */
 
-import {Utils} from '../lib';
-import type {RequestState} from './battle';
-import {Pokemon, EffectState} from './pokemon';
-import {State} from './state';
-import {toID} from './dex';
+import { Utils } from '../lib/utils';
+import type { RequestState } from './battle';
+import { Pokemon, type EffectState } from './pokemon';
+import { State } from './state';
+import { toID } from './dex';
+import { type Move } from './dex-moves';
 
-/** A single action that can be chosen. */
+/** A single action that can be chosen. Choices will have one Action for each pokemon. */
 export interface ChosenAction {
-	choice: 'move' | 'switch' | 'instaswitch' | 'revivalblessing' | 'team' | 'shift' | 'pass'; 	// action type
+	choice: 'move' | 'switch' | 'instaswitch' | 'revivalblessing' | 'team' | 'shift' | 'pass';// action type
 	pokemon?: Pokemon; // the pokemon doing the action
 	targetLoc?: number; // relative location of the target to pokemon (move action only)
-	moveid: string; // a move to use (move action only)
+	moveid?: string; // a move to use (move action only)
+	originalChoice?: string; // original choice string, before any action overrides
 	move?: ActiveMove; // the active move corresponding to moveid (move action only)
+	moveSlot?: number; // the move's index in the Pokémon's moveset (undefined if submitted through the "Fight" button)
 	target?: Pokemon; // the target of the action
 	index?: number; // the chosen index in Team Preview
 	side?: Side; // the action's side
 	mega?: boolean | null; // true if megaing or ultra bursting
+	megax?: boolean | null; // true if megaing x
+	megay?: boolean | null; // true if megaing y
 	zmove?: string; // if zmoving, the name of the zmove
 	maxMove?: string; // if dynamaxed, the name of the max move
 	terastallize?: string; // if terastallizing, tera type
 	priority?: number; // priority of the action
 }
 
-/** What the player has chosen to happen. */
+/** One single turn's choice for one single player. */
 export interface Choice {
 	cantUndo: boolean; // true if the choice can't be cancelled because of the maybeTrapped issue
 	error: string; // contains error text in the case of a choice error
@@ -56,6 +61,108 @@ export interface Choice {
 	dynamax: boolean; // true if a dynamax has already been selected
 	terastallize: boolean; // true if a terastallization has already been inputted
 }
+
+export interface PokemonSwitchRequestData {
+	/**
+	 * `` `${sideid}: ${name}` ``
+	 * @see {Pokemon#fullname}
+	 */
+	ident: string;
+	/**
+	 * Details string.
+	 * @see {Pokemon#details}
+	 */
+	details: string;
+	condition: string;
+	active: boolean;
+	stats: StatsExceptHPTable;
+	/**
+	 * Move IDs for choosable moves. Also includes Hidden Power Type, Frustration/Return power.
+	 */
+	moves: ID[];
+	/** Permanent ability (the one applied on switch-in). */
+	baseAbility: ID;
+	item: ID;
+	pokeball: ID;
+	/** Current ability. Only sent in Gen 7+. */
+	ability?: ID;
+	/** @see https://dex.pokemonshowdown.com/abilities/commander */
+	commanding?: boolean;
+	/** @see https://dex.pokemonshowdown.com/moves/revivalblessing */
+	reviving?: boolean;
+	teraType?: string;
+	terastallized?: string;
+}
+export interface MoveRequestData {
+	move: string;
+	id: ID;
+	pp?: number;
+	maxpp?: number;
+	target?: string;
+	disabled?: string | boolean;
+	disabledSource?: string;
+};
+
+export interface PokemonMoveRequestData {
+	moves: MoveRequestData[];
+	maybeDisabled?: boolean;
+	maybeLocked?: boolean;
+	trapped?: boolean;
+	maybeTrapped?: boolean;
+	canMegaEvo?: boolean;
+	canMegaEvoX?: boolean;
+	canMegaEvoY?: boolean;
+	canUltraBurst?: boolean;
+	canZMove?: AnyObject | null;
+	canDynamax?: boolean;
+	maxMoves?: DynamaxOptions;
+	canTerastallize?: string;
+}
+export interface DynamaxOptions {
+	maxMoves: ({ move: string, target: MoveTarget, disabled?: boolean })[];
+	gigantamax?: string;
+}
+export interface SideRequestData {
+	name: string;
+	/** Side ID (`p1`, `p2`, `p3`, or `p4`), not the ID of the side's name. */
+	id: SideID;
+	pokemon: PokemonSwitchRequestData[];
+	noCancel?: boolean;
+}
+export interface SwitchRequest {
+	wait?: undefined;
+	teamPreview?: undefined;
+	forceSwitch: boolean[];
+	side: SideRequestData;
+	noCancel?: boolean;
+	update?: boolean;
+}
+export interface TeamPreviewRequest {
+	wait?: undefined;
+	teamPreview: true;
+	forceSwitch?: undefined;
+	maxChosenTeamSize?: number;
+	side: SideRequestData;
+	noCancel?: boolean;
+}
+export interface MoveRequest {
+	wait?: undefined;
+	teamPreview?: undefined;
+	forceSwitch?: undefined;
+	active: PokemonMoveRequestData[];
+	side: SideRequestData;
+	ally?: SideRequestData;
+	noCancel?: boolean;
+	update?: boolean;
+}
+export interface WaitRequest {
+	wait: true;
+	teamPreview?: undefined;
+	forceSwitch?: undefined;
+	side: SideRequestData;
+	noCancel?: boolean;
+}
+export type ChoiceRequest = SwitchRequest | TeamPreviewRequest | MoveRequest | WaitRequest;
 
 export class Side {
 	readonly battle: Battle;
@@ -85,28 +192,47 @@ export class Side {
 	faintedLastTurn: Pokemon | null;
 	faintedThisTurn: Pokemon | null;
 	totalFainted: number;
-	/** only used by Gen 1 Counter */
-	lastSelectedMove: ID = '';
 
 	/** these point to the same object as the ally's, in multi battles */
-	sideConditions: {[id: string]: EffectState};
-	slotConditions: {[id: string]: EffectState}[];
+	sideConditions: { [id: string]: EffectState };
+	slotConditions: { [id: string]: EffectState }[];
 
-	activeRequest: AnyObject | null;
+	activeRequest: ChoiceRequest | null;
 	choice: Choice;
 
 	/**
-	 * In gen 1, all lastMove stuff is tracked on Side rather than Pokemon
-	 * (this is for Counter and Mirror Move)
+	 * In gen 1, all lastMove stuff is tracked on Side rather than Pokemon (this is for Counter)
 	 * This is also used for checking Self-KO clause in Pokemon Stadium 2.
 	 */
 	lastMove: Move | null;
+	/**
+	 * Same as lastMove but from the opponent's POV.
+	 */
+	lastEnemyMove: Move | null;
+	/**
+	 * In gen 1, the move and the slot are chosen during move selection
+	 * lastSelectedMove (wPlayerSelectedMove) never resets
+	 */
+	lastSelectedMove: ID = 'nomove' as ID;
+	/**
+	 * In gen 1, the move and the slot are chosen during move selection
+	 * lastSelectedMoveSlot (wPlayerMoveListIndex) resets on every switch
+	 */
+	lastSelectedMoveSlot = 0;
+	/**
+	 * Same as lastSelectedMove but from the opponent's POV (wEnemySelectedMove).
+	 * There can be discrepancies between this and lastSelectedMove:
+	 * if the opponent switches to a Pokemon that is frozen or asleep, lastSelectedMove will not be updated,
+	 * but lastEnemySelectedMove will be updated to the move on the opponent's first slot during the next move selection.
+	 */
+	lastEnemySelectedMove: ID = 'nomove' as ID;
 
 	constructor(name: string, battle: Battle, sideNum: number, team: PokemonSet[]) {
 		const sideScripts = battle.dex.data.Scripts.side;
 		if (sideScripts) Object.assign(this, sideScripts);
 
 		this.battle = battle;
+		if (this.battle.format.side) Object.assign(this, this.battle.format.side);
 		this.id = ['p1', 'p2', 'p3', 'p4'][sideNum] as SideID;
 		this.n = sideNum;
 
@@ -115,22 +241,12 @@ export class Side {
 
 		this.team = team;
 		this.pokemon = [];
-		for (let i = 0; i < this.team.length && i < 24; i++) {
+		for (const set of this.team) {
 			// console.log("NEW POKEMON: " + (this.team[i] ? this.team[i].name : '[unidentified]'));
-			this.pokemon.push(new Pokemon(this.team[i], this));
-			this.pokemon[i].position = i;
+			this.addPokemon(set);
 		}
 
-		switch (this.battle.gameType) {
-		case 'doubles':
-			this.active = [null!, null!];
-			break;
-		case 'triples': case 'rotation':
-			this.active = [null!, null!, null!];
-			break;
-		default:
-			this.active = [null!];
-		}
+		this.active = Array(this.battle.format.activePerSide).fill(null);
 
 		this.pokemonLeft = this.pokemon.length;
 		this.faintedLastTurn = null;
@@ -161,6 +277,7 @@ export class Side {
 
 		// old-gens
 		this.lastMove = null;
+		this.lastEnemyMove = null;
 	}
 
 	toJSON(): AnyObject {
@@ -168,10 +285,19 @@ export class Side {
 	}
 
 	get requestState(): RequestState {
-		if (!this.activeRequest || this.activeRequest.wait) return '';
+		if (this.activeRequest === null || this.activeRequest.wait) return '';
 		if (this.activeRequest.teamPreview) return 'teampreview';
 		if (this.activeRequest.forceSwitch) return 'switch';
 		return 'move';
+	}
+
+	addPokemon(set: PokemonSet) {
+		if (this.pokemon.length >= 24) return null;
+		const newPokemon = new Pokemon(set, this);
+		newPokemon.position = this.pokemon.length;
+		this.pokemon.push(newPokemon);
+		this.pokemonLeft++;
+		return newPokemon;
 	}
 
 	canDynamaxNow(): boolean {
@@ -185,6 +311,7 @@ export class Side {
 		return !this.dynamaxUsed;
 	}
 
+	/** convert a Choice into a choice string */
 	getChoice() {
 		if (this.choice.actions.length > 1 && this.choice.actions.every(action => action.choice === 'team')) {
 			return `team ` + this.choice.actions.map(action => action.pokemon!.position + 1).join(', ');
@@ -192,13 +319,18 @@ export class Side {
 		return this.choice.actions.map(action => {
 			switch (action.choice) {
 			case 'move':
+				if (action.originalChoice) return action.originalChoice;
 				let details = ``;
-				if (action.targetLoc && this.active.length > 1) details += ` ${action.targetLoc > 0 ? '+' : ''}${action.targetLoc}`;
+				if (action.targetLoc && this.battle.activePerHalf > 1) {
+					details += ` ${action.targetLoc > 0 ? '+' : ''}${action.targetLoc}`;
+				}
 				if (action.mega) details += (action.pokemon!.item === 'ultranecroziumz' ? ` ultra` : ` mega`);
+				if (action.megax) details += ` megax`;
+				if (action.megay) details += ` megay`;
 				if (action.zmove) details += ` zmove`;
 				if (action.maxMove) details += ` dynamax`;
 				if (action.terastallize) details += ` terastallize`;
-				return `move ${action.moveid}${details}`;
+				return `move ${action.moveid!}${details}`;
 			case 'switch':
 			case 'instaswitch':
 			case 'revivalblessing':
@@ -215,11 +347,11 @@ export class Side {
 		return `${this.id}: ${this.name}`;
 	}
 
-	getRequestData(forAlly?: boolean) {
-		const data = {
+	getRequestData(forAlly?: boolean): SideRequestData {
+		const data: SideRequestData = {
 			name: this.name,
 			id: this.id,
-			pokemon: [] as AnyObject[],
+			pokemon: [] as PokemonSwitchRequestData[],
 		};
 		for (const pokemon of this.pokemon) {
 			data.pokemon.push(pokemon.getSwitchRequestData(forAlly));
@@ -274,7 +406,7 @@ export class Side {
 	addSideCondition(
 		status: string | Condition, source: Pokemon | 'debug' | null = null, sourceEffect: Effect | null = null
 	): boolean {
-		if (!source && this.battle.event && this.battle.event.target) source = this.battle.event.target;
+		if (!source && this.battle.event?.target) source = this.battle.event.target;
 		if (source === 'debug') source = this.active[0];
 		if (!source) throw new Error(`setting sidecond without a source`);
 		if (!source.getSlot) source = (source as any as Side).active[0];
@@ -284,13 +416,13 @@ export class Side {
 			if (!(status as any).onSideRestart) return false;
 			return this.battle.singleEvent('SideRestart', status, this.sideConditions[status.id], this, source, sourceEffect);
 		}
-		this.sideConditions[status.id] = {
+		this.sideConditions[status.id] = this.battle.initEffectState({
 			id: status.id,
 			target: this,
 			source,
 			sourceSlot: source.getSlot(),
 			duration: status.duration,
-		};
+		});
 		if (status.durationCallback) {
 			this.sideConditions[status.id].duration =
 				status.durationCallback.call(this.battle, this.active[0], source, sourceEffect);
@@ -299,7 +431,7 @@ export class Side {
 			delete this.sideConditions[status.id];
 			return false;
 		}
-		this.battle.runEvent('SideConditionStart', source, source, status);
+		this.battle.runEvent('SideConditionStart', this, source, status);
 		return true;
 	}
 
@@ -326,7 +458,7 @@ export class Side {
 		target: Pokemon | number, status: string | Condition, source: Pokemon | 'debug' | null = null,
 		sourceEffect: Effect | null = null
 	) {
-		if (!source && this.battle.event && this.battle.event.target) source = this.battle.event.target;
+		source ??= this.battle.event?.target || null;
 		if (source === 'debug') source = this.active[0];
 		if (target instanceof Pokemon) target = target.position;
 		if (!source) throw new Error(`setting sidecond without a source`);
@@ -336,13 +468,14 @@ export class Side {
 			if (!status.onRestart) return false;
 			return this.battle.singleEvent('Restart', status, this.slotConditions[target][status.id], this, source, sourceEffect);
 		}
-		const conditionState = this.slotConditions[target][status.id] = {
+		const conditionState = this.slotConditions[target][status.id] = this.battle.initEffectState({
 			id: status.id,
 			target: this,
 			source,
 			sourceSlot: source.getSlot(),
+			isSlotCondition: true,
 			duration: status.duration,
-		};
+		});
 		if (status.durationCallback) {
 			conditionState.duration =
 				status.durationCallback.call(this.battle, this.active[0], source, sourceEffect);
@@ -370,7 +503,6 @@ export class Side {
 		return true;
 	}
 
-	// eslint-disable-next-line @typescript-eslint/ban-types
 	send(...parts: (string | number | Function | AnyObject)[]) {
 		const sideUpdate = '|' + parts.map(part => {
 			if (typeof part !== 'function') return part;
@@ -379,15 +511,20 @@ export class Side {
 		this.battle.send('sideupdate', `${this.id}\n${sideUpdate}`);
 	}
 
-	emitRequest(update: AnyObject) {
+	emitRequest(update: ChoiceRequest = this.activeRequest!, updatedRequest = false) {
+		if (updatedRequest) (this.activeRequest as MoveRequest | SwitchRequest).update = true;
 		this.battle.send('sideupdate', `${this.id}\n|request|${JSON.stringify(update)}`);
 		this.activeRequest = update;
 	}
 
-	emitChoiceError(message: string, unavailable?: boolean) {
+	emitChoiceError(
+		message: string, update?: { pokemon: Pokemon, update: (req: PokemonMoveRequestData) => boolean | void }
+	) {
 		this.choice.error = message;
-		const type = `[${unavailable ? 'Unavailable' : 'Invalid'} choice]`;
+		const updated = update ? this.updateRequestForPokemon(update.pokemon, update.update) : null;
+		const type = `[${updated ? 'Unavailable' : 'Invalid'} choice]`;
 		this.battle.send('sideupdate', `${this.id}\n|error|${type} ${message}`);
+		if (updated) this.emitRequest(this.activeRequest!, true);
 		if (this.battle.strictChoices) throw new Error(`${type} ${message}`);
 		return false;
 	}
@@ -408,7 +545,7 @@ export class Side {
 	chooseMove(
 		moveText?: string | number,
 		targetLoc = 0,
-		event: 'mega' | 'zmove' | 'ultra' | 'dynamax' | 'terastallize' | '' = ''
+		event: 'mega' | 'megax' | 'megay' | 'zmove' | 'ultra' | 'dynamax' | 'terastallize' | '' = ''
 	) {
 		if (this.requestState !== 'move') {
 			return this.emitChoiceError(`Can't move: You need a ${this.requestState} response`);
@@ -424,6 +561,7 @@ export class Side {
 		// If the move is not found, the action is invalid without requiring further inspection.
 
 		const request = pokemon.getMoveRequestData();
+		let moveSlot: number | undefined = undefined;
 		let moveid = '';
 		let targetType = '';
 		if (autoChoose) moveText = 1;
@@ -433,6 +571,7 @@ export class Side {
 			if (moveIndex < 0 || moveIndex >= request.moves.length || !request.moves[moveIndex]) {
 				return this.emitChoiceError(`Can't move: Your ${pokemon.name} doesn't have a move ${moveIndex + 1}`);
 			}
+			moveSlot = moveIndex;
 			moveid = request.moves[moveIndex].id;
 			targetType = request.moves[moveIndex].target!;
 		} else {
@@ -442,8 +581,9 @@ export class Side {
 			if (moveid.startsWith('hiddenpower')) {
 				moveid = 'hiddenpower';
 			}
-			for (const move of request.moves) {
+			for (const [i, move] of request.moves.entries()) {
 				if (move.id !== moveid) continue;
+				moveSlot = i;
 				targetType = move.target || 'normal';
 				break;
 			}
@@ -451,6 +591,7 @@ export class Side {
 				for (const [i, moveRequest] of request.maxMoves.maxMoves.entries()) {
 					if (moveid === moveRequest.move) {
 						moveid = request.moves[i].id;
+						moveSlot = i;
 						targetType = moveRequest.target;
 						event = 'dynamax';
 						break;
@@ -462,6 +603,7 @@ export class Side {
 					if (!moveRequest) continue;
 					if (moveid === toID(moveRequest.move)) {
 						moveid = request.moves[i].id;
+						moveSlot = i;
 						targetType = moveRequest.target;
 						event = 'zmove';
 						break;
@@ -469,7 +611,9 @@ export class Side {
 				}
 			}
 			if (!targetType) {
-				return this.emitChoiceError(`Can't move: Your ${pokemon.name} doesn't have a move matching ${moveid}`);
+				if (moveid !== 'testfight') {
+					return this.emitChoiceError(`Can't move: Your ${pokemon.name} doesn't have a move matching ${moveid}`);
+				}
 			}
 		}
 
@@ -479,6 +623,7 @@ export class Side {
 				if (move.disabled) continue;
 				if (i < moves.length && move.id === moves[i].id && moves[i].disabled) continue;
 				moveid = move.id;
+				moveSlot = i;
 				targetType = move.target!;
 				break;
 			}
@@ -486,7 +631,6 @@ export class Side {
 		const move = this.battle.dex.moves.get(moveid);
 
 		// Z-move
-
 		const zMove = event === 'zmove' ? this.battle.actions.getZMove(move, pokemon) : undefined;
 		if (event === 'zmove' && !zMove) {
 			return this.emitChoiceError(`Can't move: ${pokemon.name} can't use ${move.name} as a Z-move`);
@@ -494,7 +638,6 @@ export class Side {
 		if (zMove && this.choice.zMove) {
 			return this.emitChoiceError(`Can't move: You can't Z-move more than once per battle`);
 		}
-
 		if (zMove) targetType = this.battle.dex.moves.get(zMove).target;
 
 		// Dynamax
@@ -504,12 +647,10 @@ export class Side {
 		if (event === 'dynamax' && !maxMove) {
 			return this.emitChoiceError(`Can't move: ${pokemon.name} can't use ${move.name} as a Max Move`);
 		}
-
 		if (maxMove) targetType = this.battle.dex.moves.get(maxMove).target;
 
-		// Validate targetting
-
-		if (autoChoose) {
+		// Validate targeting
+		if (autoChoose || moveid === 'testfight') {
 			targetLoc = 0;
 		} else if (this.battle.actions.targetTypeChoices(targetType)) {
 			if (!targetLoc && this.active.length >= 2) {
@@ -524,29 +665,68 @@ export class Side {
 			}
 		}
 
-		const lockedMove = pokemon.getLockedMove();
+		let originalChoice = `move ${moveid}`;
+		if (targetLoc && this.battle.activePerHalf > 1) {
+			originalChoice += ` ${targetLoc > 0 ? '+' : ''}${targetLoc}`;
+		}
+		if (event) originalChoice += ` ${event}`;
+
+		const lockedMove = pokemon.getLockedMove() || pokemon.getSemiLockedMove();
 		if (lockedMove) {
 			let lockedMoveTargetLoc = pokemon.lastMoveTargetLoc || 0;
 			const lockedMoveID = toID(lockedMove);
-			if (pokemon.volatiles[lockedMoveID] && pokemon.volatiles[lockedMoveID].targetLoc) {
+			if (pokemon.volatiles[lockedMoveID]?.targetLoc) {
 				lockedMoveTargetLoc = pokemon.volatiles[lockedMoveID].targetLoc;
 			}
+			if (pokemon.maybeLocked) this.choice.cantUndo = true;
 			this.choice.actions.push({
 				choice: 'move',
 				pokemon,
 				targetLoc: lockedMoveTargetLoc,
 				moveid: lockedMoveID,
+				originalChoice,
 			});
 			return true;
-		} else if (!moves.length && !zMove) {
+		} else if (this.battle.gen === 1 &&
+			(['frz', 'slp'].includes(pokemon.status) || pokemon.volatiles['partiallytrapped'])) {
+			if (pokemon.maybeLocked) this.choice.cantUndo = true;
+			this.choice.actions.push({
+				choice: 'move',
+				pokemon,
+				moveid: 'fight',
+				originalChoice,
+			});
+			return true;
+		} else if (!moves.length) {
 			// Override action and use Struggle if there are no enabled moves with PP
 			// Gen 4 and earlier announce a Pokemon has no moves left before the turn begins, and only to that player's side.
 			if (this.battle.gen <= 4) this.send('-activate', pokemon, 'move: Struggle');
-			moveid = 'struggle';
+			if (pokemon.maybeLocked) this.choice.cantUndo = true;
+			this.choice.actions.push({
+				choice: 'move',
+				pokemon,
+				moveid: 'struggle',
+				originalChoice,
+			});
+			return true;
+		} else if (moveid === 'testfight') {
+			// test fight button
+			if (!pokemon.maybeLocked) {
+				return this.emitChoiceError(`Can't move: ${pokemon.name}'s Fight button is known to be safe`);
+			}
+			this.updateRequestForPokemon(pokemon, req => this.updateDisabledRequest(pokemon, req));
+			this.emitRequest(this.activeRequest!, true);
+			this.choice.error = 'Hack to avoid sending error messages to the client :D';
+			return false;
 		} else if (maxMove) {
 			// Dynamaxed; only Taunt and Assault Vest disable Max Guard, but the base move must have PP remaining
 			if (pokemon.maxMoveDisabled(move)) {
 				return this.emitChoiceError(`Can't move: ${pokemon.name}'s ${maxMove.name} is disabled`);
+			}
+		} else if (this.battle.gen === 1) {
+			// In Gen 1, disabled moves are tracked by slot rather than by move ID
+			if (moves[moveSlot!].disabled) {
+				return this.emitChoiceError(`Can't move: ${pokemon.name}'s ${move.name} is disabled`);
 			}
 		} else if (!zMove) {
 			// Check for disabled moves
@@ -564,8 +744,8 @@ export class Side {
 			if (!isEnabled) {
 				// Request a different choice
 				if (autoChoose) throw new Error(`autoChoose chose a disabled move`);
-				const includeRequest = this.updateRequestForPokemon(pokemon, req => {
-					let updated = false;
+				return this.emitChoiceError(`Can't move: ${pokemon.name}'s ${move.name} is disabled`, { pokemon, update: req => {
+					let updated = this.updateDisabledRequest(pokemon, req);
 					for (const m of req.moves) {
 						if (m.id === moveid) {
 							if (!m.disabled) {
@@ -580,32 +760,37 @@ export class Side {
 						}
 					}
 					return updated;
-				});
-				const status = this.emitChoiceError(`Can't move: ${pokemon.name}'s ${move.name} is disabled`, includeRequest);
-				if (includeRequest) this.emitRequest(this.activeRequest!);
-				return status;
+				} });
 			}
 			// The chosen move is valid yay
 		}
 
 		// Mega evolution
-
+		const mixandmega = this.battle.format.mod === 'mixandmega';
 		const mega = (event === 'mega');
+		const megax = (event === 'megax');
+		const megay = (event === 'megay');
 		if (mega && !pokemon.canMegaEvo) {
 			return this.emitChoiceError(`Can't move: ${pokemon.name} can't mega evolve`);
 		}
-		if (mega && this.choice.mega) {
+		if (megax && !pokemon.canMegaEvoX) {
+			return this.emitChoiceError(`Can't move: ${pokemon.name} can't mega evolve X`);
+		}
+		if (megay && !pokemon.canMegaEvoY) {
+			return this.emitChoiceError(`Can't move: ${pokemon.name} can't mega evolve Y`);
+		}
+		if ((mega || megax || megay) && this.choice.mega && !mixandmega) {
 			return this.emitChoiceError(`Can't move: You can only mega-evolve once per battle`);
 		}
 		const ultra = (event === 'ultra');
 		if (ultra && !pokemon.canUltraBurst) {
 			return this.emitChoiceError(`Can't move: ${pokemon.name} can't ultra burst`);
 		}
-		if (ultra && this.choice.ultra) {
+		if (ultra && this.choice.ultra && !mixandmega) {
 			return this.emitChoiceError(`Can't move: You can only ultra burst once per battle`);
 		}
 		let dynamax = (event === 'dynamax');
-		const canDynamax = this.activeRequest?.active[this.active.indexOf(pokemon)].canDynamax;
+		const canDynamax = (this.activeRequest as MoveRequest)?.active[this.active.indexOf(pokemon)].canDynamax;
 		if (dynamax && (this.choice.dynamax || !canDynamax)) {
 			if (pokemon.volatiles['dynamax']) {
 				dynamax = false;
@@ -632,23 +817,31 @@ export class Side {
 			// Make this work properly
 			return this.emitChoiceError(`Can't move: You can only Terastallize in Gen 9.`);
 		}
+		if (moveSlot === undefined) {
+			throw new Error(`moveSlot should have been set by this point`);
+		}
 
 		this.choice.actions.push({
 			choice: 'move',
 			pokemon,
 			targetLoc,
 			moveid,
+			moveSlot,
 			mega: mega || ultra,
+			megax,
+			megay,
 			zmove: zMove,
 			maxMove: maxMove ? maxMove.id : undefined,
 			terastallize: terastallize ? pokemon.teraType : undefined,
 		});
 
-		if (pokemon.maybeDisabled) {
-			this.choice.cantUndo = this.choice.cantUndo || pokemon.isLastActive();
+		if (pokemon.maybeDisabled && (this.battle.gameType === 'singles' || (
+			this.battle.gen <= 3 && !this.battle.actions.targetTypeChoices(targetType)
+		))) {
+			this.choice.cantUndo = true;
 		}
 
-		if (mega) this.choice.mega = true;
+		if (mega || megax || megay) this.choice.mega = true;
 		if (ultra) this.choice.ultra = true;
 		if (zMove) this.choice.zMove = true;
 		if (dynamax) this.choice.dynamax = true;
@@ -657,13 +850,68 @@ export class Side {
 		return true;
 	}
 
-	updateRequestForPokemon(pokemon: Pokemon, update: (req: AnyObject) => boolean) {
-		if (!this.activeRequest?.active) {
+	updateDisabledRequest(pokemon: Pokemon, req: PokemonMoveRequestData) {
+		let updated = false;
+		if (pokemon.maybeLocked) {
+			pokemon.maybeLocked = false;
+			delete req.maybeLocked;
+			updated = true;
+		}
+		if (pokemon.maybeDisabled && this.battle.gameType !== 'singles') {
+			if (this.battle.gen >= 4) {
+				pokemon.maybeDisabled = false;
+				delete req.maybeDisabled;
+				updated = true;
+			}
+			for (const m of req.moves) {
+				const disabled = pokemon.getMoveData(m.id)?.disabled;
+				if (disabled && (this.battle.gen >= 4 || this.battle.actions.targetTypeChoices(m.target!))) {
+					m.disabled = true;
+					updated = true;
+				}
+			}
+		}
+		if (req.moves.every(m => m.disabled || m.id === 'struggle')) {
+			if (req.canMegaEvo) {
+				req.canMegaEvo = false;
+				updated = true;
+			}
+			if (req.canMegaEvoX) {
+				req.canMegaEvoX = false;
+				updated = true;
+			}
+			if (req.canMegaEvoY) {
+				req.canMegaEvoY = false;
+				updated = true;
+			}
+			if (req.canUltraBurst) {
+				req.canUltraBurst = false;
+				updated = true;
+			}
+			if (req.canZMove) {
+				req.canZMove = undefined;
+				updated = true;
+			}
+			if (req.canDynamax) {
+				req.canDynamax = false;
+				delete req.maxMoves;
+				updated = true;
+			}
+			if (req.canTerastallize) {
+				req.canTerastallize = undefined;
+				updated = true;
+			}
+		}
+		return updated;
+	}
+
+	updateRequestForPokemon(pokemon: Pokemon, update: (req: PokemonMoveRequestData) => boolean | void) {
+		if (!(this.activeRequest as MoveRequest)?.active) {
 			throw new Error(`Can't update a request without active Pokemon`);
 		}
-		const req = this.activeRequest.active[pokemon.position];
+		const req = (this.activeRequest as MoveRequest).active[pokemon.position];
 		if (!req) throw new Error(`Pokemon not found in request's active field`);
-		return update(req);
+		return update(req) ?? true;
 	}
 
 	chooseSwitch(slotText?: string) {
@@ -704,7 +952,7 @@ export class Side {
 				}
 			}
 			if (slot < 0) {
-				return this.emitChoiceError(`Can't switch: You do not have a Pokémon named "${slotText}" to switch to`);
+				return this.emitChoiceError(`Can't switch: You do not have a Pokémon named "${slotText!}" to switch to`);
 			}
 		}
 		if (slot >= this.pokemon.length) {
@@ -727,7 +975,7 @@ export class Side {
 				choice: 'revivalblessing',
 				pokemon,
 				target: targetPokemon,
-			} as ChosenAction);
+			});
 			return true;
 		}
 
@@ -737,7 +985,7 @@ export class Side {
 
 		if (this.requestState === 'move') {
 			if (pokemon.trapped) {
-				const includeRequest = this.updateRequestForPokemon(pokemon, req => {
+				return this.emitChoiceError(`Can't switch: The active Pokémon is trapped`, { pokemon, update: req => {
 					let updated = false;
 					if (req.maybeTrapped) {
 						delete req.maybeTrapped;
@@ -748,12 +996,9 @@ export class Side {
 						updated = true;
 					}
 					return updated;
-				});
-				const status = this.emitChoiceError(`Can't switch: The active Pokémon is trapped`, includeRequest);
-				if (includeRequest) this.emitRequest(this.activeRequest!);
-				return status;
+				} });
 			} else if (pokemon.maybeTrapped) {
-				this.choice.cantUndo = this.choice.cantUndo || pokemon.isLastActive();
+				this.choice.cantUndo = true;
 			}
 		} else if (this.requestState === 'switch') {
 			if (!this.choice.forcedSwitchesLeft) {
@@ -768,7 +1013,7 @@ export class Side {
 			choice: (this.requestState === 'switch' ? 'instaswitch' : 'switch'),
 			pokemon,
 			target: targetPokemon,
-		} as ChosenAction);
+		});
 
 		return true;
 	}
@@ -785,23 +1030,29 @@ export class Side {
 		return Math.min(this.pokemon.length, this.battle.ruleTable.pickedTeamSize || Infinity);
 	}
 
-	chooseTeam(data = '') {
+	chooseTeam(data?: string) {
 		if (this.requestState !== 'teampreview') {
 			return this.emitChoiceError(`Can't choose for Team Preview: You're not in a Team Preview phase`);
 		}
 
 		const ruleTable = this.battle.ruleTable;
-		let positions = data.split(data.includes(',') ? ',' : '')
-			.map(datum => parseInt(datum) - 1);
+		let isBracketed = false;
+		let teamData = data;
+		if (data?.startsWith('[') && data.endsWith(']')) {
+			isBracketed = true;
+			teamData = data.slice(1, -1).trim();
+		}
+		let positions = teamData ?
+			teamData.split(isBracketed || teamData.includes(',') || this.pokemon.length >= 10 ? ',' : '')
+				.map(datum => parseInt(datum) - 1) :
+			[...this.pokemon.keys()]; // autoChoose
 		const pickedTeamSize = this.pickedTeamSize();
 
 		// make sure positions is exactly of length pickedTeamSize
 		// - If too big: the client automatically sends a full list, so we just trim it down to size
-		positions.splice(pickedTeamSize);
+		if (!isBracketed) positions.splice(pickedTeamSize);
 		// - If too small: we intentionally support only sending leads and having the sim fill in the rest
-		if (positions.length === 0) {
-			for (let i = 0; i < pickedTeamSize; i++) positions.push(i);
-		} else if (positions.length < pickedTeamSize) {
+		if (positions.length < pickedTeamSize) {
 			for (let i = 0; i < pickedTeamSize; i++) {
 				if (!positions.includes(i)) positions.push(i);
 				// duplicate in input, let the rest of the code handle the error message
@@ -809,6 +1060,9 @@ export class Side {
 			}
 		}
 
+		if (positions.length !== pickedTeamSize) {
+			return this.emitChoiceError(`Can't choose for Team Preview: You must choose exactly ${pickedTeamSize} Pokémon`);
+		}
 		for (const [index, pos] of positions.entries()) {
 			if (isNaN(pos) || pos < 0 || pos >= this.pokemon.length) {
 				return this.emitChoiceError(`Can't choose for Team Preview: You do not have a Pokémon in slot ${pos + 1}`);
@@ -817,40 +1071,18 @@ export class Side {
 				return this.emitChoiceError(`Can't choose for Team Preview: The Pokémon in slot ${pos + 1} can only switch in once`);
 			}
 		}
-		if (ruleTable.maxTotalLevel) {
-			let totalLevel = 0;
-			for (const pos of positions) totalLevel += this.pokemon[pos].level;
 
-			if (totalLevel > ruleTable.maxTotalLevel) {
-				if (!data) {
-					// autoChoose
-					positions = [...this.pokemon.keys()].sort((a, b) => (this.pokemon[a].level - this.pokemon[b].level))
-						.slice(0, pickedTeamSize);
-				} else {
-					return this.emitChoiceError(`Your selected team has a total level of ${totalLevel}, but it can't be above ${ruleTable.maxTotalLevel}; please select a valid team of ${pickedTeamSize} Pokémon`);
-				}
+		const result = ruleTable.onChooseTeam?.[0].call(this.battle, positions, this.pokemon, !data);
+		if (result) {
+			if (typeof result === 'string') {
+				return this.emitChoiceError(`Can't choose for Team Preview: ${result}`);
 			}
-		}
-		if (ruleTable.valueRules.has('forceselect')) {
-			const species = this.battle.dex.species.get(ruleTable.valueRules.get('forceselect'));
-			if (!data) {
-				// autoChoose
-				positions = [...this.pokemon.keys()].filter(pos => this.pokemon[pos].species.name === species.name)
-					.concat([...this.pokemon.keys()].filter(pos => this.pokemon[pos].species.name !== species.name))
-					.slice(0, pickedTeamSize);
-			} else {
-				let hasSelection = false;
-				for (const pos of positions) {
-					if (this.pokemon[pos].species.name === species.name) {
-						hasSelection = true;
-						break;
-					}
-				}
-				if (!hasSelection) {
-					return this.emitChoiceError(`You must bring ${species.name} to the battle.`);
-				}
+			if (result.length < pickedTeamSize) {
+				throw new Error(`onChooseTeam from ${ruleTable.onChooseTeam![1]} returned a team of size ${result.length}, which is less than the required size of ${pickedTeamSize}`);
 			}
+			positions = result.slice(0, pickedTeamSize);
 		}
+
 		for (const [index, pos] of positions.entries()) {
 			this.choice.switchIns.add(pos);
 			this.choice.actions.push({
@@ -858,7 +1090,7 @@ export class Side {
 				index,
 				pokemon: this.pokemon[pos],
 				priority: -index,
-			} as ChosenAction);
+			});
 		}
 
 		return true;
@@ -880,7 +1112,7 @@ export class Side {
 		this.choice.actions.push({
 			choice: 'shift',
 			pokemon,
-		} as ChosenAction);
+		});
 
 		return true;
 	}
@@ -890,23 +1122,70 @@ export class Side {
 		let forcedPasses = 0;
 		if (this.battle.requestState === 'switch') {
 			const canSwitchOut = this.active.filter(pokemon => pokemon?.switchFlag).length;
-			const canSwitchIn = this.pokemon.slice(this.active.length).filter(pokemon => pokemon && !pokemon.fainted).length;
+			const canSwitchIn = this.battle.canSwitch(this);
 			forcedSwitches = Math.min(canSwitchOut, canSwitchIn);
 			forcedPasses = canSwitchOut - forcedSwitches;
 		}
+
+		// should only be relevant for Gen 3
+		const switchIns = this.battle.queue.getSwitches(this).map(action => action.target.position);
+
 		this.choice = {
 			cantUndo: false,
 			error: ``,
 			actions: [],
 			forcedSwitchesLeft: forcedSwitches,
 			forcedPassesLeft: forcedPasses,
-			switchIns: new Set(),
+			switchIns: new Set(switchIns),
 			zMove: false,
 			mega: false,
 			ultra: false,
 			dynamax: false,
 			terastallize: false,
 		};
+	}
+
+	commitChoices() {
+		if (this.battle.gen === 1) {
+			for (const choice of this.choice.actions) {
+				const pokemon = choice.pokemon;
+				if (choice.choice !== 'move' || !pokemon) continue;
+				const move = choice.moveid;
+				if (move === 'fight') {
+					if (['frz', 'slp'].includes(pokemon.status)) {
+						// do nothing to lastSelectedMove
+						const moveSlot = pokemon.getMoveSlot(this.lastSelectedMoveSlot);
+						if (moveSlot === null) throw new Error(`moveSlot is null which shouldn't happen`);
+						this.lastEnemySelectedMove = moveSlot.id;
+					} else if (pokemon.volatiles['partiallytrapped']) {
+						// 'cannotmove' is what is set in the cartridge
+						this.lastSelectedMove = 'cannotmove' as ID;
+						this.lastEnemySelectedMove = 'cannotmove' as ID;
+					}
+				} else if (move === 'struggle') {
+					// saves Struggle
+					this.lastSelectedMove = move as ID;
+					this.lastEnemySelectedMove = move as ID;
+				} else {
+					if (typeof choice.moveSlot === 'number') {
+						// not locked
+						this.lastSelectedMove = move as ID;
+						this.lastSelectedMoveSlot = choice.moveSlot;
+						this.lastMove = this.battle.dex.moves.get(move);
+					}
+					const moveSlot = pokemon.getMoveSlot(this.lastSelectedMoveSlot);
+					if (moveSlot === null) throw new Error(`moveSlot is null which shouldn't happen`);
+					this.lastEnemySelectedMove = moveSlot.id;
+				}
+				/**
+				 * choice.moveid should be synced with lastSelectedMove
+				 * if a Pokémon is frozen or asleep, this ensures it tries to use the last move used
+				 * if a Pokémon is recharging, this ensures it tries to use Hyper Beam again
+				 */
+				choice.moveid = this.lastSelectedMove;
+			}
+		}
+		this.battle.queue.addChoice(this.choice.actions);
 	}
 
 	choose(input: string) {
@@ -933,13 +1212,17 @@ export class Side {
 		for (const choiceString of choiceStrings) {
 			let [choiceType, data] = Utils.splitFirst(choiceString.trim(), ' ');
 			data = data.trim();
+			if (choiceType === 'testfight') {
+				choiceType = 'move';
+				data = 'testfight';
+			}
 
 			switch (choiceType) {
 			case 'move':
 				const original = data;
 				const error = () => this.emitChoiceError(`Conflicting arguments for "move": ${original}`);
 				let targetLoc: number | undefined;
-				let event: 'mega' | 'zmove' | 'ultra' | 'dynamax' | 'terastallize' | '' = '';
+				let event: 'mega' | 'megax' | 'megay' | 'zmove' | 'ultra' | 'dynamax' | 'terastallize' | '' = '';
 				while (true) {
 					// If data ends with a number, treat it as a target location.
 					// We need to special case 'Conversion 2' so it doesn't get
@@ -953,6 +1236,14 @@ export class Side {
 						if (event) return error();
 						event = 'mega';
 						data = data.slice(0, -5);
+					} else if (data.endsWith(' megax')) {
+						if (event) return error();
+						event = 'megax';
+						data = data.slice(0, -6);
+					} else if (data.endsWith(' megay')) {
+						if (event) return error();
+						event = 'megay';
+						data = data.slice(0, -6);
 					} else if (data.endsWith(' zmove')) {
 						if (event) return error();
 						event = 'zmove';
@@ -988,7 +1279,7 @@ export class Side {
 				if (!this.chooseMove(data, targetLoc, event)) return false;
 				break;
 			case 'switch':
-				this.chooseSwitch(data);
+				if (!this.chooseSwitch(data)) return false;
 				break;
 			case 'shift':
 				if (data) return this.emitChoiceError(`Unrecognized data after "shift": ${data}`);
@@ -1004,7 +1295,7 @@ export class Side {
 				break;
 			case 'auto':
 			case 'default':
-				this.autoChoose();
+				if (!this.autoChoose()) return false;
 				break;
 			default:
 				this.emitChoiceError(`Unrecognized choice: ${choiceString}`);
@@ -1067,7 +1358,7 @@ export class Side {
 
 		this.choice.actions.push({
 			choice: 'pass',
-		} as ChosenAction);
+		});
 		return true;
 	}
 

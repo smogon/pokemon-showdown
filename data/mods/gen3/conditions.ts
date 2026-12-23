@@ -1,10 +1,10 @@
-export const Conditions: {[k: string]: ModdedConditionData} = {
+export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDataTable = {
 	slp: {
 		name: 'slp',
 		effectType: 'Status',
 		onStart(target, source, sourceEffect) {
-			if (sourceEffect && sourceEffect.effectType === 'Move') {
-				this.add('-status', target, 'slp', '[from] move: ' + sourceEffect.name);
+			if (sourceEffect?.effectType === 'Move') {
+				this.add('-status', target, 'slp', `[from] move: ${sourceEffect.name}`);
 			} else {
 				this.add('-status', target, 'slp');
 			}
@@ -17,7 +17,7 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 				this.add('-end', target, 'Nightmare', '[silent]');
 			}
 		},
-		onSwitchIn(target) {
+		onSwitchOut(target) {
 			this.effectState.time += this.effectState.skippedTime;
 			this.effectState.skippedTime = 0;
 		},
@@ -51,6 +51,6 @@ export const Conditions: {[k: string]: ModdedConditionData} = {
 	},
 	sandstorm: {
 		inherit: true,
-		onModifySpD() {},
+		onModifySpD: undefined, // no inherit
 	},
 };

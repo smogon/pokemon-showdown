@@ -1,6 +1,7 @@
 /config/*
 !/config/formats.ts
-/logs/*
+!/config/config-example.js
+/logs/**/*
 /test/modlogs
 /test/replays/*.html
 /node_modules
@@ -25,6 +26,7 @@ tools/modlog/converter.js
 !test/**/*.js
 tools/modlog/**/*.js
 tools/set-import/*.js
+!tools/set-import/index.js
 
 # visual studio live share
 .vs
