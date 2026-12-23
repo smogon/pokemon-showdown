@@ -1473,11 +1473,11 @@ export const textTickets: { [k: string]: TextTicketInfo } = {
 		getReviewDisplay(ticket, staff, conn, state) {
 			if (!staff.can('rangeban')) throw new Chat.ErrorMessage(`Only upper staff can handle these tickets.`);
 			const [bot, owner] = ticket.text.map(toID);
-			let buf = `Request made by: ${owner}${owner !== ticket.userid ? ` (ticket by ${ticket.userid})` : ''}`;
-			buf += `<button name="send" value="/modlog global,user=${owner}">Modlog</button><br />`;
-			buf += `Bot user: ${bot} <button name="send" value="/modlog global,user=${bot}">Modlog</button><br />`;
+			let buf = `Request made by: ${owner} `;
+			buf += `<button class="button" name="send" value="/modlog global,user=${owner}">Modlog</button><br />`;
+			buf += `Bot user: ${bot} <button class="button" name="send" value="/modlog global,user=${bot}">Modlog</button><br />`;
 			buf += `Confirmed they're indeed a bot? Confirmed the user is well-behaved? `;
-			buf += `<button name="send" value="/setbot ${owner},${bot}">Register</button><br />`;
+			buf += `<button class="button" name="send" value="/setbot ${owner},${bot}">Register</button><br />`;
 			return buf;
 		},
 	},
@@ -1787,7 +1787,7 @@ export const pages: Chat.PageTable = {
 						}
 						buf += `<form data-submitsend="/helpticket submit ${ticketTitles[page.slice(7)]} ${submitMeta} | {text} | {context}">`;
 						buf += `<textarea style="width: 100%" name="text"></textarea><br />`;
-						buf += `<strong>${"Do you have any other information you want to provide? (this is optional)"}</strong>`;
+						buf += `<strong>${"Do you have any other information you want to provide?"}</strong>`;
 						if (textTicket.contextMessage) {
 							buf += `<br />${textTicket.contextMessage}`;
 						}
