@@ -863,12 +863,13 @@ export const commands: Chat.ChatCommands = {
 	l: 'lock',
 	ipmute: 'lock',
 	wl: 'lock',
+	fwl: 'lock',
 	weeklock: 'lock',
 	monthlock: 'lock',
 	async lock(target, room, user, connection, cmd) {
 		const week = cmd === 'wl' || cmd.includes('week');
 		const month = cmd.includes('month');
-		const force = cmd.includes('force');
+		const force = cmd.includes('f');
 
 		if (!target) {
 			if (week) return this.parse('/help weeklock');
@@ -1920,6 +1921,7 @@ export const commands: Chat.ChatCommands = {
 	weeknamelock: 'namelock',
 	wnl: 'namelock',
 	fwnl: 'namelock',
+	fnl: 'namelock',
 	forceweeknamelock: 'namelock',
 	async namelock(target, room, user, connection, cmd) {
 		if (!target) return this.parse('/help namelock');
