@@ -362,7 +362,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Steel' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -833,7 +833,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Rock' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -920,7 +920,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onSourceModifyDamage(damage, source, target, move) {
 			if (
 				move.type === 'Normal' &&
-				(!target.volatiles['substitute'] || move.flags['bypasssub'] || (move.infiltrates && this.gen >= 6))
+				(!target.volatiles.has('substitute') || move.flags['bypasssub'] || (move.infiltrates && this.gen >= 6))
 			) {
 				if (target.eatItem()) {
 					this.debug('-50% reduction');
@@ -977,7 +977,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			basePower: 10,
 		},
 		onStart(pokemon) {
-			if (pokemon.volatiles['choicelock']) {
+			if (pokemon.volatiles.has('choicelock')) {
 				this.debug('removing choicelock');
 			}
 			pokemon.removeVolatile('choicelock');
@@ -987,7 +987,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onModifyAtkPriority: 1,
 		onModifyAtk(atk, pokemon) {
-			if (pokemon.volatiles['dynamax']) return;
+			if (pokemon.volatiles.has('dynamax')) return;
 			return this.chainModify(1.5);
 		},
 		isChoice: true,
@@ -1001,7 +1001,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			basePower: 10,
 		},
 		onStart(pokemon) {
-			if (pokemon.volatiles['choicelock']) {
+			if (pokemon.volatiles.has('choicelock')) {
 				this.debug('removing choicelock');
 			}
 			pokemon.removeVolatile('choicelock');
@@ -1010,7 +1010,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			pokemon.addVolatile('choicelock');
 		},
 		onModifySpe(spe, pokemon) {
-			if (pokemon.volatiles['dynamax']) return;
+			if (pokemon.volatiles.has('dynamax')) return;
 			return this.chainModify(1.5);
 		},
 		isChoice: true,
@@ -1024,7 +1024,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			basePower: 10,
 		},
 		onStart(pokemon) {
-			if (pokemon.volatiles['choicelock']) {
+			if (pokemon.volatiles.has('choicelock')) {
 				this.debug('removing choicelock');
 			}
 			pokemon.removeVolatile('choicelock');
@@ -1034,7 +1034,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onModifySpAPriority: 1,
 		onModifySpA(spa, pokemon) {
-			if (pokemon.volatiles['dynamax']) return;
+			if (pokemon.volatiles.has('dynamax')) return;
 			return this.chainModify(1.5);
 		},
 		isChoice: true,
@@ -1051,7 +1051,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Fighting' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -1130,7 +1130,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Flying' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -1154,7 +1154,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Dark' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -1411,7 +1411,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onAttract(target, source) {
 			this.debug(`attract intercepted: ${target} from ${source}`);
 			if (!source || source === target) return;
-			if (!source.volatiles['attract']) source.addVolatile('attract', target);
+			if (!source.volatiles.has('attract')) source.addVolatile('attract', target);
 		},
 		num: 280,
 		gen: 4,
@@ -1701,7 +1701,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onAfterMoveSecondary(target, source, move) {
 			if (source && source !== target && target.hp && move && move.category !== 'Status' && !move.flags['futuremove']) {
 				if (!this.canSwitch(target.side) || target.forceSwitchFlag || target.beingCalledBack || target.isSkyDropped()) return;
-				if (target.volatiles['commanding'] || target.volatiles['commanded']) return;
+				if (target.volatiles.has('commanding') || target.volatiles.has('commanded')) return;
 				for (const pokemon of this.getAllActive()) {
 					if (pokemon.switchFlag === true) return;
 				}
@@ -1756,7 +1756,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onUseItem(item, pokemon) {
 			if (!this.canSwitch(pokemon.side)) return false;
-			if (pokemon.volatiles['commanding'] || pokemon.volatiles['commanded']) return false;
+			if (pokemon.volatiles.has('commanding') || pokemon.volatiles.has('commanded')) return false;
 			for (const active of this.getAllActive()) {
 				if (active.switchFlag === true) return false;
 			}
@@ -2773,7 +2773,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Dragon' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -3071,7 +3071,8 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onEffectiveness(typeMod, target, type, move) {
 			if (!target) return;
-			if (target.volatiles['ingrain'] || target.volatiles['smackdown'] || this.field.getPseudoWeather('gravity')) return;
+			if (target.volatiles.has('ingrain') || target.volatiles.has('smackdown') ||
+				this.field.getPseudoWeather('gravity')) return;
 			if (move.type === 'Ground' && target.hasType('Flying')) return 0;
 		},
 		// airborneness negation implemented in sim/pokemon.js:Pokemon#isGrounded
@@ -3152,7 +3153,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Ghost' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -3176,7 +3177,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Poison' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -3570,7 +3571,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			pokemon.eatItem();
 		},
 		onUpdate(pokemon) {
-			if (pokemon.status || pokemon.volatiles['confusion']) {
+			if (pokemon.status || pokemon.volatiles.has('confusion')) {
 				pokemon.eatItem();
 			}
 		},
@@ -3917,7 +3918,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			effect(pokemon) {
 				const conditions = ['attract', 'taunt', 'encore', 'torment', 'disable', 'healblock'];
 				for (const firstCondition of conditions) {
-					if (pokemon.volatiles[firstCondition]) {
+					if (pokemon.volatiles.has(firstCondition)) {
 						for (const secondCondition of conditions) {
 							pokemon.removeVolatile(secondCondition);
 							if (firstCondition === 'attract' && secondCondition === 'attract') {
@@ -3932,7 +3933,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onUpdate(pokemon) {
 			const conditions = ['attract', 'taunt', 'encore', 'torment', 'disable', 'healblock'];
 			for (const firstCondition of conditions) {
-				if (pokemon.volatiles[firstCondition]) {
+				if (pokemon.volatiles.has(firstCondition)) {
 					if (!pokemon.useItem()) return;
 					for (const secondCondition of conditions) {
 						pokemon.removeVolatile(secondCondition);
@@ -4036,7 +4037,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 				if (move.callsMove) return;
 				if (this.effectState.lastMove === move.id && pokemon.moveLastTurnResult) {
 					this.effectState.numConsecutive++;
-				} else if (pokemon.volatiles['twoturnmove']) {
+				} else if (pokemon.volatiles.has('twoturnmove')) {
 					if (this.effectState.lastMove !== move.id) {
 						this.effectState.numConsecutive = 1;
 					} else {
@@ -4377,7 +4378,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Fire' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -4479,7 +4480,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Water' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -4503,7 +4504,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Psychic' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -4554,7 +4555,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			type: "Ground",
 		},
 		onUpdate(pokemon) {
-			if (pokemon.volatiles['confusion']) {
+			if (pokemon.volatiles.has('confusion')) {
 				pokemon.eatItem();
 			}
 		},
@@ -5240,7 +5241,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Grass' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -5397,7 +5398,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Fairy' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -5727,7 +5728,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Ground' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -6259,7 +6260,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Bug' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -7530,7 +7531,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Electric' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 				if (target.eatItem()) {
 					this.debug('-50% reduction');
@@ -7806,7 +7807,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.type === 'Ice' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -7918,7 +7919,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			type: "Bug",
 		},
 		onUpdate(pokemon) {
-			if (pokemon.volatiles['attract']) {
+			if (pokemon.volatiles.has('attract')) {
 				pokemon.eatItem();
 			}
 		},
@@ -8004,7 +8005,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			type: "Bug",
 		},
 		onUpdate(pokemon) {
-			if (pokemon.volatiles['confusion']) {
+			if (pokemon.volatiles.has('confusion')) {
 				pokemon.eatItem();
 			}
 		},
@@ -8098,7 +8099,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			type: "Ground",
 		},
 		onUpdate(pokemon) {
-			if (pokemon.volatiles['confusion']) {
+			if (pokemon.volatiles.has('confusion')) {
 				pokemon.eatItem();
 			}
 		},
@@ -8213,7 +8214,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			type: "Flying",
 		},
 		onUpdate(pokemon) {
-			if (pokemon.status || pokemon.volatiles['confusion']) {
+			if (pokemon.status || pokemon.volatiles.has('confusion')) {
 				pokemon.eatItem();
 			}
 		},
@@ -8239,14 +8240,13 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			const moveSlot = pokemon.lastMove && pokemon.getMoveData(pokemon.lastMove.id);
 			if (moveSlot?.pp === 0) {
 				pokemon.addVolatile('leppaberry');
-				pokemon.volatiles['leppaberry'].moveSlot = moveSlot;
+				pokemon.volatiles.get('leppaberry')!.moveSlot = moveSlot;
 				pokemon.eatItem();
 			}
 		},
 		onEat(pokemon) {
-			let moveSlot;
-			if (pokemon.volatiles['leppaberry']) {
-				moveSlot = pokemon.volatiles['leppaberry'].moveSlot;
+			let moveSlot = pokemon.volatiles.get('leppaberry')?.moveSlot;
+			if (moveSlot) {
 				pokemon.removeVolatile('leppaberry');
 			} else {
 				let pp = 99;

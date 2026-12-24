@@ -231,8 +231,8 @@ describe('Choice parser', () => {
 				]]);
 
 				battle.makeChoices(`move max mindstorm`, `move psychic max`);
-				assert(battle.p1.active[0].volatiles['dynamax']);
-				assert(battle.p2.active[0].volatiles['dynamax']);
+				assert(battle.p1.active[0].volatiles.has('dynamax'));
+				assert(battle.p2.active[0].volatiles.has('dynamax'));
 			});
 
 			it('should handle Conversion 2', () => {

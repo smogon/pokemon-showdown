@@ -176,12 +176,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (this.checkMoveBypassesProtect(move, source, target, false)) return;
 				this.add('-activate', target, 'move: Wide Guard');
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				return null;
 			},

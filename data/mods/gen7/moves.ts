@@ -126,7 +126,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		onHit(target, source, move) {
 			let success = false;
-			if (!target.volatiles['substitute'] || move.infiltrates) success = !!this.boost({ evasion: -1 });
+			if (!target.volatiles.has('substitute') || move.infiltrates) success = !!this.boost({ evasion: -1 });
 			const removeAll = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb'];
 			const removeTarget = ['reflect', 'lightscreen', 'auroraveil', 'safeguard', 'mist', ...removeAll];
 			for (const targetCondition of removeTarget) {
@@ -500,12 +500,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onTryHit(target, source, move) {
 				if (this.checkMoveBypassesProtect(move, source, target, false)) return;
 				this.add('-activate', target, 'move: Protect');
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				if (this.checkMoveMakesContact(move, source, target)) {
 					this.boost({ atk: -2 }, source, target, this.dex.getActiveMove("King's Shield"));
@@ -941,7 +938,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	swallow: {
 		inherit: true,
 		onHit(pokemon) {
-			const layers = pokemon.volatiles['stockpile']?.layers || 1;
+			const layers = pokemon.volatiles.get('stockpile')?.layers || 1;
 			const healAmount = [0.25, 0.5, 1];
 			const success = !!this.heal(this.modify(pokemon.maxhp, healAmount[layers - 1]));
 			if (!success) this.add('-fail', pokemon, 'heal');

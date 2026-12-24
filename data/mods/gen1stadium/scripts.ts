@@ -96,7 +96,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			const lockedMove = pokemon.getLockedMove() || pokemon.getSemiLockedMove();
 			if (
 				!lockedMove &&
-				(pokemon.volatiles['partialtrappinglock']?.locked !== target)
+				(pokemon.volatiles.get('partialtrappinglock')?.locked !== target)
 			) {
 				pokemon.deductPP(move, null, target);
 			} else {
@@ -141,24 +141,22 @@ export const Scripts: ModdedBattleScriptsData = {
 
 					// If target fainted
 					if (target && target.hp <= 0) {
-						delete pokemon.volatiles['partialtrappinglock'];
+						pokemon.volatiles.delete('partialtrappinglock');
 					} else {
 						this.battle.runEvent('AfterMoveSelf', pokemon, target, move);
 					}
-					if (pokemon.volatiles['mustrecharge']) this.battle.add('-mustrecharge', pokemon);
+					if (pokemon.volatiles.has('mustrecharge')) this.battle.add('-mustrecharge', pokemon);
 
 					// For partial trapping moves, we are saving the target.
 					if (move.volatileStatus === 'partiallytrapped' && target && target.hp > 0) {
 						// It hit, so let's remove must recharge volatile. Yup, this happens on Stadium.
 						target.removeVolatile('mustrecharge');
 						// Let's check if the lock exists
-						if (pokemon.volatiles['partialtrappinglock'] && target.volatiles['partiallytrapped']) {
-							// Here the partialtrappinglock volatile has been already applied
-							if (!pokemon.volatiles['partialtrappinglock'].locked) {
-								// If it's the first hit, we save the target
-								pokemon.volatiles['partialtrappinglock'].locked = target;
-							}
-						} // If we move to here, the move failed and there's no partial trapping lock
+						const partialTrappingLock = pokemon.volatiles.get('partialtrappinglock');
+						if (partialTrappingLock && target.volatiles.has('partiallytrapped') && !partialTrappingLock.locked) {
+							// Save the target on the first hit
+							partialTrappingLock.locked = target;
+						}
 					}
 				}
 			}
@@ -265,12 +263,13 @@ export const Scripts: ModdedBattleScriptsData = {
 			let accuracy = move.accuracy;
 
 			// Partial trapping moves: true accuracy while it lasts
-			if (pokemon.volatiles['partialtrappinglock']) {
-				if (move.volatileStatus === 'partiallytrapped' && target === pokemon.volatiles['partialtrappinglock'].locked) {
+			const partialTrappingLock = pokemon.volatiles.get('partialtrappinglock');
+			if (partialTrappingLock) {
+				if (move.volatileStatus === 'partiallytrapped' && target === partialTrappingLock.locked) {
 					accuracy = true;
-				} else if (pokemon.volatiles['partialtrappinglock'].locked !== target) {
+				} else if (partialTrappingLock.locked !== target) {
 					// The target switched, therefor, you fail using wrap.
-					delete pokemon.volatiles['partialtrappinglock'];
+					pokemon.volatiles.delete('partialtrappinglock');
 					return false;
 				}
 			}
@@ -359,7 +358,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			// The move missed.
 			if (damage === false) {
 				// Delete the partial trap lock if necessary.
-				delete pokemon.volatiles['partialtrappinglock'];
+				pokemon.volatiles.delete('partialtrappinglock');
 				return false;
 			}
 
@@ -386,11 +385,12 @@ export const Scripts: ModdedBattleScriptsData = {
 				hitResult = this.battle.singleEvent('TryHit', moveData, {}, target, pokemon, move);
 
 				// Partial trapping moves still apply their volatile to Pokémon behind a Sub
-				const targetHadSub = !!target.volatiles['substitute'];
+				const targetHadSub = target.volatiles.has('substitute');
 				if (targetHadSub && moveData.volatileStatus && moveData.volatileStatus === 'partiallytrapped') {
 					target.addVolatile(moveData.volatileStatus, pokemon, move);
-					if (!pokemon.volatiles['partialtrappinglock'] || pokemon.volatiles['partialtrappinglock'].duration! > 1) {
-						target.volatiles[moveData.volatileStatus].duration = 2;
+					const partialTrappingLock = pokemon.volatiles.get('partialtrappinglock');
+					if (!partialTrappingLock || (partialTrappingLock.duration ?? 0) > 1) {
+						target.volatiles.get(moveData.volatileStatus)!.duration = 2;
 					}
 				}
 
@@ -505,8 +505,9 @@ export const Scripts: ModdedBattleScriptsData = {
 			}
 
 			// Now we can save the partial trapping damage.
-			if (pokemon.volatiles['partialtrappinglock']) {
-				pokemon.volatiles['partialtrappinglock'].damage = this.battle.lastDamage;
+			const partialTrappingLock = pokemon.volatiles.get('partialtrappinglock');
+			if (partialTrappingLock) {
+				partialTrappingLock.damage = this.battle.lastDamage;
 			}
 
 			// Apply move secondaries.
@@ -527,7 +528,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					}
 				}
 			}
-			if (move.selfSwitch && pokemon.hp && !pokemon.volatiles['commanded'] &&
+			if (move.selfSwitch && pokemon.hp && !pokemon.volatiles.has('commanded') &&
 				(this.battle.canSwitch(pokemon.side) || move.id === 'revivalblessing')) {
 				pokemon.switchFlag = move.id;
 			}
@@ -579,8 +580,9 @@ export const Scripts: ModdedBattleScriptsData = {
 			}
 
 			// Let's check if we are in middle of a partial trap sequence to return the previous damage.
-			if (target === source.volatiles['partialtrappinglock']?.locked) {
-				return source.volatiles['partialtrappinglock'].damage;
+			const partialTrappingLock = source.volatiles.get('partialtrappinglock');
+			if (target === partialTrappingLock?.locked) {
+				return partialTrappingLock.damage;
 			}
 
 			// We check the category and typing to calculate later on the damage.
@@ -610,7 +612,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				critChance >>= 2;
 
 				// Now we check for focus energy volatile.
-				if (source.volatiles['focusenergy']) {
+				if (source.volatiles.has('focusenergy')) {
 					// If it exists, crit chance is multiplied by 4 and floored with a logical left shift.
 					critChance <<= 2;
 					// Then we add 160.
@@ -667,7 +669,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			let defense = defender.getStat(defType);
 
 			// In gen 1, screen effect is applied here.
-			if ((defType === 'def' && defender.volatiles['reflect']) || (defType === 'spd' && defender.volatiles['lightscreen'])) {
+			if ((defType === 'def' && defender.volatiles.has('reflect')) ||
+				(defType === 'spd' && defender.volatiles.has('lightscreen'))) {
 				this.battle.debug('Screen doubling (Sp)Def');
 				defense *= 2;
 				defense = this.battle.clampIntRange(defense, 1, 1998);

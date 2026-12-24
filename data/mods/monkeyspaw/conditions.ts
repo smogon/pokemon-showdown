@@ -22,8 +22,8 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		},
 		onBeforeMovePriority: 3,
 		onBeforeMove(pokemon) {
-			if (pokemon.m.monkeyPawLuck) pokemon.volatiles['confusion'].time--;
-			if (!pokemon.volatiles['confusion'].time && !pokemon.m.monkeyPawLuck) {
+			if (pokemon.m.monkeyPawLuck) pokemon.volatiles.get('confusion')!.time--;
+			if (!pokemon.volatiles.get('confusion')!.time && !pokemon.m.monkeyPawLuck) {
 				pokemon.removeVolatile('confusion');
 				return;
 			}

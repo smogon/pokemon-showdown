@@ -67,7 +67,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				delete move.volatileStatus;
 				delete move.onHit;
 				move.self = { boosts: { spe: -1, atk: 1, def: 1 } };
-			} else if (move.volatileStatus && target.volatiles['curse']) {
+			} else if (move.volatileStatus && target.volatiles.has('curse')) {
 				return false;
 			}
 		},
@@ -85,7 +85,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		condition: {
 			onStart(target, source, effect) {
-				if (target.volatiles['focusenergy']) return false;
+				if (target.volatiles.has('focusenergy')) return false;
 				if (effect && (['costar', 'imposter', 'psychup', 'transform'].includes(effect.id))) {
 					this.add('-start', target, 'move: Dragon Cheer', '[silent]');
 				} else {
@@ -203,7 +203,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			for (const pokemon of this.getAllActive()) {
 				if (
 					pokemon.hasType(source.teraType) &&
-					(!pokemon.volatiles['maxguard'] ||
+					(!pokemon.volatiles.has('maxguard') ||
 						this.runEvent('TryHit', pokemon, source, move))
 				) {
 					// This move affects every Grass-type Pokemon in play.

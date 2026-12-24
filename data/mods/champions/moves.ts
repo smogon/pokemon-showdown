@@ -163,7 +163,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		onTryHit(target, source, move) {
 			this.debug('Curse onTryHit triggered', target, source);
-			if (source.hasType('Ghost') && target.volatiles['curse']) {
+			if (source.hasType('Ghost') && target.volatiles.has('curse')) {
 				return false;
 			}
 		},
@@ -178,7 +178,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (!random) return false;
 				target = random;
 			}
-			delete target.volatiles['curse'];
+			target.volatiles.delete('curse');
 			target.addVolatile('curse');
 		},
 	},
@@ -292,7 +292,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			inherit: true,
 			onStart(target) {
 				let move: Move | ActiveMove | null = target.lastMove;
-				if (!move || target.volatiles['dynamax']) return false;
+				if (!move || target.volatiles.has('dynamax')) return false;
 
 				// Encore only works on Max Moves if the base move is not itself a Max Move
 				if (move.isMax && move.baseMove) move = this.dex.moves.get(move.baseMove);
@@ -708,8 +708,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	orderup: {
 		inherit: true,
 		onAfterMoveSecondarySelf(pokemon, target, move) {
-			if (!pokemon.volatiles['commanded']) return;
-			const tatsugiri = pokemon.volatiles['commanded'].source;
+			const commanded = pokemon.volatiles.get('commanded');
+			if (!commanded) return;
+			const tatsugiri = commanded.source;
 			if (!tatsugiri.isActive || tatsugiri.baseSpecies.baseSpecies !== 'Tatsugiri') return;
 			switch (tatsugiri.baseSpecies.forme) {
 			case 'Droopy':

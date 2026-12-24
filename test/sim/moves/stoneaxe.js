@@ -20,7 +20,7 @@ describe('Stone Axe', () => {
 		]]);
 
 		battle.makeChoices();
-		assert(battle.p2.sideConditions.stealthrock);
+		assert(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it(`should set up Stealth Rock on the side of the opponent, not necessarily the target, in a double battle`, () => {
@@ -34,8 +34,8 @@ describe('Stone Axe', () => {
 
 		battle.makeChoices('move stoneaxe -2, move splash', 'move splash, move splash');
 
-		assert.equal(!!(battle.p1.sideConditions.stealthrock), false);
-		assert(battle.p2.sideConditions.stealthrock);
+		assert.false(battle.p1.sideConditions.has('stealthrock'));
+		assert(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it(`should still set up Stealth Rock on the side of the opponent that is behind a Substitute`, () => {
@@ -46,7 +46,7 @@ describe('Stone Axe', () => {
 		]]);
 
 		battle.makeChoices();
-		assert(battle.p2.sideConditions.stealthrock);
+		assert(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it(`should not set up Stealth Rock if the move does not hit opponent or its Substitute`, () => {
@@ -57,7 +57,7 @@ describe('Stone Axe', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.equal(!!(battle.p2.sideConditions.stealthrock), false);
+		assert.false(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it('should not be bounced back by Magic Bounce', () => {
@@ -68,8 +68,8 @@ describe('Stone Axe', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.equal(!!(battle.p1.sideConditions.stealthrock), false);
-		assert(battle.p2.sideConditions.stealthrock);
+		assert.false(battle.p1.sideConditions.has('stealthrock'));
+		assert(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it('should have its Stealth Rock prevented by Sheer Force', () => {
@@ -80,7 +80,7 @@ describe('Stone Axe', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.equal(!!(battle.p2.sideConditions.stealthrock), false);
+		assert.false(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it(`should not set Stealth Rock when the user faints from Rocky Helmet`, () => {
@@ -92,6 +92,6 @@ describe('Stone Axe', () => {
 		]]);
 
 		battle.makeChoices(); // Kleavor will faint to the Rocky Helmet
-		assert.equal(!!(battle.p2.sideConditions.stealthrock), false);
+		assert.false(battle.p2.sideConditions.has('stealthrock'));
 	});
 });

@@ -178,8 +178,9 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 		},
 		onBeforeMovePriority: 3,
 		onBeforeMove(pokemon) {
-			pokemon.volatiles['confusion'].time--;
-			if (!pokemon.volatiles['confusion'].time) {
+			const confusion = pokemon.volatiles.get('confusion')!;
+			confusion.time--;
+			if (!confusion.time) {
 				pokemon.removeVolatile('confusion');
 				return;
 			}
@@ -236,7 +237,7 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 			// G-Max Centiferno and G-Max Sandblast continue even after the user leaves the field
 			const gmaxEffect = ['gmaxcentiferno', 'gmaxsandblast'].includes(this.effectState.sourceEffect.id);
 			if (source && (!source.isActive || source.hp <= 0 || !source.activeTurns) && !gmaxEffect) {
-				delete pokemon.volatiles['partiallytrapped'];
+				pokemon.volatiles.delete('partiallytrapped');
 				this.add('-end', pokemon, this.effectState.sourceEffect, '[partiallytrapped]', '[silent]');
 				return;
 			}
@@ -257,7 +258,7 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 		onResidual(target) {
 			if (target.status === 'slp') {
 				// don't lock, and bypass confusion for calming
-				delete target.volatiles['lockedmove'];
+				target.volatiles.delete('lockedmove');
 			}
 			this.effectState.trueDuration--;
 		},
@@ -280,7 +281,7 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 			target.addVolatile('confusion');
 		},
 		onLockMove(pokemon) {
-			if (pokemon.volatiles['dynamax']) return;
+			if (pokemon.volatiles.has('dynamax')) return;
 			return this.effectState.move;
 		},
 	},
@@ -306,7 +307,7 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 				}
 				moveTargetLoc = attacker.getLocOf(defender);
 			}
-			attacker.volatiles[effect.id].targetLoc = moveTargetLoc;
+			attacker.volatiles.get(effect.id)!.targetLoc = moveTargetLoc;
 			this.attrLastMove('[still]');
 			// Run side-effects normally associated with hitting (e.g., Protean, Libero)
 			this.runEvent('PrepareHit', attacker, defender, effect);
@@ -335,7 +336,7 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 				return;
 			}
 			if (
-				!pokemon.ignoringItem() && !pokemon.volatiles['dynamax'] &&
+				!pokemon.ignoringItem() && !pokemon.volatiles.has('dynamax') &&
 				move.id !== this.effectState.move && move.id !== 'struggle'
 			) {
 				// Fails unless the Choice item is being ignored, and no PP is lost
@@ -351,7 +352,7 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 				pokemon.removeVolatile('choicelock');
 				return;
 			}
-			if (pokemon.ignoringItem() || pokemon.volatiles['dynamax']) {
+			if (pokemon.ignoringItem() || pokemon.volatiles.has('dynamax')) {
 				return;
 			}
 			for (const moveSlot of pokemon.moveSlots) {
@@ -454,7 +455,7 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 			const counter = this.effectState.counter || 1;
 			this.debug(`Success chance: ${Math.round(100 / counter)}%`);
 			const success = this.randomChance(1, counter);
-			if (!success) delete pokemon.volatiles['stall'];
+			if (!success) pokemon.volatiles.delete('stall');
 			return success;
 		},
 		onRestart() {
@@ -761,8 +762,8 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 			this.effectState.turns = 3;
 			pokemon.removeVolatile('minimize');
 			pokemon.removeVolatile('substitute');
-			if (pokemon.volatiles['torment']) {
-				delete pokemon.volatiles['torment'];
+			if (pokemon.volatiles.has('torment')) {
+				pokemon.volatiles.delete('torment');
 				this.add('-end', pokemon, 'Torment', '[silent]');
 			}
 			if (['cramorantgulping', 'cramorantgorging'].includes(pokemon.species.id) && !pokemon.transformed) {
@@ -844,6 +845,19 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 		onInvulnerability: false,
 		onBeforeTurn(pokemon) {
 			this.queue.cancelAction(pokemon);
+		},
+	},
+	rolloutstorage: {
+		name: 'rolloutstorage',
+		duration: 2,
+		onBasePower(relayVar, source, target, move) {
+			let bp = Math.max(1, move.basePower);
+			bp *= 2 ** source.volatiles.get('rolloutstorage')!.contactHitCount;
+			if (source.volatiles.has('defensecurl')) {
+				bp *= 2;
+			}
+			source.removeVolatile('rolloutstorage');
+			return bp;
 		},
 	},
 
@@ -941,20 +955,6 @@ export const Conditions: import('../sim/dex-conditions').ConditionDataTable = {
 				};
 				pokemon.moveSlots = pokemon.baseMoveSlots.slice();
 			}
-		},
-	},
-
-	rolloutstorage: {
-		name: 'rolloutstorage',
-		duration: 2,
-		onBasePower(relayVar, source, target, move) {
-			let bp = Math.max(1, move.basePower);
-			bp *= 2 ** source.volatiles['rolloutstorage'].contactHitCount;
-			if (source.volatiles['defensecurl']) {
-				bp *= 2;
-			}
-			source.removeVolatile('rolloutstorage');
-			return bp;
 		},
 	},
 };

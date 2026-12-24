@@ -591,23 +591,23 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 				for (const innate of pokemon.m.innates) {
 					if (pokemon.hasAbility(innate)) continue;
 					const effect = 'ability:' + this.toID(innate);
-					pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
+					pokemon.volatiles.set(effect, this.initEffectState({ id: effect, target: pokemon }));
 				}
 			}
 		},
 		onSwitchOut(pokemon) {
-			for (const innate of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+			for (const innate of [...pokemon.volatiles.keys()].filter(i => i.startsWith('ability:'))) {
 				pokemon.removeVolatile(innate);
 			}
 		},
 		onFaint(pokemon) {
-			for (const innate of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+			for (const innate of [...pokemon.volatiles.keys()].filter(i => i.startsWith('ability:'))) {
 				const innateEffect = this.dex.conditions.get(innate) as Effect;
 				this.singleEvent('End', innateEffect, null, pokemon);
 			}
 		},
 		onAfterMega(pokemon) {
-			for (const innate of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+			for (const innate of [...pokemon.volatiles.keys()].filter(i => i.startsWith('ability:'))) {
 				pokemon.removeVolatile(innate);
 			}
 			pokemon.m.innates = undefined;
@@ -974,23 +974,23 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 				for (const innate of pokemon.m.innates) {
 					if (pokemon.hasAbility(innate)) continue;
 					const effect = 'ability:' + this.toID(innate);
-					pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
+					pokemon.volatiles.set(effect, this.initEffectState({ id: effect, target: pokemon }));
 				}
 			}
 		},
 		onSwitchOut(pokemon) {
-			for (const innate of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+			for (const innate of [...pokemon.volatiles.keys()].filter(i => i.startsWith('ability:'))) {
 				pokemon.removeVolatile(innate);
 			}
 		},
 		onFaint(pokemon) {
-			for (const innate of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+			for (const innate of [...pokemon.volatiles.keys()].filter(i => i.startsWith('ability:'))) {
 				const innateEffect = this.dex.conditions.get(innate) as Effect;
 				this.singleEvent('End', innateEffect, null, pokemon);
 			}
 		},
 		onAfterMega(pokemon) {
-			for (const innate of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+			for (const innate of [...pokemon.volatiles.keys()].filter(i => i.startsWith('ability:'))) {
 				pokemon.removeVolatile(innate);
 			}
 			pokemon.m.innates = undefined;
@@ -1040,7 +1040,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			if (!format.getSharedPower) format = this.dex.formats.get('gen9sharedpower');
 			for (const ability of format.getSharedPower!(pokemon)) {
 				const effect = 'ability:' + this.toID(ability);
-				pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
+				pokemon.volatiles.set(effect, this.initEffectState({ id: effect, target: pokemon }));
 				if (!pokemon.m.abils) pokemon.m.abils = [];
 				if (!pokemon.m.abils.includes(effect)) pokemon.m.abils.push(effect);
 			}
@@ -1747,7 +1747,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			if (!format.getSharedPower) format = this.dex.formats.get('gen9sharedpower');
 			for (const ability of format.getSharedPower!(pokemon)) {
 				const effect = 'ability:' + this.toID(ability);
-				pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
+				pokemon.volatiles.set(effect, this.initEffectState({ id: effect, target: pokemon }));
 				if (!pokemon.m.abils) pokemon.m.abils = [];
 				if (!pokemon.m.abils.includes(effect)) pokemon.m.abils.push(effect);
 			}
@@ -1770,7 +1770,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			if (!format.getSharedPower) format = this.dex.formats.get('gen9sharedpower');
 			for (const ability of format.getSharedPower!(pokemon)) {
 				const effect = 'ability:' + this.toID(ability);
-				pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
+				pokemon.volatiles.set(effect, this.initEffectState({ id: effect, target: pokemon }));
 				if (!pokemon.m.abils) pokemon.m.abils = [];
 				if (!pokemon.m.abils.includes(effect)) pokemon.m.abils.push(effect);
 			}
@@ -2279,8 +2279,8 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 				for (const pokemon of this.getAllActive(false, true)) {
 					// turn counter hasn't been incremented yet
 					if (this.turn & 1 && pokemon.position === (this.turn & 2 ? 0 : 1) && pokemon.hp && pokemon.allies().length) {
-						pokemon.volatiles['commanding'] = this.initEffectState({ id: 'commanding', name: 'Commanding', target: pokemon });
-						pokemon.volatiles['gastroacid'] = this.initEffectState({ id: 'gastroacid', name: 'Gastro Acid', target: pokemon });
+						pokemon.volatiles.set('commanding', this.initEffectState({ id: 'commanding', name: 'Commanding', target: pokemon }));
+						pokemon.volatiles.set('gastroacid', this.initEffectState({ id: 'gastroacid', name: 'Gastro Acid', target: pokemon }));
 						this.add('-message', `${pokemon.side.name}'s ${pokemon.name !== pokemon.species.name ? `${pokemon.name} (${pokemon.species.name})` : pokemon.name} will be skipped next turn.`);
 					} else {
 						pokemon.removeVolatile('commanding');
@@ -2293,7 +2293,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 				const pokemonList: Pokemon[] = [];
 				for (const side of this.sides) {
 					for (const pokemon of side.active) {
-						if (pokemon && (includeFainted || !pokemon.fainted) && (includeCommanding || !pokemon.volatiles['commanding'])) {
+						if (pokemon && (includeFainted || !pokemon.fainted) && (includeCommanding || !pokemon.volatiles.has('commanding'))) {
 							pokemonList.push(pokemon);
 						}
 					}
@@ -2304,7 +2304,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		side: {
 			allies(all?: boolean) {
 				let allies = this.active.filter(ally => ally);
-				if (!all) allies = allies.filter(ally => ally.hp && !ally.volatiles['commanding']);
+				if (!all) allies = allies.filter(ally => ally.hp && !ally.volatiles.has('commanding'));
 				return allies;
 			},
 		},
@@ -2364,10 +2364,10 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			this.field.terrainState.duration = 0;
 		},
 		onPseudoWeatherChange(target, source, pseudoWeather) {
-			this.field.pseudoWeather[pseudoWeather.id].duration = 0;
+			this.field.pseudoWeather.get(pseudoWeather.id)!.duration = 0;
 		},
 		onSideConditionStart(side, source, sideCondition) {
-			side.sideConditions[sideCondition.id].duration = 0;
+			side.sideConditions.get(sideCondition.id)!.duration = 0;
 		},
 	},
 	{
@@ -2513,14 +2513,14 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			for (const ability of pokemon.m.scrambled.abilities) {
 				if (this.field.getPseudoWeather('magicroom') && ability.inSlot === 'Item') continue;
 				const effect = 'ability:' + this.toID(ability.thing);
-				pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
-				pokemon.volatiles[effect].inSlot = ability.inSlot;
+				pokemon.volatiles.set(effect, this.initEffectState({ id: effect, target: pokemon }));
+				pokemon.volatiles.get(effect)!.inSlot = ability.inSlot;
 			}
 			for (const item of pokemon.m.scrambled.items) {
 				if (ngas && item.inSlot === 'Ability') continue;
 				const effect = 'item:' + this.toID(item.thing);
-				pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
-				pokemon.volatiles[effect].inSlot = item.inSlot;
+				pokemon.volatiles.set(effect, this.initEffectState({ id: effect, target: pokemon }));
+				pokemon.volatiles.get(effect)!.inSlot = item.inSlot;
 			}
 			if (ngas) {
 				if ((pokemon.m.scrambled.moves as { inSlot: string }[]).findIndex(e => e.inSlot === 'Ability') >= 0) {
@@ -2848,7 +2848,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 					delete moveData.flags['protect'];
 					delete moveData.smartTarget;
 					if (moveData.id === 'beatup') this.singleEvent('ModifyMove', moveData, null, pokemon, null, null, moveData);
-					Object.assign(t.side.slotConditions[t.position]['futuremove'], {
+					Object.assign(t.side.slotConditions[t.position].get('futuremove')!, {
 						duration: 3,
 						move: moveData.id,
 						source,
@@ -2954,6 +2954,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 				const move = this.dex.getActiveMove(pokemon.set.item);
 				if (move.exists && move.category !== 'Status') {
 					pokemon.m.forte = move;
+					if (pokemon.item === 'mail') this.eventHandlers.updatePokemon(pokemon, 'item');
 					pokemon.item = 'mail' as ID;
 				}
 			}
@@ -3579,7 +3580,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 				if (!basePower) return 0;
 				basePower = this.battle.clampIntRange(basePower, 1);
 				// Hacked Max Moves have 0 base power, even if you Dynamax
-				if ((!source.volatiles['dynamax'] && move.isMax) || (move.isMax && this.dex.moves.get(move.baseMove).isMax)) {
+				if ((!source.volatiles.has('dynamax') && move.isMax) || (move.isMax && this.dex.moves.get(move.baseMove).isMax)) {
 					basePower = 0;
 				}
 
@@ -3707,13 +3708,13 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 				if (!pokemon.m.innate && !BAD_ABILITIES.includes(this.toID(ally.ability))) {
 					pokemon.m.innate = 'ability:' + ally.ability;
 					if (!ngas || ally.getAbility().flags['cantsuppress'] || pokemon.hasItem('Ability Shield')) {
-						pokemon.volatiles[pokemon.m.innate] = this.initEffectState({ id: pokemon.m.innate, target: pokemon, pic: ally });
+						pokemon.volatiles.set(pokemon.m.innate, this.initEffectState({ id: pokemon.m.innate, target: pokemon, pic: ally }));
 					}
 				}
 				if (!ally.m.innate && !BAD_ABILITIES.includes(this.toID(pokemon.ability))) {
 					ally.m.innate = 'ability:' + pokemon.ability;
 					if (!ngas || pokemon.getAbility().flags['cantsuppress'] || ally.hasItem('Ability Shield')) {
-						ally.volatiles[ally.m.innate] = this.initEffectState({ id: ally.m.innate, target: ally, pic: pokemon });
+						ally.volatiles.set(ally.m.innate, this.initEffectState({ id: ally.m.innate, target: ally, pic: pokemon }));
 					}
 				}
 			}
@@ -3801,23 +3802,23 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 				for (const innate of pokemon.m.innates) {
 					if (pokemon.hasAbility(innate)) continue;
 					const effect = 'ability:' + this.toID(innate);
-					pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
+					pokemon.volatiles.set(effect, this.initEffectState({ id: effect, target: pokemon }));
 				}
 			}
 		},
 		onSwitchOut(pokemon) {
-			for (const innate of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+			for (const innate of [...pokemon.volatiles.keys()].filter(i => i.startsWith('ability:'))) {
 				pokemon.removeVolatile(innate);
 			}
 		},
 		onFaint(pokemon) {
-			for (const innate of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+			for (const innate of [...pokemon.volatiles.keys()].filter(i => i.startsWith('ability:'))) {
 				const innateEffect = this.dex.conditions.get(innate) as Effect;
 				this.singleEvent('End', innateEffect, null, pokemon);
 			}
 		},
 		onAfterMega(pokemon) {
-			for (const innate of Object.keys(pokemon.volatiles).filter(i => i.startsWith('ability:'))) {
+			for (const innate of [...pokemon.volatiles.keys()].filter(i => i.startsWith('ability:'))) {
 				pokemon.removeVolatile(innate);
 			}
 			pokemon.m.innates = undefined;
@@ -3936,21 +3937,23 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 				move.onAfterHit = function (t, s, m) {
 					if (s.getAbility().name === species.abilities['0']) return;
 					const effect = 'ability:' + this.toID(species.abilities['0']);
-					if (s.volatiles[effect]) return;
+					if (s.volatiles.has(effect)) return;
 					s.addVolatile(effect);
-					if (s.volatiles[effect]) {
-						(s.volatiles[effect] as any).id = this.toID(effect);
-						(s.volatiles[effect] as any).target = s;
+					const state = s.volatiles.get(effect);
+					if (state) {
+						state.id = this.toID(effect);
+						state.target = s;
 					}
 				};
 				move.onAfterSubDamage = function (d, t, s, m) {
 					if (s.getAbility().name === species.abilities['0']) return;
 					const effect = 'ability:' + this.toID(species.abilities['0']);
-					if (s.volatiles[effect]) return;
+					if (s.volatiles.has(effect)) return;
 					s.addVolatile(effect);
-					if (s.volatiles[effect]) {
-						(s.volatiles[effect] as any).id = this.toID(effect);
-						(s.volatiles[effect] as any).target = s;
+					const state = s.volatiles.get(effect);
+					if (state) {
+						state.id = this.toID(effect);
+						state.target = s;
 					}
 				};
 			}
@@ -4133,7 +4136,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			for (const item of format.getSharedItems!(pokemon)) {
 				if (pokemon.m.sharedItemsUsed.includes(item)) continue;
 				const effect = 'item:' + this.toID(item);
-				pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
+				pokemon.volatiles.set(effect, this.initEffectState({ id: effect, target: pokemon }));
 			}
 		},
 	},

@@ -84,7 +84,7 @@ describe(`Unnerve`, () => {
 			battle.choose('p1', 'switch aggron');
 			battle.makeChoices('switch wynaut', 'auto');
 			battle.makeChoices('move bellydrum dynamax', 'auto'); // The choice should work, but not actually Dynamax Wynaut
-			assert.false(battle.p1.active[0].volatiles['dynamax']);
+			assert.false(battle.p1.active[0].volatiles.has('dynamax'));
 		});
 	});
 });

@@ -89,7 +89,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			let totaldef = 0;
 			let totalspd = 0;
 			for (const target of pokemon.foes()) {
-				if (target.volatiles.substitute) continue;
+				if (target.volatiles.has('substitute')) continue;
 				totaldef += target.getStat('def', false, true);
 				totalspd += target.getStat('spd', false, true);
 			}
@@ -236,7 +236,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onSwitchInPriority: 10,
 		onStart(pokemon) {
 			const activated = pokemon.adjacentFoes().some(target => (
-				!(target.volatiles['substitute'] || target.volatiles['substitutebroken']?.move === 'uturn')
+				!(target.volatiles.has('substitute') || target.volatiles.get('substitutebroken')?.move === 'uturn')
 			));
 
 			if (!activated) {
@@ -246,9 +246,9 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			this.add('-ability', pokemon, 'Intimidate', 'boost');
 
 			for (const target of pokemon.adjacentFoes()) {
-				if (target.volatiles['substitute']) {
+				if (target.volatiles.has('substitute')) {
 					this.add('-immune', target);
-				} else if (target.volatiles['substitutebroken']?.move === 'uturn') {
+				} else if (target.volatiles.get('substitutebroken')?.move === 'uturn') {
 					this.hint("In Gen 4, if U-turn breaks Substitute the incoming Intimidate does nothing.");
 				} else {
 					this.boost({ atk: -1 }, target, pokemon, null, true);
@@ -523,7 +523,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onModifyAccuracyPriority: 6,
 		onModifyAccuracy(accuracy, target) {
 			if (typeof accuracy !== 'number') return;
-			if (target?.volatiles['confusion']) {
+			if (target?.volatiles.has('confusion')) {
 				this.debug('Tangled Feet - decreasing accuracy');
 				return this.chainModify(0.5);
 			}
@@ -568,7 +568,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	truant: {
 		inherit: true,
 		onBeforeMove(pokemon) {
-			if (pokemon.volatiles['truant']) {
+			if (pokemon.volatiles.has('truant')) {
 				this.add('cant', pokemon, 'ability: Truant');
 				return false;
 			}

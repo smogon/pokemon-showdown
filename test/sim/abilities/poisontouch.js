@@ -58,6 +58,18 @@ describe(`Poison Touch`, () => {
 		assert.equal(battle.p2.active[0].status, 'psn');
 	});
 
+	it(`should poison an airborne target in Misty Terrain before its Air Balloon pops`, () => {
+		battle = common.createBattle({ forceRandomChance: true }, [[
+			{ species: 'Toxicroak', ability: 'poisontouch', moves: ['brickbreak'] },
+		], [
+			{ species: 'Tapu Fini', ability: 'mistysurge', item: 'airballoon', moves: ['calmmind'] },
+		]]);
+		battle.makeChoices();
+		const fini = battle.p2.active[0];
+		assert.equal(fini.status, 'psn');
+		assert.false.holdsItem(fini);
+	});
+
 	it(`should not poison itself with contact moves that aren't hitting other Pokemon`, () => {
 		battle = common.createBattle({ forceRandomChance: true }, [[
 			{ species: 'Wynaut', ability: 'poisontouch', moves: ['bide'] },

@@ -9,6 +9,7 @@
  * @license MIT
  */
 
+import { EffectStateMap } from './effect-state';
 import { Battle } from './battle';
 import { Dex } from './dex';
 import { Field } from './field';
@@ -39,7 +40,7 @@ type Referable = Battle | Field | Side | Pokemon | Condition | Ability | Item | 
 const BATTLE = new Set([
 	'dex', 'gen', 'ruleTable', 'id', 'log', 'inherit', 'format', 'teamGenerator',
 	'HIT_SUBSTITUTE', 'NOT_FAIL', 'FAIL', 'SILENT_FAIL', 'field', 'sides', 'prng', 'hints',
-	'deserialized', 'queue', 'actions',
+	'deserialized', 'queue', 'actions', 'eventHandlers',
 ]);
 const FIELD = new Set(['id', 'battle']);
 const SIDE = new Set(['battle', 'team', 'pokemon', 'choice', 'activeRequest']);
@@ -135,6 +136,15 @@ export const State = new class {
 			this.deserializeSide(side, battle.sides[i]);
 			activeRequests = activeRequests || side.activeRequest === undefined;
 		}
+		if (battle.started && battle.gameType === 'multi') {
+			// Legacy saves can have conditions stored on only one ally
+			for (const [side, ally] of [[battle.p1, battle.p3!], [battle.p2, battle.p4!]]) {
+				for (const [id, condition] of ally.sideConditions) {
+					if (!side.sideConditions.has(id)) side.sideConditions.set(id, condition);
+				}
+				ally.sideConditions = side.sideConditions;
+			}
+		}
 		// Since battle.getRequests depends on the state of each side we can't combine
 		// this loop with the one above which deserializes the sides. We also only do this
 		// if there are any active requests, not only to avoid have to recompute request
@@ -170,7 +180,11 @@ export const State = new class {
 	}
 
 	serializeField(field: Field): /* Field */ AnyObject {
-		return this.serialize(field, FIELD, field.battle);
+		const state = this.serialize(field, FIELD, field.battle);
+		state.weather = field.weather;
+		state.terrain = field.terrain;
+		state.pseudoWeather = this.serializeWithRefs(field.pseudoWeather, field.battle);
+		return state;
 	}
 
 	deserializeField(state: /* Field */ AnyObject, field: Field) {
@@ -179,6 +193,8 @@ export const State = new class {
 
 	serializeSide(side: Side): /* Side */ AnyObject {
 		const state: /* Side */ AnyObject = this.serialize(side, SIDE, side.battle);
+		state.sideConditions = this.serializeWithRefs(side.sideConditions, side.battle);
+		state.slotConditions = this.serializeWithRefs(side.slotConditions, side.battle);
 		state.pokemon = new Array(side.pokemon.length);
 		const team = new Array(side.pokemon.length);
 		for (const [i, pokemon] of side.pokemon.entries()) {
@@ -212,6 +228,11 @@ export const State = new class {
 	serializePokemon(pokemon: Pokemon): /* Pokemon */ AnyObject {
 		const state: /* Pokemon */ AnyObject = this.serialize(pokemon, POKEMON, pokemon.battle);
 		state.set = pokemon.set;
+		state.baseSpecies = this.serializeWithRefs(pokemon.baseSpecies, pokemon.battle);
+		state.status = pokemon.status;
+		state.ability = pokemon.ability;
+		state.item = pokemon.item;
+		state.volatiles = this.serializeWithRefs(pokemon.volatiles, pokemon.battle);
 		// Only serialize the baseMoveSlots if they differ from moveSlots. We could get fancy and
 		// only serialize the diff and its index but thats overkill for a pretty niche case anyway.
 		if (pokemon.baseMoveSlots.length !== pokemon.moveSlots.length ||
@@ -312,6 +333,7 @@ export const State = new class {
 
 			if (this.isActiveMove(obj)) return this.serializeActiveMove(obj, battle);
 			if (this.isReferable(obj)) return this.toRef(obj);
+			if (obj instanceof EffectStateMap) return this.serializeWithRefs(Object.fromEntries(obj), battle);
 			if (obj.constructor !== Object) {
 				// If we're getting this error, some 'special' field has been added to
 				// an object and we need to update the logic in this file to handle it.

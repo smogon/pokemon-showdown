@@ -53,7 +53,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		transformInto(pokemon, effect) {
 			const species = pokemon.species;
 			if (
-				pokemon.fainted || this.illusion || pokemon.illusion || (pokemon.volatiles['substitute'] && this.battle.gen >= 5) ||
+				pokemon.fainted || this.illusion || pokemon.illusion || (pokemon.volatiles.has('substitute') && this.battle.gen >= 5) ||
 				(pokemon.transformed && this.battle.gen >= 2) || (this.transformed && this.battle.gen >= 5) ||
 				species.name === 'Eternatus-Eternamax' ||
 				(['Ogerpon', 'Terapagos'].includes(species.baseSpecies) && (this.terastallized || pokemon.terastallized)) ||
@@ -75,7 +75,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			this.weighthg = pokemon.weighthg;
 
 			const types = pokemon.getTypes(true, true);
-			this.setType(pokemon.volatiles['roost'] ? pokemon.volatiles['roost'].typeWas : types, true);
+			const roost = pokemon.volatiles.get('roost');
+			this.setType(roost ? roost.typeWas : types, true);
 			this.addedType = pokemon.addedType;
 			this.knownType = this.isAlly(pokemon) && pokemon.knownType;
 			this.apparentType = pokemon.apparentType;
@@ -116,10 +117,12 @@ export const Scripts: ModdedBattleScriptsData = {
 				const volatilesToCopy = ['dragoncheer', 'focusenergy', 'gmaxchistrike', 'laserfocus'];
 				for (const volatile of volatilesToCopy) this.removeVolatile(volatile);
 				for (const volatile of volatilesToCopy) {
-					if (pokemon.volatiles[volatile]) {
+					if (pokemon.volatiles.has(volatile)) {
 						this.addVolatile(volatile);
-						if (volatile === 'gmaxchistrike') this.volatiles[volatile].layers = pokemon.volatiles[volatile].layers;
-						if (volatile === 'dragoncheer') this.volatiles[volatile].hasDragonType = pokemon.volatiles[volatile].hasDragonType;
+						if (volatile === 'gmaxchistrike') this.volatiles.get(volatile)!.layers = pokemon.volatiles.get(volatile)!.layers;
+						if (volatile === 'dragoncheer') {
+							this.volatiles.get(volatile)!.hasDragonType = pokemon.volatiles.get(volatile)!.hasDragonType;
+						}
 					}
 				}
 			}

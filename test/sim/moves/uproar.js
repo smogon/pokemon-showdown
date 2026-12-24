@@ -28,7 +28,7 @@ describe('Uproar', () => {
 			{ species: "Corsola", moves: ['throatchop'] },
 		]]);
 		battle.makeChoices('move uproar', 'move throatchop');
-		assert.equal(battle.p1.active[0].volatiles['uproar'], undefined);
+		assert.false(battle.p1.active[0].volatiles.has('uproar'));
 	});
 });
 

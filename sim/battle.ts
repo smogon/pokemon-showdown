@@ -17,12 +17,16 @@
 import { Dex, toID } from './dex';
 import { Teams } from './teams';
 import { Field } from './field';
-import { Pokemon, type EffectState, RESTORATIVE_BERRIES } from './pokemon';
+import { Pokemon, RESTORATIVE_BERRIES } from './pokemon';
 import { PRNG, type PRNGSeed } from './prng';
 import { type MoveRequest, type ChoiceRequest, Side } from './side';
 import { State } from './state';
 import { BattleQueue, type Action } from './battle-queue';
 import { BattleActions } from './battle-actions';
+import {
+	BattleEventHandlers, type CustomEventHandler, type EventCallback, type EventListener, type EventListenerWithoutPriority,
+} from './battle-event-handlers';
+import { EffectStateMap, type EffectState } from './effect-state';
 import { Utils } from '../lib/utils';
 declare const __version: any;
 
@@ -83,24 +87,6 @@ interface BattleOptions {
 	strictChoices?: boolean; // whether invalid choices should throw
 }
 
-interface EventListenerWithoutPriority {
-	effect: Effect;
-	target?: Pokemon;
-	index?: number;
-	callback?: Function;
-	state: EffectState | null;
-	end: Function | null;
-	endCallArgs?: any[];
-	effectHolder: Pokemon | Side | Field | Battle;
-}
-interface EventListener extends EventListenerWithoutPriority {
-	order: number | false;
-	priority: number;
-	subOrder: number;
-	effectOrder?: number;
-	speed?: number;
-}
-
 type Part = string | number | boolean | Pokemon | Side | Effect | Move | null | undefined;
 
 // The current request state of the Battle:
@@ -130,7 +116,7 @@ export class Battle {
 	readonly field: Field;
 	readonly sides: [Side, Side] | [Side, Side, Side, Side];
 	readonly prngSeed: PRNGSeed;
-	dex: ModdedDex;
+	#dex: ModdedDex;
 	gen: number;
 	ruleTable: Dex.RuleTable;
 	prng: PRNG;
@@ -141,6 +127,7 @@ export class Battle {
 
 	actions: BattleActions;
 	queue: BattleQueue;
+	readonly eventHandlers: BattleEventHandlers;
 	readonly faintQueue: {
 		target: Pokemon,
 		source: Pokemon | null,
@@ -168,7 +155,7 @@ export class Battle {
 	effectState: EffectState;
 
 	event: AnyObject;
-	events: AnyObject | null;
+	events: Record<string, CustomEventHandler[]> | null;
 	eventDepth: number;
 
 	activeMove: ActiveMove | null;
@@ -204,7 +191,7 @@ export class Battle {
 
 		const format = options.format || Dex.formats.get(options.formatid, true);
 		this.format = format;
-		this.dex = Dex.forFormat(format);
+		this.#dex = Dex.forFormat(format);
 		this.gen = this.dex.gen;
 		this.ruleTable = this.dex.formats.getRuleTable(format);
 
@@ -226,6 +213,7 @@ export class Battle {
 		this.strictChoices = !!options.strictChoices;
 		this.formatData = this.initEffectState({ id: format.id });
 		this.gameType = (format.gameType || 'singles');
+		this.eventHandlers = new BattleEventHandlers(this);
 		this.field = new Field(this);
 		this.sides = Array(format.playerCount).fill(null) as any;
 		this.activePerHalf = this.gameType === 'triples' ? 3 :
@@ -334,6 +322,16 @@ export class Battle {
 		return State.deserializeBattle(serialized);
 	}
 
+	get dex() {
+		return this.#dex;
+	}
+
+	set dex(dex: ModdedDex) {
+		if (dex === this.#dex) return;
+		this.#dex = dex;
+		this.eventHandlers?.reset();
+	}
+
 	get p1() {
 		return this.sides[0];
 	}
@@ -437,6 +435,7 @@ export class Battle {
 		return -((b.order || 4294967296) - (a.order || 4294967296)) ||
 			((b.priority || 0) - (a.priority || 0)) ||
 			-((b.index || 0) - (a.index || 0)) ||
+			-((b.subOrder || 0) - (a.subOrder || 0)) ||
 			0;
 	}
 
@@ -497,28 +496,7 @@ export class Battle {
 	 * the 'Residual' and 'SwitchIn' events.
 	 */
 	fieldEvent(eventid: string, targets?: Pokemon[]) {
-		const callbackName = `on${eventid}`;
-		let getKey: undefined | 'duration';
-		if (eventid === 'Residual') {
-			getKey = 'duration';
-		}
-		let handlers = this.findFieldEventHandlers(this.field, `onField${eventid}`, getKey);
-		for (const side of this.sides) {
-			if (side.n < 2 || !side.allySide) {
-				handlers = handlers.concat(this.findSideEventHandlers(side, `onSide${eventid}`, getKey));
-			}
-			for (const active of side.active) {
-				if (!active) continue;
-				if (eventid === 'SwitchIn') {
-					handlers = handlers.concat(this.findPokemonEventHandlers(active, `onAny${eventid}`));
-				}
-				if (targets && !targets.includes(active)) continue;
-				handlers = handlers.concat(this.findPokemonEventHandlers(active, callbackName, getKey));
-				handlers = handlers.concat(this.findSideEventHandlers(side, callbackName, undefined, active));
-				handlers = handlers.concat(this.findFieldEventHandlers(this.field, callbackName, undefined, active));
-				handlers = handlers.concat(this.findBattleEventHandlers(callbackName, getKey, active));
-			}
-		}
+		const handlers = this.eventHandlers.findForFieldEvent(eventid, targets);
 		this.speedSort(handlers);
 		while (handlers.length) {
 			const handler = handlers[0];
@@ -549,13 +527,13 @@ export class Battle {
 				} else if (effect.effectType === 'Pokemon') {
 					expectedStateLocation = handler.state.target.speciesState;
 				} else {
-					expectedStateLocation = handler.state.target.volatiles[effect.id];
+					expectedStateLocation = handler.state.target.volatiles.get(effect.id);
 				}
 				if (expectedStateLocation !== handler.state) {
 					continue;
 				}
 			} else if (handler.state?.target instanceof Side && !handler.state.isSlotCondition) {
-				if ((handler.state.target.sideConditions[effect.id] !== handler.state)) {
+				if ((handler.state.target.sideConditions.get(effect.id) !== handler.state)) {
 					continue;
 				}
 			} else if (handler.state?.target instanceof Field) {
@@ -565,7 +543,7 @@ export class Battle {
 				} else if (effect.effectType === 'Terrain') {
 					expectedStateLocation = handler.state.target.terrainState;
 				} else {
-					expectedStateLocation = handler.state.target.pseudoWeather[effect.id];
+					expectedStateLocation = handler.state.target.pseudoWeather.get(effect.id);
 				}
 				if (expectedStateLocation !== handler.state) {
 					continue;
@@ -588,7 +566,7 @@ export class Battle {
 	singleEvent(
 		eventid: string, effect: Effect, state: EffectState | Record<string, never> | null,
 		target: string | Pokemon | Side | Field | Battle | null, source?: string | Pokemon | Effect | false | null,
-		sourceEffect?: Effect | string | null, relayVar?: any, customCallback?: unknown
+		sourceEffect?: Effect | string | null, relayVar?: any, customCallback?: EventCallback
 	) {
 		if (this.eventDepth >= 8) {
 			// oh fuck
@@ -791,7 +769,7 @@ export class Battle {
 		if (!target) target = this;
 		let effectSource = null;
 		if (source instanceof Pokemon) effectSource = source;
-		const handlers = this.findEventHandlers(target, eventid, effectSource);
+		const handlers = this.eventHandlers.findAll(target, eventid, effectSource);
 		if (onEffect) {
 			if (!sourceEffect) throw new Error("onEffect passed without an effect");
 			const callback = (sourceEffect as any)[`on${eventid}`];
@@ -978,6 +956,7 @@ export class Battle {
 				// Side Condition: 4,
 				// Field Condition: 5, (includes weather but also terrains and pseudoweathers)
 				Weather: 5,
+				Terrain: 5,
 				Format: 5,
 				Rule: 5,
 				Ruleset: 5,
@@ -1032,228 +1011,6 @@ export class Battle {
 		return handler;
 	}
 
-	getCallback(target: Pokemon | Side | Field | Battle, effect: Effect, callbackName: string) {
-		let callback: Function | undefined = (effect as any)[callbackName];
-
-		// Abilities and items Start at different times during the SwitchIn event, so we run their onStart handlers
-		// during the SwitchIn event instead of running the Start event during switch-ins
-		if (target instanceof Pokemon && callbackName === 'onSwitchIn') {
-			if (callback === undefined && !(effect as any).onAnySwitchIn && (
-				['Ability', 'Item'].includes(effect.effectType) ||
-				(effect.effectType === 'Status' && ['ability', 'item'].includes(effect.id.split(':')[0]))
-			)) {
-				callback = (effect as any).onStart;
-			}
-			// In Gen 3, on turn 0, Weather related abilities that usually activate right after entry hazards
-			// need to be triggered during the SwitchIn event
-			if (this.gen === 3 && (effect as any).onAfterEntryHazard && (effect.effectType === 'Ability' ||
-				(effect.effectType === 'Status' && effect.id.split(':')[0] === 'ability')
-			)) {
-				callback = this.turn === 0 ? (effect as any).onAfterEntryHazard : undefined;
-			}
-		}
-
-		return callback;
-	}
-
-	findEventHandlers(target: Pokemon | Pokemon[] | Side | Battle, eventName: string, source?: Pokemon | null) {
-		let handlers: EventListener[] = [];
-		if (Array.isArray(target)) {
-			for (const [i, pokemon] of target.entries()) {
-				// console.log(`Event: ${eventName}, Target: ${pokemon}, ${i}`);
-				const curHandlers = this.findEventHandlers(pokemon, eventName, source);
-				for (const handler of curHandlers) {
-					handler.target = pokemon; // Original "effectHolder"
-					handler.index = i;
-				}
-				handlers = handlers.concat(curHandlers);
-			}
-			return handlers;
-		}
-		// events that target a Pokemon normally bubble up to the Side
-		const shouldBubbleDown = target instanceof Side;
-		// events usually run through EachEvent should never have any handlers besides `on${eventName}` so don't check for them
-		const prefixedHandlers = !['BeforeTurn', 'Update', 'Weather', 'WeatherChange', 'TerrainChange'].includes(eventName);
-		if (target instanceof Pokemon && (target.isActive || source?.isActive)) {
-			handlers = this.findPokemonEventHandlers(target, `on${eventName}`);
-			if (prefixedHandlers) {
-				for (const allyActive of target.alliesAndSelf()) {
-					handlers.push(...this.findPokemonEventHandlers(allyActive, `onAlly${eventName}`));
-					handlers.push(...this.findPokemonEventHandlers(allyActive, `onAny${eventName}`));
-				}
-				for (const foeActive of target.foes()) {
-					handlers.push(...this.findPokemonEventHandlers(foeActive, `onFoe${eventName}`));
-					handlers.push(...this.findPokemonEventHandlers(foeActive, `onAny${eventName}`));
-				}
-			}
-			target = target.side;
-		}
-		if (source && prefixedHandlers) {
-			handlers.push(...this.findPokemonEventHandlers(source, `onSource${eventName}`));
-		}
-		if (target instanceof Side) {
-			for (const side of this.sides) {
-				if (shouldBubbleDown) {
-					for (const active of side.active) {
-						if (side === target || side === target.allySide) {
-							handlers = handlers.concat(this.findPokemonEventHandlers(active, `on${eventName}`));
-						} else if (prefixedHandlers) {
-							handlers = handlers.concat(this.findPokemonEventHandlers(active, `onFoe${eventName}`));
-						}
-						if (prefixedHandlers) handlers = handlers.concat(this.findPokemonEventHandlers(active, `onAny${eventName}`));
-					}
-				}
-				if (side.n < 2 || !side.allySide) {
-					if (side === target || side === target.allySide) {
-						handlers.push(...this.findSideEventHandlers(side, `on${eventName}`));
-					} else if (prefixedHandlers) {
-						handlers.push(...this.findSideEventHandlers(side, `onFoe${eventName}`));
-					}
-					if (prefixedHandlers) handlers.push(...this.findSideEventHandlers(side, `onAny${eventName}`));
-				}
-			}
-		}
-		handlers.push(...this.findFieldEventHandlers(this.field, `on${eventName}`));
-		handlers.push(...this.findBattleEventHandlers(`on${eventName}`));
-		return handlers;
-	}
-
-	findPokemonEventHandlers(pokemon: Pokemon, callbackName: string, getKey?: 'duration') {
-		const handlers: EventListener[] = [];
-
-		const status = pokemon.getStatus();
-		let callback = this.getCallback(pokemon, status, callbackName);
-		if (callback !== undefined || (getKey && pokemon.statusState[getKey])) {
-			handlers.push(this.resolvePriority({
-				effect: status, callback, state: pokemon.statusState, end: pokemon.clearStatus, effectHolder: pokemon,
-			}, callbackName));
-		}
-		for (const id in pokemon.volatiles) {
-			const volatileState = pokemon.volatiles[id];
-			const volatile = this.dex.conditions.getByID(id as ID);
-			callback = this.getCallback(pokemon, volatile, callbackName);
-			if (callback !== undefined || (getKey && volatileState[getKey])) {
-				handlers.push(this.resolvePriority({
-					effect: volatile, callback, state: volatileState, end: pokemon.removeVolatile, effectHolder: pokemon,
-				}, callbackName));
-			}
-		}
-		const ability = pokemon.getAbility();
-		callback = this.getCallback(pokemon, ability, callbackName);
-		if (callback !== undefined || (getKey && pokemon.abilityState[getKey])) {
-			handlers.push(this.resolvePriority({
-				effect: ability, callback, state: pokemon.abilityState, end: pokemon.clearAbility, effectHolder: pokemon,
-			}, callbackName));
-		}
-		const item = pokemon.getItem();
-		callback = this.getCallback(pokemon, item, callbackName);
-		if (callback !== undefined || (getKey && pokemon.itemState[getKey])) {
-			handlers.push(this.resolvePriority({
-				effect: item, callback, state: pokemon.itemState, end: pokemon.clearItem, effectHolder: pokemon,
-			}, callbackName));
-		}
-		const species = pokemon.baseSpecies;
-		callback = this.getCallback(pokemon, species, callbackName);
-		if (callback !== undefined) {
-			handlers.push(this.resolvePriority({
-				effect: species, callback, state: pokemon.speciesState, end() {}, effectHolder: pokemon,
-			}, callbackName));
-		}
-		const side = pokemon.side;
-		for (const conditionid in side.slotConditions[pokemon.position]) {
-			const slotConditionState = side.slotConditions[pokemon.position][conditionid];
-			const slotCondition = this.dex.conditions.getByID(conditionid as ID);
-			callback = this.getCallback(pokemon, slotCondition, callbackName);
-			if (callback !== undefined || (getKey && slotConditionState[getKey])) {
-				handlers.push(this.resolvePriority({
-					effect: slotCondition,
-					callback,
-					state: slotConditionState,
-					end: side.removeSlotCondition,
-					endCallArgs: [side, pokemon, slotCondition.id],
-					effectHolder: pokemon,
-				}, callbackName));
-			}
-		}
-
-		return handlers;
-	}
-
-	findBattleEventHandlers(callbackName: string, getKey?: 'duration', customHolder?: Pokemon) {
-		const handlers: EventListener[] = [];
-
-		let callback;
-		const format = this.format;
-		callback = this.getCallback(this, format, callbackName);
-		if (callback !== undefined || (getKey && this.formatData[getKey])) {
-			handlers.push(this.resolvePriority({
-				effect: format, callback, state: this.formatData, end: null, effectHolder: customHolder || this,
-			}, callbackName));
-		}
-		if (this.events && (callback = this.events[callbackName]) !== undefined) {
-			for (const handler of callback) {
-				const state = (handler.target.effectType === 'Format') ? this.formatData : null;
-				handlers.push({
-					effect: handler.target, callback: handler.callback, state, end: null, effectHolder: customHolder || this,
-					priority: handler.priority, order: handler.order, subOrder: handler.subOrder,
-				});
-			}
-		}
-		return handlers;
-	}
-
-	findFieldEventHandlers(field: Field, callbackName: string, getKey?: 'duration', customHolder?: Pokemon) {
-		const handlers: EventListener[] = [];
-
-		let callback;
-		for (const id in field.pseudoWeather) {
-			const pseudoWeatherState = field.pseudoWeather[id];
-			const pseudoWeather = this.dex.conditions.getByID(id as ID);
-			callback = this.getCallback(field, pseudoWeather, callbackName);
-			if (callback !== undefined || (getKey && pseudoWeatherState[getKey])) {
-				handlers.push(this.resolvePriority({
-					effect: pseudoWeather, callback, state: pseudoWeatherState,
-					end: customHolder ? null : field.removePseudoWeather, effectHolder: customHolder || field,
-				}, callbackName));
-			}
-		}
-		const weather = field.getWeather();
-		callback = this.getCallback(field, weather, callbackName);
-		if (callback !== undefined || (getKey && this.field.weatherState[getKey])) {
-			handlers.push(this.resolvePriority({
-				effect: weather, callback, state: this.field.weatherState,
-				end: customHolder ? null : field.clearWeather, effectHolder: customHolder || field,
-			}, callbackName));
-		}
-		const terrain = field.getTerrain();
-		callback = this.getCallback(field, terrain, callbackName);
-		if (callback !== undefined || (getKey && field.terrainState[getKey])) {
-			handlers.push(this.resolvePriority({
-				effect: terrain, callback, state: field.terrainState,
-				end: customHolder ? null : field.clearTerrain, effectHolder: customHolder || field,
-			}, callbackName));
-		}
-
-		return handlers;
-	}
-
-	findSideEventHandlers(side: Side, callbackName: string, getKey?: 'duration', customHolder?: Pokemon) {
-		const handlers: EventListener[] = [];
-
-		for (const id in side.sideConditions) {
-			const sideConditionData = side.sideConditions[id];
-			const sideCondition = this.dex.conditions.getByID(id as ID);
-			const callback = this.getCallback(side, sideCondition, callbackName);
-			if (callback !== undefined || (getKey && sideConditionData[getKey])) {
-				handlers.push(this.resolvePriority({
-					effect: sideCondition, callback, state: sideConditionData,
-					end: customHolder ? null : side.removeSideCondition, effectHolder: customHolder || side,
-				}, callbackName));
-			}
-		}
-		return handlers;
-	}
-
 	/**
 	 * Use this function to attach custom event handlers to a battle. See Battle#runEvent for
 	 * more information on how to write callbacks for event handlers.
@@ -1270,7 +1027,13 @@ export class Battle {
 	 * provided priority. Priority can either be a number or an object that contains the priority,
 	 * order, and subOrder for the event handler as needed (undefined keys will use default values)
 	 */
-	onEvent(eventid: string, target: Format, ...rest: AnyObject[]) { // rest = [priority, callback]
+	onEvent(
+		eventid: string, target: Format,
+		...rest: [callback: EventCallback] | [
+			priority: number | { priority?: number, order?: number | false, subOrder?: number },
+			callback: EventCallback,
+		]
+	) {
 		if (!eventid) throw new TypeError("Event handlers must have an event to listen to");
 		if (!target) throw new TypeError("Event handlers must have a target");
 		if (!rest.length) throw new TypeError("Event handlers must have a callback");
@@ -1279,7 +1042,8 @@ export class Battle {
 			throw new TypeError(`${target.name} is a ${target.effectType} but only Format targets are supported right now`);
 		}
 
-		let callback, priority, order, subOrder, data;
+		let callback, priority, subOrder, data;
+		let order: number | false;
 		if (rest.length === 1) {
 			[callback] = rest;
 			priority = 0;
@@ -1298,16 +1062,7 @@ export class Battle {
 			}
 		}
 
-		const eventHandler = { callback, target, priority, order, subOrder };
-
-		if (!this.events) this.events = {};
-		const callbackName = `on${eventid}`;
-		const eventHandlers = this.events[callbackName];
-		if (eventHandlers === undefined) {
-			this.events[callbackName] = [eventHandler];
-		} else {
-			eventHandlers.push(eventHandler);
-		}
+		this.eventHandlers.add(`on${eventid}`, { callback, target, priority, order, subOrder });
 	}
 
 	checkMoveMakesContact(move: ActiveMove, attacker: Pokemon, defender: Pokemon, announcePads = false) {
@@ -1334,7 +1089,7 @@ export class Battle {
 
 	skillSwap(source: Pokemon, target: Pokemon) {
 		if (source.fainted || target.fainted) return false;
-		if (source.volatiles['dynamax'] || target.volatiles['dynamax']) return false;
+		if (source.volatiles.has('dynamax') || target.volatiles.has('dynamax')) return false;
 		const sourceAbility = source.getAbility();
 		const targetAbility = target.getAbility();
 		if (sourceAbility.flags['failskillswap'] || targetAbility.flags['failskillswap']) return false;
@@ -1660,7 +1415,7 @@ export class Battle {
 
 		const dynamaxEnding: Pokemon[] = [];
 		for (const pokemon of this.getAllActive()) {
-			if (pokemon.volatiles['dynamax']?.turns <= 0) {
+			if (pokemon.volatiles.get('dynamax')?.turns <= 0) {
 				dynamaxEnding.push(pokemon);
 			}
 		}
@@ -1675,22 +1430,25 @@ export class Battle {
 		// Gen 1 partial trapping ends when either Pokemon or a switch in faints to residual damage
 		if (this.gen === 1) {
 			for (const pokemon of this.getAllActive()) {
-				if (pokemon.volatiles['partialtrappinglock']) {
-					const target = pokemon.volatiles['partialtrappinglock'].locked;
-					if (target.hp <= 0 || !target.volatiles['partiallytrapped']) {
-						delete pokemon.volatiles['partialtrappinglock'];
+				const partialTrappingLock = pokemon.volatiles.get('partialtrappinglock');
+				if (partialTrappingLock) {
+					const target = partialTrappingLock.locked;
+					if (target.hp <= 0 || !target.volatiles.has('partiallytrapped')) {
+						pokemon.volatiles.delete('partialtrappinglock');
 					}
 				}
-				if (pokemon.volatiles['partiallytrapped']) {
-					const source = pokemon.volatiles['partiallytrapped'].source;
-					if (source.hp <= 0 || !source.volatiles['partialtrappinglock']) {
-						delete pokemon.volatiles['partiallytrapped'];
+				const partiallyTrapped = pokemon.volatiles.get('partiallytrapped');
+				if (partiallyTrapped) {
+					const source = partiallyTrapped.source;
+					if (source.hp <= 0 || !source.volatiles.has('partialtrappinglock')) {
+						pokemon.volatiles.delete('partiallytrapped');
 					}
 				}
-				if (pokemon.volatiles['fakepartiallytrapped']) {
-					const counterpart = pokemon.volatiles['fakepartiallytrapped'].counterpart;
-					if (counterpart.hp <= 0 || !counterpart.volatiles['fakepartiallytrapped']) {
-						delete pokemon.volatiles['fakepartiallytrapped'];
+				const fakePartiallyTrapped = pokemon.volatiles.get('fakepartiallytrapped');
+				if (fakePartiallyTrapped) {
+					const counterpart = fakePartiallyTrapped.counterpart;
+					if (counterpart.hp <= 0 || !counterpart.volatiles.has('fakepartiallytrapped')) {
+						pokemon.volatiles.delete('fakepartiallytrapped');
 					}
 				}
 			}
@@ -2175,7 +1933,7 @@ export class Battle {
 			const name = effect.fullname === 'tox' ? 'psn' : effect.fullname;
 			switch (effect.id) {
 			case 'partiallytrapped':
-				this.add('-damage', target, target.getHealth, '[from] ' + target.volatiles['partiallytrapped'].sourceEffect.fullname, '[partiallytrapped]');
+				this.add('-damage', target, target.getHealth, '[from] ' + target.volatiles.get('partiallytrapped')!.sourceEffect.fullname, '[partiallytrapped]');
 				break;
 			case 'powder':
 				this.add('-damage', target, target.getHealth, '[silent]');
@@ -2255,13 +2013,14 @@ export class Battle {
 			['confusion', 'jumpkick', 'highjumpkick'].includes(effect.id)) {
 			// Confusion and recoil damage can be countered
 			this.lastDamage = damage;
-			if (target.volatiles['substitute']) {
+			if (target.volatiles.has('substitute')) {
 				const hint = "In Gen 1, if a Pokemon with a Substitute hurts itself due to confusion or Jump Kick/Hi Jump Kick recoil and the target";
 				// if the move was a self-targeting move, the source is the same as the target. We need to check the opposing substitute
 				const foe = target.side.foe.active[0];
-				if (foe?.volatiles['substitute']) {
-					foe.volatiles['substitute'].hp -= damage;
-					if (foe.volatiles['substitute'].hp <= 0) {
+				const substitute = foe?.volatiles.get('substitute');
+				if (foe && substitute) {
+					substitute.hp -= damage;
+					if (substitute.hp <= 0) {
 						foe.removeVolatile('substitute');
 						foe.subFainted = true;
 					} else {
@@ -2490,7 +2249,7 @@ export class Battle {
 		const selfLoc = pokemon.getLocOf(pokemon);
 		if (
 			['adjacentAlly', 'any', 'normal'].includes(move.target) && targetLoc === selfLoc &&
-			!pokemon.volatiles['twoturnmove'] && !pokemon.volatiles['iceball'] && !pokemon.volatiles['rollout']
+			!pokemon.volatiles.has('twoturnmove') && !pokemon.volatiles.has('iceball') && !pokemon.volatiles.has('rollout')
 		) {
 			return move.flags['futuremove'] ? pokemon : null;
 		}
@@ -2738,6 +2497,9 @@ export class Battle {
 		// returns whether or not we ended in a callback
 		switch (action.choice) {
 		case 'start': {
+			// Team Preview actions have finalized the rosters before the start action
+			this.eventHandlers.initializeIndex();
+
 			for (const side of this.sides) {
 				if (side.pokemonLeft) side.pokemonLeft = side.pokemon.length;
 				this.add('teamsize', side.id, side.pokemon.length);
@@ -2958,7 +2720,7 @@ export class Battle {
 			let reviveSwitch = false; // Used to ignore the fake switch for Revival Blessing
 			if (switches[i] && !this.canSwitch(this.sides[i])) {
 				for (const pokemon of this.sides[i].active) {
-					if (this.sides[i].slotConditions[pokemon.position]['revivalblessing']) {
+					if (this.sides[i].slotConditions[pokemon.position].has('revivalblessing')) {
 						reviveSwitch = true;
 						continue;
 					}
@@ -3406,6 +3168,17 @@ export class Battle {
 		return obj as EffectState;
 	}
 
+	initEffectStateMap(
+		owner: Pokemon | Field | null = null, states?: EffectStateMap | Readonly<Record<string, EffectState>>
+	): EffectStateMap {
+		// Multi Battle allies share the same side condition map
+		if (states instanceof EffectStateMap && states.battle === this && states.owner === (owner ?? states)) {
+			return states;
+		}
+		const entries = states && (states instanceof EffectStateMap ? states : Object.entries(states));
+		return new EffectStateMap(this, entries, owner);
+	}
+
 	clearEffectState(state: EffectState) {
 		state.id = '';
 		for (const k in state) {
@@ -3421,6 +3194,7 @@ export class Battle {
 
 	destroy() {
 		// deallocate ourself
+		this.eventHandlers.reset();
 
 		// deallocate children and get rid of references to them
 		this.field.destroy();

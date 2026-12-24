@@ -20,7 +20,7 @@ describe('Shed Tail', () => {
 		battle.makeChoices();
 		assert.equal(battle.requestState, 'switch');
 		battle.choose('p1', 'switch 2');
-		assert(battle.p1.active[0].volatiles['substitute']);
+		assert(battle.p1.active[0].volatiles.has('substitute'));
 	});
 
 	it("should fail (and not set Substitute) if the user has no teammates", () => {
@@ -30,6 +30,6 @@ describe('Shed Tail', () => {
 			{ species: 'Magikarp', ability: 'swiftswim', moves: ['splash'] },
 		]]);
 		battle.makeChoices();
-		assert.false(battle.p1.active[0].volatiles['substitute']);
+		assert.false(battle.p1.active[0].volatiles.has('substitute'));
 	});
 });

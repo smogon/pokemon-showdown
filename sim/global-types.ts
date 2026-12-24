@@ -23,13 +23,14 @@ type DebugOutput = unknown;
 type Battle = import('./battle').Battle;
 type BattleQueue = import('./battle-queue').BattleQueue;
 type BattleActions = import('./battle-actions').BattleActions;
+type BattleEventHandlers = import('./battle-event-handlers').BattleEventHandlers;
 type Field = import('./field').Field;
 type Action = import('./battle-queue').Action;
 type MoveAction = import('./battle-queue').MoveAction;
 type ActionChoice = import('./battle-queue').ActionChoice;
 type ModdedDex = import('./dex').ModdedDex;
 type Pokemon = import('./pokemon').Pokemon;
-type EffectState = import('./pokemon').EffectState;
+type EffectState = import('./effect-state').EffectState;
 type PRNGSeed = import('./prng').PRNGSeed;
 type Side = import('./side').Side;
 type TeamValidator = import('./team-validator').TeamValidator;
@@ -372,6 +373,13 @@ interface ModdedBattleQueue extends Partial<BattleQueue> {
 	resolveAction?: (this: BattleQueue, action: ActionChoice, midTurn?: boolean) => Action[];
 }
 
+interface ModdedBattleEventHandlers extends Partial<BattleEventHandlers> {
+	inherit?: true;
+	findForFieldEvent?: (
+		this: BattleEventHandlers, eventName: string, targets?: Pokemon[]
+	) => import('./battle-event-handlers').EventListener[];
+}
+
 interface ModdedField extends Partial<Field> {
 	inherit?: true;
 	suppressingWeather?: (this: Field) => boolean;
@@ -391,6 +399,7 @@ interface ModdedBattleScriptsData extends Partial<BattleScriptsData> {
 	actions?: ModdedBattleActions;
 	pokemon?: ModdedBattlePokemon;
 	queue?: ModdedBattleQueue;
+	eventHandlers?: ModdedBattleEventHandlers;
 	field?: ModdedField;
 	side?: ModdedBattleSide;
 	boost?: (

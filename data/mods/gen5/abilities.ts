@@ -50,7 +50,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	oblivious: {
 		inherit: true,
 		onUpdate(pokemon) {
-			if (pokemon.volatiles['attract']) {
+			if (pokemon.volatiles.has('attract')) {
 				pokemon.removeVolatile('attract');
 				this.add('-end', pokemon, 'move: Attract', '[from] ability: Oblivious');
 			}

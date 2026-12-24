@@ -32,7 +32,7 @@ describe('Commander', () => {
 
 		battle.makeChoices('auto', 'move sleeptalk, move transform 2');
 		const mewDondozo = battle.p2.active[1];
-		assert.false(!!mewDondozo.volatiles['commanded']);
+		assert.false(mewDondozo.volatiles.has('commanded'));
 	});
 
 	it(`should not work if another Pokemon is Transformed into Tatsugiri`, () => {
@@ -48,7 +48,7 @@ describe('Commander', () => {
 		battle.makeChoices('auto', 'move sleeptalk, move transform 2');
 		battle.makeChoices('auto', 'switch 3, move sleeptalk');
 		const dondozo = battle.p2.active[0];
-		assert.false(!!dondozo.volatiles['commanded'], `Transformed Sunkern into another Tatsugiri should not trigger Commander`);
+		assert.false(dondozo.volatiles.has('commanded'), `Transformed Sunkern into another Tatsugiri should not trigger Commander`);
 	});
 
 	it(`should work if Tatsugiri is Transformed into another Pokemon with Commander`, () => {
@@ -64,7 +64,7 @@ describe('Commander', () => {
 		battle.makeChoices('auto', 'move sleeptalk, move transform 2');
 		battle.makeChoices('auto', 'switch 3, move sleeptalk');
 		const dondozo = battle.p2.active[0];
-		assert(!!dondozo.volatiles['commanded']);
+		assert(dondozo.volatiles.has('commanded'));
 	});
 
 	it(`should work if Dondozo is Transformed`, () => {
@@ -80,7 +80,7 @@ describe('Commander', () => {
 		battle.makeChoices('auto', 'move transform 2, move sleeptalk');
 		battle.makeChoices('auto', 'move sleeptalk, switch 3');
 		const dondozo = battle.p2.active[0];
-		assert(!!dondozo.volatiles['commanded']);
+		assert(dondozo.volatiles.has('commanded'));
 	});
 
 	it(`should cause Tatsugiri to dodge all moves, including moves which normally bypass semi-invulnerability`, () => {
@@ -179,7 +179,7 @@ describe('Commander', () => {
 		battle.makeChoices('', 'switch 3');
 
 		const secondDondozo = battle.p2.active[1];
-		assert(!!secondDondozo.volatiles['commanded']);
+		assert(secondDondozo.volatiles.has('commanded'));
 	});
 
 	it(`should not work in Multi Battles`, () => {
@@ -194,7 +194,7 @@ describe('Commander', () => {
 		]]);
 
 		const dondozo = battle.p4.active[0];
-		assert.false(!!dondozo.volatiles['commanded']);
+		assert.false(dondozo.volatiles.has('commanded'));
 	});
 
 	it(`should prevent Dondozo and Tatsugiri from combining if Commander is suppressed`, () => {
@@ -208,10 +208,10 @@ describe('Commander', () => {
 		]]);
 
 		const dondozo = battle.p2.active[1];
-		assert.false(!!dondozo.volatiles['commanded']);
+		assert.false(dondozo.volatiles.has('commanded'));
 
 		battle.makeChoices('move sleeptalk, switch 3', 'auto');
-		assert(!!dondozo.volatiles['commanded']);
+		assert(dondozo.volatiles.has('commanded'));
 	});
 
 	it(`should not split apart Dondozo and Tatsugiri if Neutralizing Gas switches in`, () => {
@@ -228,7 +228,7 @@ describe('Commander', () => {
 		battle.makeChoices();
 
 		const dondozo = battle.p2.active[1];
-		assert(!!dondozo.volatiles['commanded']);
+		assert(dondozo.volatiles.has('commanded'));
 
 		const shuckle = battle.p1.active[0];
 		assert.fullHP(shuckle, `Shuckle should have never taken damage from Dazzling Gleam`);
@@ -248,7 +248,7 @@ describe('Commander', () => {
 		battle.makeChoices();
 
 		const tatsugiri = battle.p2.pokemon[0];
-		assert.false(!!tatsugiri.volatiles['commanding']);
+		assert.false(tatsugiri.volatiles.has('commanding'));
 
 		battle.makeChoices();
 		const shuckle = battle.p1.active[0];

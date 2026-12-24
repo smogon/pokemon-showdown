@@ -18,10 +18,10 @@ describe('Brick Break', () => {
 		]]);
 
 		battle.makeChoices('move splash', 'move reflect');
-		assert(battle.p2.sideConditions['reflect']);
+		assert(battle.p2.sideConditions.has('reflect'));
 
 		battle.makeChoices('move brickbreak', 'move splash');
-		assert.false(battle.p2.sideConditions['reflect']);
+		assert.false(battle.p2.sideConditions.has('reflect'));
 	});
 
 	it('should not break Reflect when used against a Ghost-type', () => {
@@ -32,10 +32,10 @@ describe('Brick Break', () => {
 		]]);
 
 		battle.makeChoices('move splash', 'move reflect');
-		assert(battle.p2.sideConditions['reflect']);
+		assert(battle.p2.sideConditions.has('reflect'));
 
 		battle.makeChoices('move brickbreak', 'move splash');
-		assert(battle.p2.sideConditions['reflect']);
+		assert(battle.p2.sideConditions.has('reflect'));
 	});
 
 	it.skip('should break Reflect when used against a Ghost-type in Gen 4 or earlier', () => {
@@ -46,10 +46,10 @@ describe('Brick Break', () => {
 		]]);
 
 		battle.makeChoices('move splash', 'move reflect');
-		assert(battle.p2.sideConditions['reflect']);
+		assert(battle.p2.sideConditions.has('reflect'));
 
 		battle.makeChoices('move brickbreak', 'move splash');
-		assert.false(battle.p2.sideConditions['reflect']);
+		assert.false(battle.p2.sideConditions.has('reflect'));
 	});
 
 	it('should break Reflect against a Ghost type whose type immunity is being ignored', () => {
@@ -60,10 +60,10 @@ describe('Brick Break', () => {
 		]]);
 
 		battle.makeChoices('move splash', 'move reflect');
-		assert(battle.p2.sideConditions['reflect']);
+		assert(battle.p2.sideConditions.has('reflect'));
 
 		battle.makeChoices('move brickbreak', 'move splash');
-		assert.false(battle.p2.sideConditions['reflect']);
+		assert.false(battle.p2.sideConditions.has('reflect'));
 	});
 
 	it('should break Reflect against a Ghost type whose type immunity is being ignored', () => {
@@ -74,10 +74,10 @@ describe('Brick Break', () => {
 		]]);
 
 		battle.makeChoices('move splash', 'move reflect');
-		assert(battle.p2.sideConditions['reflect']);
+		assert(battle.p2.sideConditions.has('reflect'));
 
 		battle.makeChoices('move brickbreak', 'move splash');
-		assert.false(battle.p2.sideConditions['reflect']);
+		assert.false(battle.p2.sideConditions.has('reflect'));
 	});
 
 	it('should break Reflect against a Ghost type if it has been electrified', () => {
@@ -88,10 +88,10 @@ describe('Brick Break', () => {
 		]]);
 
 		battle.makeChoices('move splash', 'move reflect');
-		assert(battle.p2.sideConditions['reflect']);
+		assert(battle.p2.sideConditions.has('reflect'));
 
 		battle.makeChoices('move brickbreak', 'move electrify');
-		assert.false(battle.p2.sideConditions['reflect']);
+		assert.false(battle.p2.sideConditions.has('reflect'));
 	});
 
 	it(`should break the foe's Reflect when used against an ally in Gen 3`, () => {
@@ -104,9 +104,9 @@ describe('Brick Break', () => {
 		]]);
 
 		battle.makeChoices('move splash, move splash', 'move reflect, move splash');
-		assert(battle.p2.sideConditions['reflect']);
+		assert(battle.p2.sideConditions.has('reflect'));
 
 		battle.makeChoices('move brickbreak -2, move splash', 'move splash, move splash');
-		assert.false(battle.p2.sideConditions['reflect']);
+		assert.false(battle.p2.sideConditions.has('reflect'));
 	});
 });

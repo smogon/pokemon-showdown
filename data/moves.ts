@@ -342,7 +342,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				this.debug(`Ally Switch success chance: ${Math.round(100 / counter)}%`);
 				const success = this.randomChance(1, counter);
 				if (!success) {
-					delete pokemon.volatiles['allyswitch'];
+					pokemon.volatiles.delete('allyswitch');
 					return false;
 				}
 				if (this.effectState.counter < (this.effect as Condition).counterMax!) {
@@ -577,7 +577,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 						this.add('-immune', ally, '[from] ability: Good as Gold');
 						continue;
 					}
-					if (ally.volatiles['substitute'] && !move.infiltrates) continue;
+					if (ally.volatiles.has('substitute') && !move.infiltrates) continue;
 				}
 				if (ally.cureStatus()) success = true;
 			}
@@ -734,7 +734,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				}
 			},
 			onUpdate(pokemon) {
-				if (this.effectState.source && !this.effectState.source.isActive && pokemon.volatiles['attract']) {
+				if (this.effectState.source && !this.effectState.source.isActive && pokemon.volatiles.has('attract')) {
 					this.debug(`Removing Attract volatile on ${pokemon}`);
 					pokemon.removeVolatile('attract');
 				}
@@ -1012,12 +1012,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				} else {
 					this.add('-activate', target, 'move: Protect');
 				}
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				if (this.checkMoveMakesContact(move, source, target)) {
 					source.trySetStatus('psn', target, this.dex.getActiveMove('Baneful Bunker'));
@@ -1099,7 +1096,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { metronome: 1 },
 		onHit(target) {
-			if (!this.canSwitch(target.side) || target.volatiles['commanded']) {
+			if (!this.canSwitch(target.side) || target.volatiles.has('commanded')) {
 				this.attrLastMove('[still]');
 				this.add('-fail', target);
 				return this.NOT_FAIL;
@@ -1274,7 +1271,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		volatileStatus: 'bide',
 		ignoreImmunity: true,
 		beforeMoveCallback(pokemon) {
-			if (pokemon.volatiles['bide']) return true;
+			if (pokemon.volatiles.has('bide')) return true;
 		},
 		condition: {
 			duration: 3,
@@ -2050,12 +2047,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				} else {
 					this.add('-activate', target, 'move: Protect');
 				}
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				if (this.checkMoveMakesContact(move, source, target)) {
 					source.trySetStatus('brn', target, this.dex.getActiveMove('Burning Bulwark'));
@@ -2992,8 +2986,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		accuracy: 100,
 		basePower: 0,
 		damageCallback(pokemon) {
-			if (!pokemon.volatiles['counter']) return 0;
-			return pokemon.volatiles['counter'].damage || 1;
+			const counter = pokemon.volatiles.get('counter');
+			if (!counter) return 0;
+			return counter.damage || 1;
 		},
 		category: "Physical",
 		name: "Counter",
@@ -3004,8 +2999,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			pokemon.addVolatile('counter');
 		},
 		onTry(source) {
-			if (!source.volatiles['counter']) return false;
-			if (source.volatiles['counter'].slot === null) return false;
+			const counter = source.volatiles.get('counter');
+			if (!counter) return false;
+			if (counter.slot === null) return false;
 		},
 		condition: {
 			duration: 1,
@@ -3049,12 +3045,12 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			if (this.gameType === 'freeforall') {
 				// the list of all sides in clockwise order
 				const sides = [this.sides[0], this.sides[3]!, this.sides[1], this.sides[2]!];
-				const temp: { [k: number]: typeof source.side.sideConditions } = { 0: {}, 1: {}, 2: {}, 3: {} };
+				const temp: { [k: number]: Record<string, EffectState> } = { 0: {}, 1: {}, 2: {}, 3: {} };
 				for (const side of sides) {
-					for (const id in side.sideConditions) {
+					for (const [id, state] of side.sideConditions) {
 						if (!sideConditions.includes(id)) continue;
-						temp[side.n][id] = side.sideConditions[id];
-						delete side.sideConditions[id];
+						temp[side.n][id] = state;
+						side.sideConditions.delete(id);
 						success = true;
 					}
 				}
@@ -3062,34 +3058,34 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 					const sourceSideConditions = temp[sides[i].n];
 					const targetSide = sides[(i + 1) % 4]; // the next side in rotation
 					for (const id in sourceSideConditions) {
-						targetSide.sideConditions[id] = sourceSideConditions[id];
-						targetSide.sideConditions[id].target = targetSide;
+						targetSide.sideConditions.set(id, sourceSideConditions[id]);
+						targetSide.sideConditions.get(id)!.target = targetSide;
 					}
 				}
 			} else {
 				const sourceSideConditions = source.side.sideConditions;
 				const targetSideConditions = source.side.foe.sideConditions;
-				const sourceTemp: typeof sourceSideConditions = {};
-				const targetTemp: typeof targetSideConditions = {};
-				for (const id in sourceSideConditions) {
+				const sourceTemp: Record<string, EffectState> = {};
+				const targetTemp: Record<string, EffectState> = {};
+				for (const [id, state] of sourceSideConditions) {
 					if (!sideConditions.includes(id)) continue;
-					sourceTemp[id] = sourceSideConditions[id];
-					delete sourceSideConditions[id];
+					sourceTemp[id] = state;
+					source.side.sideConditions.delete(id);
 					success = true;
 				}
-				for (const id in targetSideConditions) {
+				for (const [id, state] of targetSideConditions) {
 					if (!sideConditions.includes(id)) continue;
-					targetTemp[id] = targetSideConditions[id];
-					delete targetSideConditions[id];
+					targetTemp[id] = state;
+					source.side.foe.sideConditions.delete(id);
 					success = true;
 				}
 				for (const id in sourceTemp) {
-					targetSideConditions[id] = sourceTemp[id];
-					targetSideConditions[id].target = source.side.foe;
+					source.side.foe.sideConditions.set(id, sourceTemp[id]);
+					targetSideConditions.get(id)!.target = source.side.foe;
 				}
 				for (const id in targetTemp) {
-					sourceSideConditions[id] = targetTemp[id];
-					sourceSideConditions[id].target = source.side;
+					source.side.sideConditions.set(id, targetTemp[id]);
+					sourceSideConditions.get(id)!.target = source.side;
 				}
 			}
 			if (!success) return false;
@@ -3109,7 +3105,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { contact: 1, protect: 1, mirror: 1, failmefirst: 1, noassist: 1, failcopycat: 1 },
 		onAfterHit(target, source, move) {
-			if (source.item || source.volatiles['gem']) {
+			if (source.item || source.volatiles.has('gem')) {
 				return;
 			}
 			const yourItem = target.takeItem(source);
@@ -3288,7 +3284,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				delete move.volatileStatus;
 				delete move.onHit;
 				move.self = { boosts: { spe: -1, atk: 1, def: 1 } };
-			} else if (move.volatileStatus && target.volatiles['curse']) {
+			} else if (move.volatileStatus && target.volatiles.has('curse')) {
 				return false;
 			}
 		},
@@ -3458,7 +3454,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { protect: 1, reflectable: 1, mirror: 1, bypasssub: 1, metronome: 1 },
 		onHit(target, source, move) {
 			let success = false;
-			if (!target.volatiles['substitute'] || move.infiltrates) success = !!this.boost({ evasion: -1 });
+			if (!target.volatiles.has('substitute') || move.infiltrates) success = !!this.boost({ evasion: -1 });
 			const removeAll = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge'];
 			const removeTarget = ['reflect', 'lightscreen', 'auroraveil', 'safeguard', 'mist', ...removeAll];
 			for (const targetCondition of removeTarget) {
@@ -3503,7 +3499,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			onFaint(target, source, effect) {
 				if (!source?.hp || !effect || target.isAlly(source)) return;
 				if (effect.effectType === 'Move' && !effect.flags['futuremove']) {
-					if (source.volatiles['dynamax']) {
+					if (source.volatiles.has('dynamax')) {
 						this.add('-hint', "Dynamaxed Pokémon are immune to Destiny Bond.");
 						return;
 					}
@@ -3860,7 +3856,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { metronome: 1, futuremove: 1 },
 		onTry(source, target) {
 			if (!target.side.addSlotCondition(target, 'futuremove')) return false;
-			Object.assign(target.side.slotConditions[target.position]['futuremove'], {
+			Object.assign(target.side.slotConditions[target.position].get('futuremove')!, {
 				move: 'doomdesire',
 				source,
 				moveData: {
@@ -4071,7 +4067,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		volatileStatus: 'dragoncheer',
 		condition: {
 			onStart(target, source, effect) {
-				if (target.volatiles['focusenergy']) return false;
+				if (target.volatiles.has('focusenergy')) return false;
 				if (effect && (['costar', 'imposter', 'psychup', 'transform'].includes(effect.id))) {
 					this.add('-start', target, 'move: Dragon Cheer', '[silent]');
 				} else {
@@ -4412,8 +4408,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		basePower: 40,
 		basePowerCallback(pokemon, target, move) {
 			let bp = move.basePower;
-			if (this.field.pseudoWeather.echoedvoice) {
-				bp = move.basePower * this.field.pseudoWeather.echoedvoice.multiplier;
+			const echoedVoice = this.field.pseudoWeather.get('echoedvoice');
+			if (echoedVoice) {
+				bp = move.basePower * echoedVoice.multiplier;
 			}
 			this.debug(`BP: ${move.basePower}`);
 			return bp;
@@ -4742,7 +4739,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			noCopy: true, // doesn't get copied by Z-Baton Pass
 			onStart(target) {
 				let move: Move | ActiveMove | null = target.lastMove;
-				if (!move || target.volatiles['dynamax']) return false;
+				if (!move || target.volatiles.has('dynamax')) return false;
 
 				// Encore only works on Max Moves if the base move is not itself a Max Move
 				if (move.isMax && move.baseMove) move = this.dex.moves.get(move.baseMove);
@@ -4872,7 +4869,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1, reflectable: 1, mirror: 1, allyanim: 1, metronome: 1 },
 		onTryHit(target, source) {
-			if (target === source || target.volatiles['dynamax']) return false;
+			if (target === source || target.volatiles.has('dynamax')) return false;
 			if (
 				target.ability === source.ability ||
 				target.getAbility().flags['cantsuppress'] || target.ability === 'truant' ||
@@ -5750,22 +5747,14 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			const item = source.getItem();
 			if (!this.singleEvent('TakeItem', item, source.itemState, source, source, move, item)) return false;
 			if (!item.fling) return false;
+			move.flungItem = item.id;
 			move.basePower = item.fling.basePower;
 			this.debug(`BP: ${move.basePower}`);
 			if (item.isBerry) {
 				if (source.hasAbility('cudchew')) {
 					this.singleEvent('EatItem', source.getAbility(), source.abilityState, source, source, move, item);
 				}
-				move.onHit = function (foe) {
-					if (this.singleEvent('Eat', item, source.itemState, foe, source, move)) {
-						this.runEvent('EatItem', foe, source, move, item);
-						if (item.id === 'leppaberry') foe.staleness = 'external';
-					}
-					if (item.onEat) foe.ateBerry = true;
-				};
-			} else if (item.fling.effect) {
-				move.onHit = item.fling.effect;
-			} else {
+			} else if (!item.fling.effect) {
 				if (!move.secondaries) move.secondaries = [];
 				if (item.fling.status) {
 					move.secondaries.push({ status: item.fling.status });
@@ -5774,6 +5763,20 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				}
 			}
 			source.addVolatile('fling');
+		},
+		onHit(target, source, move) {
+			if (!move.flungItem) return;
+			const item = this.dex.items.getByID(move.flungItem);
+			if (!item.isBerry) {
+				const hitEffect = item.fling?.effect;
+				return typeof hitEffect === 'function' ? hitEffect.call(this, target, source, move) : hitEffect;
+			}
+
+			if (this.singleEvent('Eat', item, source.itemState, target, source, move)) {
+				this.runEvent('EatItem', target, source, move, item);
+				if (item.id === 'leppaberry') target.staleness = 'external';
+			}
+			if (item.onEat) target.ateBerry = true;
 		},
 		condition: {
 			onUpdate(pokemon) {
@@ -5866,7 +5869,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			for (const pokemon of this.getAllActive()) {
 				if (
 					pokemon.hasType('Grass') &&
-					(!pokemon.volatiles['maxguard'] ||
+					(!pokemon.volatiles.has('maxguard') ||
 						this.runEvent('TryHit', pokemon, source, move))
 				) {
 					// This move affects every Grass-type Pokemon in play.
@@ -5986,7 +5989,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		volatileStatus: 'focusenergy',
 		condition: {
 			onStart(target, source, effect) {
-				if (target.volatiles['dragoncheer']) return false;
+				if (target.volatiles.has('dragoncheer')) return false;
 				if (effect?.id === 'zpower') {
 					this.add('-start', target, 'move: Focus Energy', '[zeffect]');
 				} else if (effect && (['costar', 'imposter', 'psychup', 'transform'].includes(effect.id))) {
@@ -6019,7 +6022,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			pokemon.addVolatile('focuspunch');
 		},
 		beforeMoveCallback(pokemon) {
-			if (pokemon.volatiles['focuspunch']?.lostFocus) {
+			if (pokemon.volatiles.get('focuspunch')?.lostFocus) {
 				this.add('cant', pokemon, 'Focus Punch', 'Focus Punch');
 				return true;
 			}
@@ -6107,7 +6110,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { protect: 1, reflectable: 1, mirror: 1, bypasssub: 1, metronome: 1 },
 		volatileStatus: 'foresight',
 		onTryHit(target) {
-			if (target.volatiles['miracleeye']) return false;
+			if (target.volatiles.has('miracleeye')) return false;
 		},
 		condition: {
 			noCopy: true,
@@ -6313,10 +6316,12 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		accuracy: 95,
 		basePower: 40,
 		basePowerCallback(pokemon, target, move) {
-			if (!pokemon.volatiles['furycutter'] || move.hit === 1) {
+			let furyCutter = pokemon.volatiles.get('furycutter');
+			if (!furyCutter || move.hit === 1) {
 				pokemon.addVolatile('furycutter');
+				furyCutter = pokemon.volatiles.get('furycutter');
 			}
-			const bp = this.clampIntRange(move.basePower * pokemon.volatiles['furycutter'].multiplier, 1, 160);
+			const bp = this.clampIntRange(move.basePower * furyCutter!.multiplier, 1, 160);
 			this.debug(`BP: ${bp}`);
 			return bp;
 		},
@@ -6406,7 +6411,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		ignoreImmunity: true,
 		onTry(source, target) {
 			if (!target.side.addSlotCondition(target, 'futuremove')) return false;
-			Object.assign(target.side.slotConditions[target.position]['futuremove'], {
+			Object.assign(target.side.slotConditions[target.position].get('futuremove')!, {
 				move: 'futuresight',
 				source,
 				moveData: {
@@ -6494,7 +6499,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		onHitSide(side, source, move) {
 			const targets = side.allies().filter(target => (
 				target.hasAbility(['plus', 'minus']) &&
-				(!target.volatiles['maxguard'] || this.runEvent('TryHit', target, source, move))
+				(!target.volatiles.has('maxguard') || this.runEvent('TryHit', target, source, move))
 			));
 			if (!targets.length) return false;
 			let didSomething = false;
@@ -7059,7 +7064,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		self: {
 			onHit(source, target, effect) {
 				for (const pokemon of source.foes()) {
-					if (!pokemon.volatiles['dynamax']) pokemon.addVolatile('torment', source, effect);
+					if (!pokemon.volatiles.has('dynamax')) pokemon.addVolatile('torment', source, effect);
 				}
 			},
 		},
@@ -7569,7 +7574,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { contact: 1, protect: 1, mirror: 1, nonsky: 1, metronome: 1 },
 		onTryHit(target, source, move) {
-			if (target.volatiles['dynamax']) {
+			if (target.volatiles.has('dynamax')) {
 				this.add('-fail', source, 'move: Grass Knot', '[from] Dynamax');
 				this.attrLastMove('[still]');
 				return null;
@@ -7789,23 +7794,24 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 						this.queue.cancelMove(pokemon);
 						pokemon.removeVolatile('twoturnmove');
 					}
-					if (pokemon.volatiles['skydrop']) {
+					const skyDrop = pokemon.volatiles.get('skydrop');
+					if (skyDrop) {
 						applies = true;
 						this.queue.cancelMove(pokemon);
 
-						if (pokemon.volatiles['skydrop'].source) {
-							this.add('-end', pokemon.volatiles['twoturnmove'].source, 'Sky Drop', '[interrupt]');
+						if (skyDrop.source) {
+							this.add('-end', pokemon.volatiles.get('twoturnmove')!.source, 'Sky Drop', '[interrupt]');
 						}
 						pokemon.removeVolatile('skydrop');
 						pokemon.removeVolatile('twoturnmove');
 					}
-					if (pokemon.volatiles['magnetrise']) {
+					if (pokemon.volatiles.has('magnetrise')) {
 						applies = true;
-						delete pokemon.volatiles['magnetrise'];
+						pokemon.volatiles.delete('magnetrise');
 					}
-					if (pokemon.volatiles['telekinesis']) {
+					if (pokemon.volatiles.has('telekinesis')) {
 						applies = true;
-						delete pokemon.volatiles['telekinesis'];
+						pokemon.volatiles.delete('telekinesis');
 					}
 					if (applies) this.add('-activate', pokemon, 'move: Gravity');
 				}
@@ -7933,8 +7939,8 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		damageCallback(pokemon, target) {
 			const hp75 = Math.floor(target.getUndynamaxedHP() * 3 / 4);
 			if (
-				target.volatiles['protect'] || target.volatiles['banefulbunker'] || target.volatiles['kingsshield'] ||
-				target.volatiles['spikyshield'] || target.side.getSideCondition('matblock')
+				target.volatiles.has('protect') || target.volatiles.has('banefulbunker') || target.volatiles.has('kingsshield') ||
+				target.volatiles.has('spikyshield') || target.side.getSideCondition('matblock')
 			) {
 				this.add('-zbroken', target);
 				return this.clampIntRange(Math.ceil(hp75 / 4 - 0.5), 1);
@@ -8507,7 +8513,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { contact: 1, protect: 1, mirror: 1, nonsky: 1, metronome: 1, minimize: 1 },
 		onTryHit(target, pokemon, move) {
-			if (target.volatiles['dynamax']) {
+			if (target.volatiles.has('dynamax')) {
 				this.add('-fail', pokemon, 'Dynamax');
 				this.attrLastMove('[still]');
 				return null;
@@ -8564,7 +8570,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { contact: 1, protect: 1, mirror: 1, nonsky: 1, metronome: 1, minimize: 1 },
 		onTryHit(target, pokemon, move) {
-			if (target.volatiles['dynamax']) {
+			if (target.volatiles.has('dynamax')) {
 				this.add('-fail', pokemon, 'Dynamax');
 				this.attrLastMove('[still]');
 				return null;
@@ -9244,7 +9250,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		basePower: 30,
 		basePowerCallback(pokemon, target, move) {
 			let bp = move.basePower;
-			const iceballData = pokemon.volatiles['iceball'];
+			const iceballData = pokemon.volatiles.get('iceball');
 			if (iceballData?.hitCount) {
 				bp *= 2 ** iceballData.contactHitCount;
 			}
@@ -9255,7 +9261,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 					iceballData.duration = 2;
 				}
 			}
-			if (pokemon.volatiles['defensecurl']) {
+			if (pokemon.volatiles.has('defensecurl')) {
 				bp *= 2;
 			}
 			this.debug(`BP: ${bp}`);
@@ -9268,20 +9274,20 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { contact: 1, protect: 1, mirror: 1, metronome: 1, failinstruct: 1, bullet: 1, noparentalbond: 1 },
 		onModifyMove(move, pokemon, target) {
-			if (pokemon.volatiles['iceball'] || pokemon.status === 'slp' || !target) return;
+			if (pokemon.volatiles.has('iceball') || pokemon.status === 'slp' || !target) return;
 			pokemon.addVolatile('iceball');
 			if (move.sourceEffect) pokemon.lastMoveTargetLoc = pokemon.getLocOf(target);
 		},
 		onAfterMove(source, target, move) {
-			const iceballData = source.volatiles["iceball"];
+			const iceballData = source.volatiles.get("iceball");
 			if (
 				iceballData?.hitCount === 5 &&
 				iceballData.contactHitCount < 5
 				// this conditions can only be met in gen7 and gen8dlc1
 				// see `disguise` and `iceface` abilities in the resp mod folders
 			) {
-				source.addVolatile("rolloutstorage");
-				source.volatiles["rolloutstorage"].contactHitCount =
+				source.addVolatile('rolloutstorage');
+				source.volatiles.get('rolloutstorage')!.contactHitCount =
 					iceballData.contactHitCount;
 			}
 		},
@@ -9296,7 +9302,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			onResidual(target) {
 				if (target.lastMove?.id === 'struggle') {
 					// don't lock
-					delete target.volatiles['iceball'];
+					target.volatiles.delete('iceball');
 				}
 			},
 		},
@@ -9653,13 +9659,13 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1, bypasssub: 1, allyanim: 1, failinstruct: 1 },
 		onHit(target, source) {
-			if (!target.lastMove || target.volatiles['dynamax']) return false;
+			if (!target.lastMove || target.volatiles.has('dynamax')) return false;
 			const lastMove = target.lastMove;
 			const moveSlot = target.getMoveData(lastMove.id);
 			if (
 				lastMove.flags['failinstruct'] || lastMove.isZ || lastMove.isMax ||
 				lastMove.flags['charge'] || lastMove.flags['recharge'] ||
-				target.volatiles['beakblast'] || target.volatiles['focuspunch'] || target.volatiles['shelltrap'] ||
+				target.volatiles.has('beakblast') || target.volatiles.has('focuspunch') || target.volatiles.has('shelltrap') ||
 				(moveSlot && moveSlot.pp <= 0)
 			) {
 				return false;
@@ -9802,7 +9808,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { contact: 1, protect: 1, mirror: 1, metronome: 1, bite: 1 },
 		onHit(target, source, move) {
 			if (!source.runTrappingImmunity() || !target.runTrappingImmunity() ||
-				source.volatiles['trapped'] || target.volatiles['trapped']) return false;
+				source.volatiles.has('trapped') || target.volatiles.has('trapped')) return false;
 			source.addVolatile('trapped', target, move, 'trapper');
 			target.addVolatile('trapped', source, move, 'trapper');
 		},
@@ -9940,12 +9946,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				} else {
 					this.add('-activate', target, 'move: Protect');
 				}
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				if (this.checkMoveMakesContact(move, source, target)) {
 					this.boost({ atk: -1 }, source, target, this.dex.getActiveMove("King's Shield"));
@@ -10222,7 +10225,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			},
 			onResidualOrder: 8,
 			onResidual(pokemon) {
-				const target = this.getAtSlot(pokemon.volatiles['leechseed'].sourceSlot);
+				const target = this.getAtSlot(pokemon.volatiles.get('leechseed')!.sourceSlot);
 				if (!target || target.fainted || target.hp <= 0) {
 					this.debug('Nothing to leech into');
 					return;
@@ -10408,7 +10411,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1, mirror: 1, metronome: 1 },
 		onTryHit(target, source) {
-			if (source.volatiles['lockon']) return false;
+			if (source.volatiles.has('lockon')) return false;
 		},
 		onHit(target, source) {
 			source.addVolatile('lockon', target);
@@ -10475,7 +10478,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { contact: 1, protect: 1, mirror: 1, metronome: 1 },
 		onTryHit(target, pokemon, move) {
-			if (target.volatiles['dynamax']) {
+			if (target.volatiles.has('dynamax')) {
 				this.add('-fail', pokemon, 'Dynamax');
 				this.attrLastMove('[still]');
 				return null;
@@ -10842,7 +10845,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		onHitSide(side, source, move) {
 			const targets = side.allies().filter(ally => (
 				ally.hasAbility(['plus', 'minus']) &&
-				(!ally.volatiles['maxguard'] || this.runEvent('TryHit', ally, source, move))
+				(!ally.volatiles.has('maxguard') || this.runEvent('TryHit', ally, source, move))
 			));
 			if (!targets.length) return false;
 
@@ -10868,7 +10871,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { snatch: 1, gravity: 1, metronome: 1 },
 		volatileStatus: 'magnetrise',
 		onTry(source, target, move) {
-			if (target.volatiles['smackdown'] || target.volatiles['ingrain']) return false;
+			if (target.volatiles.has('smackdown') || target.volatiles.has('ingrain')) return false;
 
 			// Additional Gravity check for Z-move variant
 			if (this.field.getPseudoWeather('Gravity')) {
@@ -11016,12 +11019,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				if (move.target === 'self') return;
 				if (this.checkMoveBypassesProtect(move, source, target, false)) return;
 				this.add('-activate', target, 'move: Mat Block', move.name);
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				return this.NOT_FAIL;
 			},
@@ -11062,7 +11062,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.alliesAndSelf()) {
 					this.boost({ spe: 1 }, pokemon);
 				}
@@ -11085,7 +11085,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.foes()) {
 					this.boost({ spd: -1 }, pokemon);
 				}
@@ -11108,7 +11108,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				this.field.setWeather('sunnyday');
 			},
 		},
@@ -11129,7 +11129,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.foes()) {
 					this.boost({ spa: -1 }, pokemon);
 				}
@@ -11152,7 +11152,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				this.field.setWeather('raindance');
 			},
 		},
@@ -11195,12 +11195,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				} else {
 					this.add('-activate', target, 'move: Max Guard');
 				}
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				return this.NOT_FAIL;
 			},
@@ -11222,7 +11219,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				this.field.setWeather('hail');
 			},
 		},
@@ -11243,7 +11240,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.alliesAndSelf()) {
 					this.boost({ atk: 1 }, pokemon);
 				}
@@ -11266,7 +11263,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				this.field.setTerrain('electricterrain');
 			},
 		},
@@ -11287,7 +11284,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				this.field.setTerrain('psychicterrain');
 			},
 		},
@@ -11308,7 +11305,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.alliesAndSelf()) {
 					this.boost({ spa: 1 }, pokemon);
 				}
@@ -11331,7 +11328,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				this.field.setTerrain('grassyterrain');
 			},
 		},
@@ -11352,7 +11349,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.foes()) {
 					this.boost({ def: -1 }, pokemon);
 				}
@@ -11375,7 +11372,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.alliesAndSelf()) {
 					this.boost({ spd: 1 }, pokemon);
 				}
@@ -11398,7 +11395,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				this.field.setWeather('sandstorm');
 			},
 		},
@@ -11419,7 +11416,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				this.field.setTerrain('mistyterrain');
 			},
 		},
@@ -11440,7 +11437,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.alliesAndSelf()) {
 					this.boost({ def: 1 }, pokemon);
 				}
@@ -11463,7 +11460,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.foes()) {
 					this.boost({ spe: -1 }, pokemon);
 				}
@@ -11486,7 +11483,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		isMax: true,
 		self: {
 			onHit(source) {
-				if (!source.volatiles['dynamax']) return;
+				if (!source.volatiles.has('dynamax')) return;
 				for (const pokemon of source.foes()) {
 					this.boost({ atk: -1 }, pokemon);
 				}
@@ -11553,7 +11550,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			if (!action) return false;
 			const move = this.dex.getActiveMove(action.move.id);
 			if (action.zmove || move.isZ || move.isMax) return false;
-			if (target.volatiles['mustrecharge']) return false;
+			if (target.volatiles.has('mustrecharge')) return false;
 			if (move.category === 'Status' || move.flags['failmefirst']) return false;
 
 			pokemon.addVolatile('mefirst');
@@ -11913,7 +11910,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1, mirror: 1, metronome: 1 },
 		onTryHit(target, source) {
-			if (source.volatiles['lockon']) return false;
+			if (source.volatiles.has('lockon')) return false;
 		},
 		onHit(target, source) {
 			source.addVolatile('lockon', target);
@@ -11969,7 +11966,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { protect: 1, reflectable: 1, mirror: 1, bypasssub: 1, metronome: 1 },
 		volatileStatus: 'miracleeye',
 		onTryHit(target) {
-			if (target.volatiles['foresight']) return false;
+			if (target.volatiles.has('foresight')) return false;
 		},
 		condition: {
 			noCopy: true,
@@ -11995,8 +11992,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		accuracy: 100,
 		basePower: 0,
 		damageCallback(pokemon) {
-			if (!pokemon.volatiles['mirrorcoat']) return 0;
-			return pokemon.volatiles['mirrorcoat'].damage || 1;
+			const mirrorcoat = pokemon.volatiles.get('mirrorcoat');
+			if (!mirrorcoat) return 0;
+			return mirrorcoat.damage || 1;
 		},
 		category: "Special",
 		name: "Mirror Coat",
@@ -12007,8 +12005,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			pokemon.addVolatile('mirrorcoat');
 		},
 		onTry(source) {
-			if (!source.volatiles['mirrorcoat']) return false;
-			if (source.volatiles['mirrorcoat'].slot === null) return false;
+			const mirrorcoat = source.volatiles.get('mirrorcoat');
+			if (!mirrorcoat) return false;
+			if (mirrorcoat.slot === null) return false;
 		},
 		condition: {
 			duration: 1,
@@ -12341,7 +12340,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Mortal Spin', `[of] ${pokemon}`);
 					}
 				}
-				if (pokemon.volatiles['partiallytrapped']) {
+				if (pokemon.volatiles.has('partiallytrapped')) {
 					pokemon.removeVolatile('partiallytrapped');
 				}
 			}
@@ -12357,7 +12356,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Mortal Spin', `[of] ${pokemon}`);
 					}
 				}
-				if (pokemon.hp && pokemon.volatiles['partiallytrapped']) {
+				if (pokemon.hp && pokemon.volatiles.has('partiallytrapped')) {
 					pokemon.removeVolatile('partiallytrapped');
 				}
 			}
@@ -12805,7 +12804,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { snatch: 1, metronome: 1 },
 		volatileStatus: 'noretreat',
 		onTry(source, target, move) {
-			if (source.volatiles['noretreat']) return false;
+			if (source.volatiles.has('noretreat')) return false;
 		},
 		condition: {
 			onStart(pokemon) {
@@ -12906,12 +12905,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				} else {
 					this.add('-activate', target, 'move: Protect');
 				}
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				if (this.checkMoveMakesContact(move, source, target)) {
 					this.boost({ def: -2 }, source, target, this.dex.getActiveMove("Obstruct"));
@@ -12984,7 +12980,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			onResidual(pokemon) {
 				const source = this.effectState.source;
 				if (source && (!source.isActive || source.hp <= 0 || !source.activeTurns)) {
-					delete pokemon.volatiles['octolock'];
+					pokemon.volatiles.delete('octolock');
 					this.add('-end', pokemon, 'Octolock', '[partiallytrapped]', '[silent]');
 					return;
 				}
@@ -13009,7 +13005,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { protect: 1, reflectable: 1, mirror: 1, bypasssub: 1, allyanim: 1, metronome: 1 },
 		volatileStatus: 'foresight',
 		onTryHit(target) {
-			if (target.volatiles['miracleeye']) return false;
+			if (target.volatiles.has('miracleeye')) return false;
 		},
 		target: "normal",
 		type: "Normal",
@@ -13052,8 +13048,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1 },
 		onAfterMoveSecondarySelf(pokemon, target, move) {
-			if (!pokemon.volatiles['commanded']) return;
-			const tatsugiri = pokemon.volatiles['commanded'].source;
+			const commanded = pokemon.volatiles.get('commanded');
+			if (!commanded) return;
+			const tatsugiri = commanded.source;
 			if (tatsugiri.baseSpecies.baseSpecies !== 'Tatsugiri') return; // Should never happen
 			switch (tatsugiri.baseSpecies.forme) {
 			case 'Droopy':
@@ -13253,7 +13250,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 					result = true;
 				} else if (this.runEvent('TryHit', pokemon, source, move) === null) {
 					result = true;
-				} else if (!pokemon.volatiles['perishsong']) {
+				} else if (!pokemon.volatiles.has('perishsong')) {
 					pokemon.addVolatile('perishsong');
 					this.add('-start', pokemon, 'perish3', '[silent]');
 					result = true;
@@ -13271,7 +13268,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			},
 			onResidualOrder: 24,
 			onResidual(pokemon) {
-				const duration = pokemon.volatiles['perishsong'].duration!;
+				const duration = pokemon.volatiles.get('perishsong')!.duration!;
 				this.add('-start', pokemon, `perish${duration}`);
 			},
 		},
@@ -13580,7 +13577,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			}
 		},
 		onTryMove(source, target, move) {
-			if (source.isAlly(target) && source.volatiles['healblock']) {
+			if (source.isAlly(target) && source.volatiles.has('healblock')) {
 				this.attrLastMove('[still]');
 				this.add('cant', source, 'move: Heal Block', move);
 				return false;
@@ -13993,12 +13990,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				} else {
 					this.add('-activate', target, 'move: Protect');
 				}
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				return this.NOT_FAIL;
 			},
@@ -14233,10 +14227,12 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			// will crash the server (since addVolatile fails due to overlap, leaving the source mon with no hasDragonType to set)
 			for (const volatile of volatilesToCopy) source.removeVolatile(volatile);
 			for (const volatile of volatilesToCopy) {
-				if (target.volatiles[volatile]) {
+				if (target.volatiles.has(volatile)) {
 					source.addVolatile(volatile);
-					if (volatile === 'gmaxchistrike') source.volatiles[volatile].layers = target.volatiles[volatile].layers;
-					if (volatile === 'dragoncheer') source.volatiles[volatile].hasDragonType = target.volatiles[volatile].hasDragonType;
+					if (volatile === 'gmaxchistrike') source.volatiles.get(volatile)!.layers = target.volatiles.get(volatile)!.layers;
+					if (volatile === 'dragoncheer') {
+						source.volatiles.get(volatile)!.hasDragonType = target.volatiles.get(volatile)!.hasDragonType;
+					}
 				}
 			}
 			this.add('-copyboost', source, target, '[from] move: Psych Up');
@@ -14403,9 +14399,10 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			onFoeBeforeSwitchOut(pokemon) {
 				const source: Pokemon = this.effectState.source;
 				this.debug('Pursuit start');
+				const encore = source.volatiles.get('encore');
 				if (
 					!source.isAdjacent(pokemon) || !source.hp ||
-					(source.volatiles['encore'] && source.volatiles['encore'].move !== 'pursuit') ||
+					(encore && encore.move !== 'pursuit') ||
 					!this.queue.cancelMove(source)
 				) {
 					return;
@@ -14519,12 +14516,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				if (move.priority <= 0.1) return;
 				if (this.checkMoveBypassesProtect(move, source, target)) return;
 				this.add('-activate', target, 'move: Quick Guard');
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				return this.NOT_FAIL;
 			},
@@ -14716,7 +14710,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', `[of] ${pokemon}`);
 					}
 				}
-				if (pokemon.volatiles['partiallytrapped']) {
+				if (pokemon.volatiles.has('partiallytrapped')) {
 					pokemon.removeVolatile('partiallytrapped');
 				}
 			}
@@ -14732,7 +14726,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', `[of] ${pokemon}`);
 					}
 				}
-				if (pokemon.hp && pokemon.volatiles['partiallytrapped']) {
+				if (pokemon.hp && pokemon.volatiles.has('partiallytrapped')) {
 					pokemon.removeVolatile('partiallytrapped');
 				}
 			}
@@ -15371,7 +15365,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		basePower: 30,
 		basePowerCallback(pokemon, target, move) {
 			let bp = move.basePower;
-			const rolloutData = pokemon.volatiles['rollout'];
+			const rolloutData = pokemon.volatiles.get('rollout');
 			if (rolloutData?.hitCount) {
 				bp *= 2 ** rolloutData.contactHitCount;
 			}
@@ -15382,7 +15376,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 					rolloutData.duration = 2;
 				}
 			}
-			if (pokemon.volatiles['defensecurl']) {
+			if (pokemon.volatiles.has('defensecurl')) {
 				bp *= 2;
 			}
 			this.debug(`BP: ${bp}`);
@@ -15394,20 +15388,20 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { contact: 1, protect: 1, mirror: 1, metronome: 1, failinstruct: 1, noparentalbond: 1 },
 		onModifyMove(move, pokemon, target) {
-			if (pokemon.volatiles['rollout'] || pokemon.status === 'slp' || !target) return;
+			if (pokemon.volatiles.has('rollout') || pokemon.status === 'slp' || !target) return;
 			pokemon.addVolatile('rollout');
 			if (move.sourceEffect) pokemon.lastMoveTargetLoc = pokemon.getLocOf(target);
 		},
 		onAfterMove(source, target, move) {
-			const rolloutData = source.volatiles["rollout"];
+			const rolloutData = source.volatiles.get("rollout");
 			if (
 				rolloutData?.hitCount === 5 &&
 				rolloutData.contactHitCount < 5
 				// this conditions can only be met in gen7 and gen8dlc1
 				// see `disguise` and `iceface` abilities in the resp mod folders
 			) {
-				source.addVolatile("rolloutstorage");
-				source.volatiles["rolloutstorage"].contactHitCount =
+				source.addVolatile('rolloutstorage');
+				source.volatiles.get('rolloutstorage')!.contactHitCount =
 					rolloutData.contactHitCount;
 			}
 		},
@@ -15421,7 +15415,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			onResidual(target) {
 				if (target.lastMove?.id === 'struggle') {
 					// don't lock
-					delete target.volatiles['rollout'];
+					target.volatiles.delete('rollout');
 				}
 			},
 		},
@@ -16173,11 +16167,11 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: {},
 		volatileStatus: 'substitute',
 		onTryHit(source) {
-			if (!this.canSwitch(source.side) || source.volatiles['commanded']) {
+			if (!this.canSwitch(source.side) || source.volatiles.has('commanded')) {
 				this.add('-fail', source);
 				return this.NOT_FAIL;
 			}
-			if (source.volatiles['substitute']) {
+			if (source.volatiles.has('substitute')) {
 				this.add('-fail', source, 'move: Shed Tail');
 				return this.NOT_FAIL;
 			}
@@ -16291,7 +16285,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			pokemon.addVolatile('shelltrap');
 		},
 		onTryMove(pokemon) {
-			if (!pokemon.volatiles['shelltrap']?.gotHit) {
+			if (!pokemon.volatiles.get('shelltrap')?.gotHit) {
 				this.attrLastMove('[still]');
 				this.add('cant', pokemon, 'Shell Trap', 'Shell Trap');
 				return null;
@@ -16436,12 +16430,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				} else {
 					this.add('-activate', target, 'move: Protect');
 				}
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				if (this.checkMoveMakesContact(move, source, target)) {
 					this.boost({ spe: -1 }, source, target, this.dex.getActiveMove("Silk Trap"));
@@ -16696,13 +16687,13 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		},
 		tracksTarget: true,
 		onModifyMove(move, source) {
-			if (!source.volatiles['skydrop']) {
+			if (!source.volatiles.has('skydrop')) {
 				move.accuracy = true;
 				delete move.flags['contact'];
 			}
 		},
 		onMoveFail(target, source) {
-			if (source.volatiles['twoturnmove']?.duration === 1) {
+			if (source.volatiles.get('twoturnmove')?.duration === 1) {
 				source.removeVolatile('skydrop');
 				source.removeVolatile('twoturnmove');
 				if (target === this.effectState.target) {
@@ -16715,14 +16706,14 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		},
 		onTryHit(target, source, move) {
 			if (source.removeVolatile(move.id)) {
-				if (target !== source.volatiles['twoturnmove'].source) return false;
+				if (target !== source.volatiles.get('twoturnmove')!.source) return false;
 
 				if (target.hasType('Flying')) {
 					this.add('-immune', target);
 					return null;
 				}
 			} else {
-				if (target.volatiles['substitute'] || target.isAlly(source)) {
+				if (target.volatiles.has('substitute') || target.isAlly(source)) {
 					return false;
 				}
 				if (target.getWeight() >= 2000) {
@@ -16787,9 +16778,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				}
 			},
 			onFaint(target) {
-				if (target.volatiles['skydrop'] && target.volatiles['twoturnmove'].source) {
-					this.add('-end', target.volatiles['twoturnmove'].source, 'Sky Drop', '[interrupt]');
-				}
+				if (!target.volatiles.has('skydrop')) return;
+				const source = target.volatiles.get('twoturnmove')!.source;
+				if (source) this.add('-end', source, 'Sky Drop', '[interrupt]');
 			},
 		},
 		target: "any",
@@ -16970,20 +16961,20 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			onStart(pokemon) {
 				let applies = false;
 				if (pokemon.hasType('Flying') || pokemon.hasAbility(['levitate', 'eelevate'])) applies = true;
-				if (pokemon.hasItem('ironball') || pokemon.volatiles['ingrain'] ||
+				if (pokemon.hasItem('ironball') || pokemon.volatiles.has('ingrain') ||
 					this.field.getPseudoWeather('gravity')) applies = false;
 				if (pokemon.removeVolatile('fly') || pokemon.removeVolatile('bounce')) {
 					applies = true;
 					this.queue.cancelMove(pokemon);
 					pokemon.removeVolatile('twoturnmove');
 				}
-				if (pokemon.volatiles['magnetrise']) {
+				if (pokemon.volatiles.has('magnetrise')) {
 					applies = true;
-					delete pokemon.volatiles['magnetrise'];
+					pokemon.volatiles.delete('magnetrise');
 				}
-				if (pokemon.volatiles['telekinesis']) {
+				if (pokemon.volatiles.has('telekinesis')) {
 					applies = true;
-					delete pokemon.volatiles['telekinesis'];
+					pokemon.volatiles.delete('telekinesis');
 				}
 				if (!applies) return false;
 				this.add('-start', pokemon, 'Smack Down');
@@ -17374,7 +17365,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		onAfterMove(source, target, move) {
 			if (source.fainted || !move.hitTargets || move.hasSheerForce) {
 				// make sure the volatiles are cleared
-				for (const pokemon of this.getAllActive()) delete pokemon.volatiles['sparklingaria'];
+				for (const pokemon of this.getAllActive()) pokemon.volatiles.delete('sparklingaria');
 				return;
 			}
 			const numberTargets = move.hitTargets.length;
@@ -17404,7 +17395,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			onHit(pokemon, source, move) {
 				this.add('-activate', source, 'move: Aromatherapy');
 				for (const ally of source.side.pokemon) {
-					if (ally !== source && (ally.volatiles['substitute'] && !move.infiltrates)) {
+					if (ally !== source && (ally.volatiles.has('substitute') && !move.infiltrates)) {
 						continue;
 					}
 					ally.cureStatus();
@@ -17566,12 +17557,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				} else {
 					this.add('-activate', target, 'move: Protect');
 				}
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				if (this.checkMoveMakesContact(move, source, target)) {
 					this.damage(source.baseMaxhp / 8, source, target);
@@ -17671,8 +17659,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		accuracy: 100,
 		basePower: 0,
 		basePowerCallback(pokemon) {
-			if (!pokemon.volatiles['stockpile']?.layers) return false;
-			return pokemon.volatiles['stockpile'].layers * 100;
+			const layers = pokemon.volatiles.get('stockpile')?.layers;
+			if (!layers) return false;
+			return layers * 100;
 		},
 		category: "Special",
 		name: "Spit Up",
@@ -17680,7 +17669,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1, metronome: 1 },
 		onTry(source) {
-			return !!source.volatiles['stockpile'];
+			return source.volatiles.has('stockpile');
 		},
 		onAfterMove(pokemon) {
 			pokemon.removeVolatile('stockpile');
@@ -17974,7 +17963,8 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { snatch: 1, metronome: 1 },
 		onTry(source) {
-			if (source.volatiles['stockpile'] && source.volatiles['stockpile'].layers >= 3) return false;
+			const stockpile = source.volatiles.get('stockpile');
+			if (stockpile && stockpile.layers >= 3) return false;
 		},
 		volatileStatus: 'stockpile',
 		condition: {
@@ -18319,7 +18309,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { snatch: 1, nonsky: 1, metronome: 1 },
 		volatileStatus: 'substitute',
 		onTryHit(source) {
-			if (source.volatiles['substitute']) {
+			if (source.volatiles.has('substitute')) {
 				this.add('-fail', source, 'move: Substitute');
 				return this.NOT_FAIL;
 			}
@@ -18339,9 +18329,10 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 					this.add('-start', target, 'Substitute');
 				}
 				this.effectState.hp = Math.floor(target.maxhp / 4);
-				if (target.volatiles['partiallytrapped']) {
-					this.add('-end', target, target.volatiles['partiallytrapped'].sourceEffect, '[partiallytrapped]', '[silent]');
-					delete target.volatiles['partiallytrapped'];
+				const partiallyTrapped = target.volatiles.get('partiallytrapped');
+				if (partiallyTrapped) {
+					this.add('-end', target, partiallyTrapped.sourceEffect, '[partiallytrapped]', '[silent]');
+					target.volatiles.delete('partiallytrapped');
 				}
 			},
 			onTryPrimaryHitPriority: -1,
@@ -18355,12 +18346,13 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 					this.attrLastMove('[still]');
 					return null;
 				}
-				if (damage > target.volatiles['substitute'].hp) {
-					damage = target.volatiles['substitute'].hp as number;
+				const substitute = target.volatiles.get('substitute')!;
+				if (damage > substitute.hp) {
+					damage = substitute.hp as number;
 				}
-				target.volatiles['substitute'].hp -= damage;
+				substitute.hp -= damage;
 				source.lastDamage = damage;
-				if (target.volatiles['substitute'].hp <= 0) {
+				if (substitute.hp <= 0) {
 					if (move.ohko) this.add('-ohko');
 					target.removeVolatile('substitute');
 				} else {
@@ -18412,7 +18404,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		onTry(source, target) {
 			const action = this.queue.willMove(target);
 			const move = action?.choice === 'move' ? action.move : null;
-			if (!move || (move.category === 'Status' && move.id !== 'mefirst') || target.volatiles['mustrecharge']) {
+			if (!move || (move.category === 'Status' && move.id !== 'mefirst') || target.volatiles.has('mustrecharge')) {
 				return false;
 			}
 		},
@@ -18588,10 +18580,10 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		flags: { snatch: 1, heal: 1, metronome: 1 },
 		onTry(source, target, move) {
 			if (move.sourceEffect === 'snatch') return;
-			return !!source.volatiles['stockpile'];
+			return source.volatiles.has('stockpile');
 		},
 		onHit(pokemon) {
-			const layers = pokemon.volatiles['stockpile']?.layers || 1;
+			const layers = pokemon.volatiles.get('stockpile')?.layers || 1;
 			const healAmount = [0.25, 0.5, 1];
 			const success = !!this.heal(this.modify(pokemon.maxhp, healAmount[layers - 1]));
 			if (!success) this.add('-fail', pokemon, 'heal');
@@ -19145,7 +19137,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 					this.add('-immune', target);
 					return null;
 				}
-				if (target.volatiles['smackdown'] || target.volatiles['ingrain']) return false;
+				if (target.volatiles.has('smackdown') || target.volatiles.has('ingrain')) return false;
 				this.add('-start', target, 'Telekinesis');
 			},
 			onAccuracyPriority: -1,
@@ -19157,7 +19149,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			},
 			onUpdate(pokemon) {
 				if (pokemon.baseSpecies.name === 'Gengar-Mega') {
-					delete pokemon.volatiles['telekinesis'];
+					pokemon.volatiles.delete('telekinesis');
 					this.add('-end', pokemon, 'Telekinesis', '[silent]');
 				}
 			},
@@ -19316,7 +19308,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { contact: 1, protect: 1, mirror: 1, failmefirst: 1, noassist: 1, failcopycat: 1 },
 		onAfterHit(target, source, move) {
-			if (source.item || source.volatiles['gem']) {
+			if (source.item || source.volatiles.has('gem')) {
 				return;
 			}
 			const yourItem = target.takeItem(source);
@@ -19513,7 +19505,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		onTry(source, target) {
 			const action = this.queue.willMove(target);
 			const move = action?.choice === 'move' ? action.move : null;
-			if (!move || (move.category === 'Status' && move.id !== 'mefirst') || target.volatiles['mustrecharge']) {
+			if (!move || (move.category === 'Status' && move.id !== 'mefirst') || target.volatiles.has('mustrecharge')) {
 				return false;
 			}
 		},
@@ -19718,8 +19710,8 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		condition: {
 			noCopy: true,
 			onStart(pokemon, source, effect) {
-				if (pokemon.volatiles['dynamax']) {
-					delete pokemon.volatiles['torment'];
+				if (pokemon.volatiles.has('dynamax')) {
+					pokemon.volatiles.delete('torment');
 					return false;
 				}
 				if (effect?.id === 'gmaxmeltdown') this.effectState.duration = 3;
@@ -20241,13 +20233,13 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				this.add('-start', target, 'Uproar');
 			},
 			onResidual(target) {
-				if (target.volatiles['throatchop']) {
+				if (target.volatiles.has('throatchop')) {
 					target.removeVolatile('uproar');
 					return;
 				}
 				if (target.lastMove?.id === 'struggle') {
 					// don't lock
-					delete target.volatiles['uproar'];
+					target.volatiles.delete('uproar');
 				}
 				this.add('-start', target, 'Uproar', '[upkeep]');
 			},
@@ -20841,12 +20833,9 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				}
 				if (this.checkMoveBypassesProtect(move, source, target)) return;
 				this.add('-activate', target, 'move: Wide Guard');
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				return this.NOT_FAIL;
 			},

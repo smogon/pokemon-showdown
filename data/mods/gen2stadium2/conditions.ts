@@ -83,8 +83,9 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 			this.effectState.time = this.random(2, 6);
 		},
 		onBeforeMove(pokemon, target, move) {
-			pokemon.volatiles['confusion'].time--;
-			if (!pokemon.volatiles['confusion'].time) {
+			const confusion = pokemon.volatiles.get('confusion')!;
+			confusion.time--;
+			if (!confusion.time) {
 				pokemon.removeVolatile('confusion');
 				return;
 			}
@@ -112,22 +113,23 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 	residualdmg: {
 		name: 'residualdmg',
 		onStart(target) {
-			target.volatiles['residualdmg'].counter = 0;
+			target.volatiles.get('residualdmg')!.counter = 0;
 		},
 		onAfterMoveSelfPriority: 100,
 		onAfterMoveSelf(pokemon) {
-			if (['brn', 'psn', 'tox'].includes(pokemon.status)) pokemon.volatiles['residualdmg'].counter++;
+			if (['brn', 'psn', 'tox'].includes(pokemon.status)) pokemon.volatiles.get('residualdmg')!.counter++;
 		},
 		onAfterSwitchInSelf(pokemon) {
-			if (['brn', 'psn', 'tox'].includes(pokemon.status)) pokemon.volatiles['residualdmg'].counter++;
+			if (['brn', 'psn', 'tox'].includes(pokemon.status)) pokemon.volatiles.get('residualdmg')!.counter++;
 		},
 	},
 };
 
 function residualdmg(battle: Battle, pokemon: Pokemon) {
-	if (pokemon.volatiles['residualdmg']) {
+	const residualDamage = pokemon.volatiles.get('residualdmg');
+	if (residualDamage) {
 		const residualDmg = battle.clampIntRange(
-			Math.floor(pokemon.maxhp / 16) * pokemon.volatiles['residualdmg'].counter, 1
+			Math.floor(pokemon.maxhp / 16) * residualDamage.counter, 1
 		);
 		battle.damage(residualDmg, pokemon);
 		battle.hint("In Gen 2, Toxic's counter is retained through Baton Pass/Heal Bell and applies to PSN/BRN.", true);

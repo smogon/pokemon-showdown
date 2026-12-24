@@ -19,9 +19,10 @@
  * @license MIT
  */
 
+import type { EffectState, EffectStateMap } from './effect-state';
 import { Utils } from '../lib/utils';
 import type { RequestState } from './battle';
-import { Pokemon, type EffectState } from './pokemon';
+import { Pokemon } from './pokemon';
 import { State } from './state';
 import { toID } from './dex';
 import { type Move } from './dex-moves';
@@ -194,8 +195,8 @@ export class Side {
 	totalFainted: number;
 
 	/** these point to the same object as the ally's, in multi battles */
-	sideConditions: { [id: string]: EffectState };
-	slotConditions: { [id: string]: EffectState }[];
+	#sideConditions: EffectStateMap;
+	#slotConditions: readonly EffectStateMap[];
 
 	activeRequest: ChoiceRequest | null;
 	choice: Choice;
@@ -255,10 +256,8 @@ export class Side {
 		this.zMoveUsed = false;
 		this.dynamaxUsed = this.battle.gen !== 8;
 
-		this.sideConditions = {};
-		this.slotConditions = [];
-		// Array#fill doesn't work for this
-		for (let i = 0; i < this.active.length; i++) this.slotConditions[i] = {};
+		this.#sideConditions = battle.initEffectStateMap();
+		this.#slotConditions = Array.from({ length: this.active.length }, () => battle.initEffectStateMap());
 
 		this.activeRequest = null;
 		this.choice = {
@@ -297,6 +296,7 @@ export class Side {
 		newPokemon.position = this.pokemon.length;
 		this.pokemon.push(newPokemon);
 		this.pokemonLeft++;
+		this.battle.eventHandlers.addPokemon(newPokemon);
 		return newPokemon;
 	}
 
@@ -403,6 +403,24 @@ export class Side {
 		return pokemon.side === this || pokemon.side === this.allySide;
 	}
 
+	get sideConditions(): EffectStateMap {
+		return this.#sideConditions;
+	}
+	set sideConditions(states: EffectStateMap | Readonly<Record<string, EffectState>>) {
+		const conditions = this.battle.initEffectStateMap(null, states);
+		if (this.#sideConditions && this.#sideConditions !== conditions) this.battle.eventHandlers.reset();
+		this.#sideConditions = conditions;
+	}
+
+	get slotConditions(): readonly EffectStateMap[] {
+		return this.#slotConditions;
+	}
+	set slotConditions(states: readonly (EffectStateMap | Readonly<Record<string, EffectState>>)[]) {
+		if (this.#slotConditions === states) return;
+		if (this.#slotConditions) this.battle.eventHandlers.reset();
+		this.#slotConditions = states.map(conditions => this.battle.initEffectStateMap(null, conditions));
+	}
+
 	addSideCondition(
 		status: string | Condition, source: Pokemon | 'debug' | null = null, sourceEffect: Effect | null = null
 	): boolean {
@@ -412,23 +430,24 @@ export class Side {
 		if (!source.getSlot) source = (source as any as Side).active[0];
 
 		status = this.battle.dex.conditions.get(status);
-		if (this.sideConditions[status.id]) {
+		const previous = this.sideConditions.get(status.id);
+		if (previous) {
 			if (!(status as any).onSideRestart) return false;
-			return this.battle.singleEvent('SideRestart', status, this.sideConditions[status.id], this, source, sourceEffect);
+			return this.battle.singleEvent('SideRestart', status, previous, this, source, sourceEffect);
 		}
-		this.sideConditions[status.id] = this.battle.initEffectState({
+		const effectState = this.battle.initEffectState({
 			id: status.id,
 			target: this,
 			source,
 			sourceSlot: source.getSlot(),
 			duration: status.duration,
 		});
+		this.sideConditions.set(status.id, effectState);
 		if (status.durationCallback) {
-			this.sideConditions[status.id].duration =
-				status.durationCallback.call(this.battle, this.active[0], source, sourceEffect);
+			effectState.duration = status.durationCallback.call(this.battle, this.active[0], source, sourceEffect);
 		}
-		if (!this.battle.singleEvent('SideStart', status, this.sideConditions[status.id], this, source, sourceEffect)) {
-			delete this.sideConditions[status.id];
+		if (!this.battle.singleEvent('SideStart', status, effectState, this, source, sourceEffect)) {
+			this.sideConditions.delete(status.id);
 			return false;
 		}
 		this.battle.runEvent('SideConditionStart', this, source, status);
@@ -437,20 +456,21 @@ export class Side {
 
 	getSideCondition(status: string | Effect): Effect | null {
 		status = this.battle.dex.conditions.get(status) as Effect;
-		if (!this.sideConditions[status.id]) return null;
+		if (!this.sideConditions.has(status.id)) return null;
 		return status;
 	}
 
-	getSideConditionData(status: string | Effect): AnyObject {
+	getSideConditionData(status: string | Effect): EffectState | null {
 		status = this.battle.dex.conditions.get(status) as Effect;
-		return this.sideConditions[status.id] || null;
+		return this.sideConditions.get(status.id) || null;
 	}
 
 	removeSideCondition(status: string | Effect): boolean {
 		status = this.battle.dex.conditions.get(status) as Effect;
-		if (!this.sideConditions[status.id]) return false;
-		this.battle.singleEvent('SideEnd', status, this.sideConditions[status.id], this);
-		delete this.sideConditions[status.id];
+		const state = this.sideConditions.get(status.id);
+		if (!state) return false;
+		this.battle.singleEvent('SideEnd', status, state, this);
+		this.sideConditions.delete(status.id);
 		return true;
 	}
 
@@ -464,11 +484,13 @@ export class Side {
 		if (!source) throw new Error(`setting sidecond without a source`);
 
 		status = this.battle.dex.conditions.get(status);
-		if (this.slotConditions[target][status.id]) {
+		const conditions = this.#slotConditions[target];
+		const previous = conditions.get(status.id);
+		if (previous) {
 			if (!status.onRestart) return false;
-			return this.battle.singleEvent('Restart', status, this.slotConditions[target][status.id], this, source, sourceEffect);
+			return this.battle.singleEvent('Restart', status, previous, this, source, sourceEffect);
 		}
-		const conditionState = this.slotConditions[target][status.id] = this.battle.initEffectState({
+		const conditionState = this.battle.initEffectState({
 			id: status.id,
 			target: this,
 			source,
@@ -476,12 +498,13 @@ export class Side {
 			isSlotCondition: true,
 			duration: status.duration,
 		});
+		conditions.set(status.id, conditionState);
 		if (status.durationCallback) {
 			conditionState.duration =
 				status.durationCallback.call(this.battle, this.active[0], source, sourceEffect);
 		}
 		if (!this.battle.singleEvent('Start', status, conditionState, this.active[target], source, sourceEffect)) {
-			delete this.slotConditions[target][status.id];
+			this.slotConditions[target].delete(status.id);
 			return false;
 		}
 		return true;
@@ -490,16 +513,17 @@ export class Side {
 	getSlotCondition(target: Pokemon | number, status: string | Effect) {
 		if (target instanceof Pokemon) target = target.position;
 		status = this.battle.dex.conditions.get(status) as Effect;
-		if (!this.slotConditions[target][status.id]) return null;
+		if (!this.slotConditions[target].has(status.id)) return null;
 		return status;
 	}
 
 	removeSlotCondition(target: Pokemon | number, status: string | Effect) {
 		if (target instanceof Pokemon) target = target.position;
 		status = this.battle.dex.conditions.get(status) as Effect;
-		if (!this.slotConditions[target][status.id]) return false;
-		this.battle.singleEvent('End', status, this.slotConditions[target][status.id], this.active[target]);
-		delete this.slotConditions[target][status.id];
+		const state = this.slotConditions[target].get(status.id);
+		if (!state) return false;
+		this.battle.singleEvent('End', status, state, this.active[target]);
+		this.slotConditions[target].delete(status.id);
 		return true;
 	}
 
@@ -642,7 +666,7 @@ export class Side {
 
 		// Dynamax
 		// Is dynamaxed or will dynamax this turn.
-		const maxMove = (event === 'dynamax' || pokemon.volatiles['dynamax']) ?
+		const maxMove = (event === 'dynamax' || pokemon.volatiles.has('dynamax')) ?
 			this.battle.actions.getMaxMove(move, pokemon) : undefined;
 		if (event === 'dynamax' && !maxMove) {
 			return this.emitChoiceError(`Can't move: ${pokemon.name} can't use ${move.name} as a Max Move`);
@@ -673,11 +697,8 @@ export class Side {
 
 		const lockedMove = pokemon.getLockedMove() || pokemon.getSemiLockedMove();
 		if (lockedMove) {
-			let lockedMoveTargetLoc = pokemon.lastMoveTargetLoc || 0;
 			const lockedMoveID = toID(lockedMove);
-			if (pokemon.volatiles[lockedMoveID]?.targetLoc) {
-				lockedMoveTargetLoc = pokemon.volatiles[lockedMoveID].targetLoc;
-			}
+			const lockedMoveTargetLoc = pokemon.volatiles.get(lockedMoveID)?.targetLoc || pokemon.lastMoveTargetLoc || 0;
 			if (pokemon.maybeLocked) this.choice.cantUndo = true;
 			this.choice.actions.push({
 				choice: 'move',
@@ -688,7 +709,7 @@ export class Side {
 			});
 			return true;
 		} else if (this.battle.gen === 1 &&
-			(['frz', 'slp'].includes(pokemon.status) || pokemon.volatiles['partiallytrapped'])) {
+			(['frz', 'slp'].includes(pokemon.status) || pokemon.volatiles.has('partiallytrapped'))) {
 			if (pokemon.maybeLocked) this.choice.cantUndo = true;
 			this.choice.actions.push({
 				choice: 'move',
@@ -792,7 +813,7 @@ export class Side {
 		let dynamax = (event === 'dynamax');
 		const canDynamax = (this.activeRequest as MoveRequest)?.active[this.active.indexOf(pokemon)].canDynamax;
 		if (dynamax && (this.choice.dynamax || !canDynamax)) {
-			if (pokemon.volatiles['dynamax']) {
+			if (pokemon.volatiles.has('dynamax')) {
 				dynamax = false;
 			} else {
 				if (this.battle.gen !== 8) {
@@ -931,7 +952,7 @@ export class Side {
 			if (this.requestState !== 'switch') {
 				return this.emitChoiceError(`Can't switch: You need to select a Pokémon to switch in`);
 			}
-			if (this.slotConditions[pokemon.position]['revivalblessing']) {
+			if (this.slotConditions[pokemon.position].has('revivalblessing')) {
 				slot = 0;
 				while (!this.pokemon[slot].fainted) slot++;
 			} else {
@@ -957,14 +978,14 @@ export class Side {
 		}
 		if (slot >= this.pokemon.length) {
 			return this.emitChoiceError(`Can't switch: You do not have a Pokémon in slot ${slot + 1} to switch to`);
-		} else if (slot < this.active.length && !this.slotConditions[pokemon.position]['revivalblessing']) {
+		} else if (slot < this.active.length && !this.slotConditions[pokemon.position].has('revivalblessing')) {
 			return this.emitChoiceError(`Can't switch: You can't switch to an active Pokémon`);
 		} else if (this.choice.switchIns.has(slot)) {
 			return this.emitChoiceError(`Can't switch: The Pokémon in slot ${slot + 1} can only switch in once`);
 		}
 		const targetPokemon = this.pokemon[slot];
 
-		if (this.slotConditions[pokemon.position]['revivalblessing']) {
+		if (this.slotConditions[pokemon.position].has('revivalblessing')) {
 			if (!targetPokemon.fainted) {
 				return this.emitChoiceError(`Can't switch: You have to pass to a fainted Pokémon`);
 			}
@@ -1157,7 +1178,7 @@ export class Side {
 						const moveSlot = pokemon.getMoveSlot(this.lastSelectedMoveSlot);
 						if (moveSlot === null) throw new Error(`moveSlot is null which shouldn't happen`);
 						this.lastEnemySelectedMove = moveSlot.id;
-					} else if (pokemon.volatiles['partiallytrapped']) {
+					} else if (pokemon.volatiles.has('partiallytrapped')) {
 						// 'cannotmove' is what is set in the cartridge
 						this.lastSelectedMove = 'cannotmove' as ID;
 						this.lastEnemySelectedMove = 'cannotmove' as ID;
@@ -1315,7 +1336,7 @@ export class Side {
 				// auto-pass
 				while (
 					index < this.active.length &&
-					(this.active[index].fainted || this.active[index].volatiles['commanding'])
+					(this.active[index].fainted || this.active[index].volatiles.has('commanding'))
 				) {
 					this.choosePass();
 					index++;
@@ -1348,7 +1369,7 @@ export class Side {
 			}
 			break;
 		case 'move':
-			if (!pokemon.fainted && !pokemon.volatiles['commanding']) {
+			if (!pokemon.fainted && !pokemon.volatiles.has('commanding')) {
 				return this.emitChoiceError(`Can't pass: Your ${pokemon.name} must make a move (or switch)`);
 			}
 			break;

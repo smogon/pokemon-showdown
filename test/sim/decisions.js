@@ -173,8 +173,8 @@ describe('Choices', () => {
 			battle.makeChoices('move gastroacid 1, move leechseed 2', 'move knockoff -2, move glare -1');
 			assert.equal(battle.turn, 2);
 
-			assert(p2active[0].volatiles['gastroacid']);
-			assert(p2active[1].volatiles['leechseed']);
+			assert(p2active[0].volatiles.has('gastroacid'));
+			assert(p2active[1].volatiles.has('leechseed'));
 			assert.false.holdsItem(p2active[1]);
 			assert.equal(p2active[0].status, 'par');
 		});

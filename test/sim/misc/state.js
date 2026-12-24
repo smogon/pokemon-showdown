@@ -43,6 +43,31 @@ describe('State', () => {
 			control.destroy();
 			test.destroy();
 		});
+
+		it('should restore shared side conditions for both teams in a Multi Battle', () => {
+			let battle = common.createBattle({ gameType: 'multi' }, [
+				[{ species: 'Pidgeot', moves: ['peck'] }],
+				[{ species: 'Talonflame', moves: ['peck'] }],
+				[{ species: 'Corviknight', moves: ['reflect'] }],
+				[{ species: 'Staraptor', moves: ['lightscreen'] }],
+			]);
+			assert(battle.p3.addSideCondition('reflect', battle.p3.active[0]));
+			assert(battle.p4.addSideCondition('lightscreen', battle.p4.active[0]));
+
+			const restored = Battle.fromJSON(JSON.stringify(battle));
+			battle.destroy();
+			battle = restored;
+
+			assert(battle.p1.getSideCondition('reflect'));
+			assert(battle.p2.getSideCondition('lightscreen'));
+			assert(battle.p3.removeSideCondition('reflect'));
+			assert.equal(battle.p1.getSideCondition('reflect'), null);
+			assert(battle.p4.removeSideCondition('lightscreen'));
+			assert.equal(battle.p2.getSideCondition('lightscreen'), null);
+
+			battle.destroy();
+		});
+
 		it('should require special treatment for complex objects', () => {
 			const battle = common.createBattle(TEAMS);
 			battle.foo = new Map();

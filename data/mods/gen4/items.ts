@@ -59,7 +59,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onSourceModifyDamage(damage, source, target, move) {
 			if (move.causedCrashDamage) return damage;
 			if (move.type === 'Fighting' && target.getMoveHitData(move).typeMod > 0) {
-				const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'];
+				const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'];
 				if (hitSub) return;
 
 				if (target.eatItem()) {
@@ -244,7 +244,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		onModifyDamage: undefined, // no inherit
 		onAfterMoveSecondarySelf: undefined, // no inherit
 		onBasePower(basePower, user, target) {
-			if (!target.volatiles['substitute']) {
+			if (!target.volatiles.has('substitute')) {
 				user.addVolatile('lifeorb');
 			}
 			return basePower;
@@ -255,7 +255,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		condition: {
 			duration: 1,
 			onAfterMoveSecondarySelf(source, target, move) {
-				if (move?.effectType === 'Move' && source?.volatiles['lifeorb']) {
+				if (move?.effectType === 'Move' && source?.volatiles.has('lifeorb')) {
 					this.damage(source.baseMaxhp / 10, source, source, this.dex.items.get('lifeorb'));
 					source.removeVolatile('lifeorb');
 				}
@@ -311,7 +311,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 			},
 		},
 		onUpdate(pokemon) {
-			if (pokemon.volatiles['attract'] && pokemon.useItem()) {
+			if (pokemon.volatiles.has('attract') && pokemon.useItem()) {
 				pokemon.removeVolatile('attract');
 				this.add('-end', pokemon, 'move: Attract', '[from] item: Mental Herb');
 			}

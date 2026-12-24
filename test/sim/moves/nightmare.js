@@ -19,7 +19,7 @@ describe('Nightmare [Gen 2]', () => {
 		]]);
 		battle.makeChoices('switch 2', 'move spore');
 		battle.makeChoices('move sleeptalk', 'move nightmare');
-		assert(battle.p1.active[0].volatiles['nightmare']);
+		assert(battle.p1.active[0].volatiles.has('nightmare'));
 		assert.fullHP(battle.p1.active[0]);
 	});
 
@@ -32,7 +32,7 @@ describe('Nightmare [Gen 2]', () => {
 		battle.makeChoices('move rest', 'move pound');
 		battle.makeChoices('move rest', 'move nightmare');
 		battle.makeChoices('move sleeptalk', 'move pound');
-		assert(battle.p1.active[0].volatiles['nightmare']);
+		assert(battle.p1.active[0].volatiles.has('nightmare'));
 		assert.false.fullHP(battle.p1.active[0]);
 	});
 });

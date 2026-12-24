@@ -37,16 +37,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				const uncappedDamage = move.hit > 1 ? this.lastDamage : this.actions.getDamage(source, target, move);
 				if (!uncappedDamage && uncappedDamage !== 0) return null;
 				this.lastDamage = uncappedDamage;
-				target.volatiles['substitute'].hp -= uncappedDamage > target.volatiles['substitute'].hp ?
-					target.volatiles['substitute'].hp : uncappedDamage;
-				if (target.volatiles['substitute'].hp <= 0) {
+				const substitute = target.volatiles.get('substitute')!;
+				substitute.hp -= uncappedDamage > substitute.hp ?
+					substitute.hp : uncappedDamage;
+				if (substitute.hp <= 0) {
 					target.removeVolatile('substitute');
 					target.subFainted = true;
 				} else {
 					this.add('-activate', target, 'Substitute', '[damage]');
 				}
 				// Drain/recoil does not happen if the substitute breaks
-				if (target.volatiles['substitute']) {
+				if (target.volatiles.has('substitute')) {
 					if (uncappedDamage) {
 						this.actions.applyRecoilDamage(uncappedDamage, move, source);
 					}

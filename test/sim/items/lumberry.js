@@ -27,7 +27,7 @@ describe('Lum Berry', () => {
 			{ species: 'Shuckle', item: 'lumberry', moves: ['sleeptalk'] },
 		]]);
 		battle.makeChoices('move dynamicpunch', 'move sleeptalk');
-		assert(!battle.p2.active[0].volatiles['confusion']);
+		assert(!battle.p2.active[0].volatiles.has('confusion'));
 	});
 
 	it('should be eaten immediately when the holder gains a status condition', () => {
@@ -38,11 +38,11 @@ describe('Lum Berry', () => {
 		]]);
 		const attacker = battle.p1.active[0];
 		battle.makeChoices('move outrage', 'move recover');
-		attacker.volatiles['lockedmove'].duration = 2;
+		attacker.volatiles.get('lockedmove').duration = 2;
 		battle.makeChoices('move outrage', 'move recover');
 		battle.makeChoices('move outrage', 'move banefulbunker');
 		assert.equal(attacker.status, '');
-		assert(attacker.volatiles['confusion']);
+		assert(attacker.volatiles.has('confusion'));
 	});
 
 	it('should cure Poison from Poison Touch before being knocked off', () => {
@@ -66,6 +66,6 @@ describe('Lum Berry', () => {
 		const charizard = battle.p1.active[0];
 		battle.makeChoices();
 		assert.equal(charizard.status, '');
-		assert(!charizard.volatiles['confusion']);
+		assert(!charizard.volatiles.has('confusion'));
 	});
 });

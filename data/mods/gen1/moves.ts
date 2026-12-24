@@ -73,7 +73,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			volatileStatus: 'partialtrappinglock',
 		},
 		onTryMove(source, target) {
-			if (target.volatiles['mustrecharge']) {
+			if (target.volatiles.has('mustrecharge')) {
 				target.removeVolatile('mustrecharge');
 				this.hint("In Gen 1, partial trapping moves negate the recharge turn of Hyper Beam, even if they miss.", true);
 			}
@@ -120,7 +120,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			volatileStatus: 'partialtrappinglock',
 		},
 		onTryMove(source, target) {
-			if (target.volatiles['mustrecharge']) {
+			if (target.volatiles.has('mustrecharge')) {
 				target.removeVolatile('mustrecharge');
 				this.hint("In Gen 1, partial trapping moves negate the recharge turn of Hyper Beam, even if they miss.", true);
 			}
@@ -267,12 +267,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onBeforeMovePriority: 6,
 			onBeforeMove(pokemon, target, move) {
-				pokemon.volatiles['disable'].time--;
-				if (!pokemon.volatiles['disable'].time) {
+				const disable = pokemon.volatiles.get('disable')!;
+				disable.time--;
+				if (!disable.time) {
 					pokemon.removeVolatile('disable');
 					return;
 				}
-				if (pokemon.volatiles['bide']) move = this.dex.getActiveMove('bide');
+				if (pokemon.volatiles.has('bide')) move = this.dex.getActiveMove('bide');
 				if (move.id === this.effectState.move) {
 					this.add('cant', pokemon, 'Disable', move);
 					pokemon.removeVolatile('twoturnmove');
@@ -320,7 +321,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			volatileStatus: 'partialtrappinglock',
 		},
 		onTryMove(source, target) {
-			if (target.volatiles['mustrecharge']) {
+			if (target.volatiles.has('mustrecharge')) {
 				target.removeVolatile('mustrecharge');
 				this.hint("In Gen 1, partial trapping moves negate the recharge turn of Hyper Beam, even if they miss.", true);
 			}
@@ -440,14 +441,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			inherit: true,
 			onAfterMoveSelfPriority: 1,
 			onAfterMoveSelf(pokemon) {
-				const leecher = this.getAtSlot(pokemon.volatiles['leechseed'].sourceSlot);
+				const leecher = this.getAtSlot(pokemon.volatiles.get('leechseed')!.sourceSlot);
 				if (!leecher || leecher.fainted || leecher.hp <= 0) {
 					this.debug('Nothing to leech into');
 					return;
 				}
 				// We check if leeched Pokémon has Toxic to increase leeched damage.
 				let toxicCounter = 1;
-				const residualdmg = pokemon.volatiles['residualdmg'];
+				const residualdmg = pokemon.volatiles.get('residualdmg');
 				if (residualdmg) {
 					residualdmg.counter++;
 					toxicCounter = residualdmg.counter;
@@ -467,7 +468,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		volatileStatus: 'lightscreen',
 		sideCondition: undefined, // no inherit
 		onTryHit(pokemon) {
-			if (pokemon.volatiles['lightscreen']) {
+			if (pokemon.volatiles.has('lightscreen')) {
 				return false;
 			}
 		},
@@ -660,7 +661,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		volatileStatus: 'reflect',
 		sideCondition: undefined, // no inherit
 		onTryHit(pokemon) {
-			if (pokemon.volatiles['reflect']) {
+			if (pokemon.volatiles.has('reflect')) {
 				return false;
 			}
 		},
@@ -803,7 +804,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	substitute: {
 		inherit: true,
 		onTryHit(target) {
-			if (target.volatiles['substitute']) {
+			if (target.volatiles.has('substitute')) {
 				this.add('-fail', target, 'move: Substitute');
 				return null;
 			}
@@ -825,9 +826,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onStart(target) {
 				this.add('-start', target, 'Substitute');
 				this.effectState.hp = Math.floor(target.maxhp / 4) + 1;
-				if (target.volatiles['partiallytrapped']) {
-					this.add('-end', target, target.volatiles['partiallytrapped'].sourceEffect, '[partiallytrapped]', '[silent]');
-					delete target.volatiles['partiallytrapped'];
+				const partiallyTrapped = target.volatiles.get('partiallytrapped');
+				if (partiallyTrapped) {
+					this.add('-end', target, partiallyTrapped.sourceEffect, '[partiallytrapped]', '[silent]');
+					target.volatiles.delete('partiallytrapped');
 				}
 			},
 			onTryPrimaryHit: undefined, // no inherit
@@ -850,19 +852,20 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				// Substitute, here we deliberately use the uncapped damage when tracking lastDamage etc.
 				// Also, multi-hit moves must always deal the same damage as the first hit for any subsequent hits
 				let uncappedDamage = move.hit > 1 ? this.lastDamage : this.actions.getDamage(source, target, move);
-				if (move.id === 'bide') uncappedDamage = source.volatiles['bide'].damage * 2;
+				if (move.id === 'bide') uncappedDamage = source.volatiles.get('bide')!.damage * 2;
 				if (!uncappedDamage && uncappedDamage !== 0) return null;
 				this.lastDamage = uncappedDamage;
-				target.volatiles['substitute'].hp -= uncappedDamage > target.volatiles['substitute'].hp ?
-					target.volatiles['substitute'].hp : uncappedDamage;
-				if (target.volatiles['substitute'].hp <= 0) {
+				const substitute = target.volatiles.get('substitute')!;
+				substitute.hp -= uncappedDamage > substitute.hp ?
+					substitute.hp : uncappedDamage;
+				if (substitute.hp <= 0) {
 					target.removeVolatile('substitute');
 					target.subFainted = true;
 				} else {
 					this.add('-activate', target, 'Substitute', '[damage]');
 				}
 				// Drain/recoil/secondary effect confusion do not happen if the substitute breaks
-				if (target.volatiles['substitute']) {
+				if (target.volatiles.has('substitute')) {
 					if (uncappedDamage) {
 						this.actions.applyRecoilDamage(uncappedDamage, move, source);
 					}
@@ -935,7 +938,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			volatileStatus: 'partialtrappinglock',
 		},
 		onTryMove(source, target) {
-			if (target.volatiles['mustrecharge']) {
+			if (target.volatiles.has('mustrecharge')) {
 				target.removeVolatile('mustrecharge');
 				this.hint("In Gen 1, partial trapping moves negate the recharge turn of Hyper Beam, even if they miss.", true);
 			}

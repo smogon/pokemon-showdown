@@ -298,7 +298,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePowerCallback(pokemon, target, move) {
 			const sideConditions = ['spikes', 'toxicspikes', 'stealthrock', 'stickyweb', 'gmaxsteelsurge'];
 			for (const condition of sideConditions) {
-				if (pokemon.side.sideConditions[condition]) return move.basePower * 2;
+				if (pokemon.side.sideConditions.has(condition)) return move.basePower * 2;
 			}
 			return move.basePower;
 		},

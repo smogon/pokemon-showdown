@@ -30,6 +30,17 @@ describe('Fling', () => {
 		assert.equal(battle.p2.active[0].status, 'brn');
 	});
 
+	it(`should remove Taunt from the target when flinging a Mental Herb`, () => {
+		battle = common.createBattle([[
+			{ species: 'wynaut', item: 'mentalherb', moves: ['taunt', 'fling'] },
+		], [
+			{ species: 'cleffa', moves: ['tackle'] },
+		]]);
+		battle.makeChoices();
+		battle.makeChoices('move fling', 'move tackle');
+		assert(!battle.p2.active[0].volatiles.has('taunt'));
+	});
+
 	it(`should not be usable in Magic Room`, () => {
 		battle = common.createBattle([[
 			{ species: 'wynaut', item: 'ironball', moves: ['fling'] },

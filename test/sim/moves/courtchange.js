@@ -20,10 +20,10 @@ describe(`Court Change`, () => {
 		battle.makeChoices('move lightscreen', 'move safeguard');
 		battle.makeChoices('move sleeptalk', 'move courtchange');
 
-		assert(!!battle.p1.sideConditions['tailwind']);
-		assert(!!battle.p1.sideConditions['safeguard']);
-		assert(!!battle.p1.sideConditions['stealthrock']);
-		assert(!!battle.p2.sideConditions['lightscreen']);
+		assert(battle.p1.sideConditions.has('tailwind'));
+		assert(battle.p1.sideConditions.has('safeguard'));
+		assert(battle.p1.sideConditions.has('stealthrock'));
+		assert(battle.p2.sideConditions.has('lightscreen'));
 	});
 
 	it(`should allow Sticky Web to trigger Defiant when set by the Defiant user's team`, () => {
@@ -37,7 +37,7 @@ describe(`Court Change`, () => {
 		battle.makeChoices('move courtchange', 'auto');
 		battle.makeChoices('switch 2', 'auto');
 
-		assert(!!battle.p1.sideConditions['stickyweb']);
+		assert(battle.p1.sideConditions.has('stickyweb'));
 		assert.statStage(battle.p1.active[0], 'atk', 2);
 	});
 
@@ -52,7 +52,7 @@ describe(`Court Change`, () => {
 		battle.makeChoices('move courtchange', 'auto');
 		battle.makeChoices('switch 2', 'auto');
 
-		assert(!!battle.p1.sideConditions['stickyweb']);
+		assert(battle.p1.sideConditions.has('stickyweb'));
 		assert.statStage(battle.p1.active[0], 'atk', 0);
 	});
 });

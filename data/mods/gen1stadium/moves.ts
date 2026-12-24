@@ -32,9 +32,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			},
 			onAfterSetStatus(status, pokemon) {
 				// Sleep, freeze, and partial trap will just pause duration.
-				if (pokemon.volatiles['flinch']) {
+				if (pokemon.volatiles.has('flinch')) {
 					this.effectState.duration!++;
-				} else if (pokemon.volatiles['partiallytrapped']) {
+				} else if (pokemon.volatiles.has('partiallytrapped')) {
 					this.effectState.duration!++;
 				} else {
 					switch (status.id) {
@@ -133,7 +133,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			for (const pokemon of this.getAllActive()) {
 				pokemon.clearBoosts();
 				pokemon.cureStatus(true);
-				for (const id of Object.keys(pokemon.volatiles)) {
+				for (const id of [...pokemon.volatiles.keys()]) {
 					pokemon.removeVolatile(id);
 					this.add('-end', pokemon, id, '[silent]');
 				}
@@ -207,7 +207,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	substitute: {
 		inherit: true,
 		onTryHit(target) {
-			if (target.volatiles['substitute']) {
+			if (target.volatiles.has('substitute')) {
 				this.add('-fail', target, 'move: Substitute');
 				return null;
 			}
@@ -238,13 +238,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (move.volatileStatus && target === source) return;
 				let damage = this.actions.getDamage(source, target, move);
-				if (damage && damage > target.volatiles['substitute'].hp) {
-					damage = target.volatiles['substitute'].hp;
+				const substitute = target.volatiles.get('substitute')!;
+				if (damage && damage > substitute.hp) {
+					damage = substitute.hp;
 				}
 				if (!damage && damage !== 0) return null;
-				target.volatiles['substitute'].hp -= damage;
+				substitute.hp -= damage;
 				this.lastDamage = damage;
-				if (target.volatiles['substitute'].hp <= 0) {
+				if (substitute.hp <= 0) {
 					this.debug('Substitute broke');
 					target.removeVolatile('substitute');
 					target.subFainted = true;
@@ -252,7 +253,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.add('-activate', target, 'Substitute', '[damage]');
 				}
 				// Drain/recoil does not happen if the substitute breaks
-				if (target.volatiles['substitute']) {
+				if (target.volatiles.has('substitute')) {
 					if (move.recoil) {
 						this.damage(this.clampIntRange(Math.floor(damage * move.recoil[0] / move.recoil[1]), 1), source, target, 'recoil');
 					}
