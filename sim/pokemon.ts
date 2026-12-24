@@ -563,7 +563,7 @@ export class Pokemon {
 	}
 	set volatiles(states: EffectStateMap | Readonly<Record<string, EffectState>>) {
 		this.#volatiles = this.battle.initEffectStateMap(this, states);
-		this.battle.eventHandlers.replace(this);
+		this.battle.eventHandlers.reindexConditions(this);
 	}
 
 	toJSON(): AnyObject {

@@ -55,7 +55,7 @@ export class Field {
 	}
 	set pseudoWeather(states: EffectStateMap | Readonly<Record<string, EffectState>>) {
 		this.#pseudoWeather = this.battle.initEffectStateMap(this, states);
-		this.battle.eventHandlers.replace(this);
+		this.battle.eventHandlers.reindexConditions(this);
 	}
 
 	toJSON(): AnyObject {

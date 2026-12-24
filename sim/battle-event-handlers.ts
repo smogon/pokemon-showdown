@@ -89,17 +89,18 @@ const UNPREFIXED_EVENTS = new Set(['BeforeTurn', 'Update', 'Weather', 'WeatherCh
 /** Indexes installed effects and updates their callbacks when they change */
 export class BattleEventHandlers {
 	/*
-	 * indexes uses a WeakMap so an owner can be collected once its other references are gone
-	 * An owner referenced by byEvent stays alive until its callback buckets are cleared
+	 * indexes maps each owner to its current effects and callbacks
+	 * The battle owns these keys, and reset clears indexes alongside byEvent
 	 *
-	 * effectCallbacks uses a WeakMap to reuse callback tables while their effects are still in use
-	 * Temporary effects can be collected once their last reference is gone
+	 * effectCallbacks caches each effect's callback table for reuse across owners
+	 * The WeakMap lets temporary effects be collected once their last reference is gone
 	 * Reindexing a Trademarked Pokémon can leave its old generated ability object unused
 	 *
-	 * byEvent uses a regular Map because we iterate over its entries
+	 * byEvent maps event names to owners with matching callbacks, grouped by callback prefix
+	 * It uses a regular Map because event names are strings
 	 */
 	readonly battle: Battle;
-	private indexes = new WeakMap<IndexOwner, HandlerIndex>();
+	private readonly indexes = new Map<IndexOwner, HandlerIndex>();
 	private readonly effectCallbacks = new WeakMap<Effect, EffectCallbacks>();
 	private readonly byEvent = new Map<string, EventBuckets>();
 	private initialized = false;
@@ -146,22 +147,17 @@ export class BattleEventHandlers {
 		this.updateEffect(owner, index, `condition:${id}`, state && this.conditionEffect(id, state, end));
 	}
 
-	/** Replaces the index after a Pokémon or the field gets a new condition map */
-	replace(owner: Pokemon | Field) {
-		const index = this.indexes.get(owner);
-		if (!index) return;
-		if (this.initialized) {
-			for (const name of index.byCallback.keys()) this.removeCallbackOwner(name, owner);
-		}
-		if (owner instanceof Pokemon) {
-			this.registerPokemon(owner);
-		} else {
-			this.registerField(owner);
+	/** Updates the condition handlers after a Pokémon or the field gets a new condition map */
+	reindexConditions(owner: Pokemon | Field) {
+		const conditions = owner instanceof Pokemon ? owner.volatiles : owner.pseudoWeather;
+		this.updateCondition(conditions);
+		for (const id of conditions.keys()) {
+			this.updateCondition(conditions, id);
 		}
 	}
 
 	reset() {
-		this.indexes = new WeakMap();
+		this.indexes.clear();
 		this.byEvent.clear();
 		this.initialized = false;
 	}
