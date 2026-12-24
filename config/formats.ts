@@ -795,9 +795,11 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		desc: `Pok&eacute;mon can use any move of their typing, in addition to the moves they can normally learn.`,
 		mod: 'champions',
 		ruleset: ['Standard OMs', 'STABmons Move Legality'],
-		banlist: ['Baxcalibur', 'Dragapult', 'Gengar-Mega', 'Kingambit', 'Salamence-Mega', 'Starmie-Mega', 'Moody', 'King\'s Rock', 'Baton Pass', 'Last Respects', 'Shed Tail'],
+		banlist: [
+			'Basculegion-M', 'Baxcalibur', 'Dragapult', 'Gengar-Mega', 'Porygon-Z', 'Salamence-Mega', 'Starmie-Mega', 'Moody', 'King\'s Rock', 'Baton Pass', 'Last Respects', 'Shed Tail',
+		],
 		restricted: [
-			'Belly Drum', 'Ceaseless Edge', 'Clangorous Soul', 'Dragon Energy', 'Electro Shot', 'Extreme Speed', 'Final Gambit', 'No Retreat', 'Revival Blessing',
+			'Belly Drum', 'Ceaseless Edge', 'Clangorous Soul', 'Dragon Energy', 'Electro Shot', 'Extreme Speed', 'Final Gambit', 'Gigaton Hammer', 'No Retreat', 'Revival Blessing',
 			'Shell Smash', 'Shift Gear', 'Triple Arrows',
 		],
 	},
