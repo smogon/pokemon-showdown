@@ -16,6 +16,7 @@ declare namespace Chat {
 	export type ChatCommands = import('./chat').ChatCommands;
 	export type ChatHandler = import('./chat').ChatHandler;
 	export type ChatFilter = import('./chat').ChatFilter;
+	export type AsyncChatFilter = import('./chat').AsyncChatFilter;
 	export type NameFilter = import('./chat').NameFilter;
 	export type NicknameFilter = import('./chat').NicknameFilter;
 	export type StatusFilter = import('./chat').StatusFilter;
