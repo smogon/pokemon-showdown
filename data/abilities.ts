@@ -2079,6 +2079,11 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 				pokemon.illusion = null;
 				const details = pokemon.getUpdatedDetails();
 				this.add('replace', pokemon, details);
+				// The client keeps any typechange shown for the disguise, so send the real types
+				if (this.gen >= 7 && !pokemon.terastallized) {
+					this.add('-start', pokemon, 'typechange', pokemon.getTypes(true).join('/'), '[silent]');
+					if (pokemon.addedType) this.add('-start', pokemon, 'typeadd', pokemon.addedType, '[silent]');
+				}
 				this.add('-end', pokemon, 'Illusion');
 				if (this.ruleTable.has('illusionlevelmod')) {
 					this.hint("Illusion Level Mod is active, so this Pok\u00e9mon's true level was hidden.", true);

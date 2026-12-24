@@ -132,4 +132,31 @@ describe('Illusion', () => {
 		battle.makeChoices('move machpunch zmove', 'auto');
 		assert.log(battle, '|-end|p1a: Zoroark|Illusion');
 	});
+
+	it('should send the real types when it breaks after disguising as a Terastallized Pokemon', () => {
+		battle = common.createBattle([[
+			{ species: 'Swanna', moves: ['sleeptalk'], teraType: 'Ground' },
+			{ species: 'Zoroark', ability: 'illusion', moves: ['sleeptalk'] },
+		], [
+			{ species: 'Wynaut', moves: ['sleeptalk', 'tackle'] },
+		]]);
+		battle.makeChoices('move sleeptalk terastallize', 'move sleeptalk');
+		battle.makeChoices('switch 2', 'move sleeptalk');
+		assert.log(battle, '|-start|p1a: Swanna|typechange|Ground|[silent]');
+
+		battle.makeChoices('move sleeptalk', 'move tackle');
+		assert.logOrder(battle, ['|replace|p1a: Zoroark', '|-start|p1a: Zoroark|typechange|Dark|[silent]']);
+	});
+
+	it('should keep a type change made under the disguise when it breaks', () => {
+		battle = common.createBattle([[
+			{ species: 'Swanna', moves: ['sleeptalk'] },
+			{ species: 'Zoroark', ability: 'illusion', moves: ['sleeptalk'] },
+		], [
+			{ species: 'Wynaut', moves: ['soak', 'tackle'] },
+		]]);
+		battle.makeChoices('switch 2', 'move soak');
+		battle.makeChoices('move sleeptalk', 'move tackle');
+		assert.logOrder(battle, ['|replace|p1a: Zoroark', '|-start|p1a: Zoroark|typechange|Water|[silent]']);
+	});
 });
