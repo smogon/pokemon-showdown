@@ -214,20 +214,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	floralhealing: {
 		inherit: true,
 		onHit(target, source) {
-			let success = false;
-			if (this.field.isTerrain('grassyterrain')) {
-				success = !!this.heal(this.modify(target.baseMaxhp, 0.667));
-			} else {
-				success = !!this.heal(Math.ceil(target.baseMaxhp * 0.5));
-			}
-			if (success && !target.isAlly(source)) {
-				target.staleness = 'external';
-			}
-			if (!success) {
-				this.add('-fail', target, 'heal');
+			const amount = this.field.isTerrain('grassyterrain') ?
+				this.modify(target.baseMaxhp, 0.667) : Math.ceil(target.baseMaxhp * 0.5);
+			const healed = this.heal(amount);
+			if (!healed) {
+				if (healed !== null) this.add('-fail', target, 'heal');
 				return null;
 			}
-			return success;
+			if (!target.isAlly(source)) {
+				target.staleness = 'external';
+			}
+			return true;
 		},
 	},
 	fly: {
@@ -341,20 +338,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	healpulse: {
 		inherit: true,
 		onHit(target, source) {
-			let success = false;
-			if (source.hasAbility('megalauncher')) {
-				success = !!this.heal(this.modify(target.baseMaxhp, 0.75));
-			} else {
-				success = !!this.heal(Math.ceil(target.baseMaxhp * 0.5));
-			}
-			if (success && !target.isAlly(source)) {
-				target.staleness = 'external';
-			}
-			if (!success) {
-				this.add('-fail', target, 'heal');
+			const amount = source.hasAbility('megalauncher') ?
+				this.modify(target.baseMaxhp, 0.75) : Math.ceil(target.baseMaxhp * 0.5);
+			const healed = this.heal(amount);
+			if (!healed) {
+				if (healed !== null) this.add('-fail', target, 'heal');
 				return null;
 			}
-			return success;
+			if (!target.isAlly(source)) {
+				target.staleness = 'external';
+			}
+			return true;
 		},
 	},
 	heartstamp: {

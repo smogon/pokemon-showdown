@@ -3250,6 +3250,7 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 
 		start: "  Die Heilung von {POKEMON} wurde verhindert!",
 		end: "  {POKEMON} kann nun wieder geheilt werden!",
+		block: "  Die Heilung von {POKEMON} wurde verhindert!",
 		cant: "{POKEMON} kann {MOVE} nicht einsetzen, da die Heilung blockiert wird!",
 		fail: "  Aber der Einsatz bei {POKEMON} schlug fehl!",
 	},
