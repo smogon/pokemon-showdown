@@ -1741,7 +1741,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	sneasler: {
 		tier: "Uber",
 		doublesTier: "DOU",
-		natDexTier: "Uber",
+		natDexTier: "OU",
 	},
 	teddiursa: {
 		isNonstandard: "Past",
