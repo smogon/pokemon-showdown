@@ -796,7 +796,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		mod: 'champions',
 		ruleset: ['Standard OMs', 'STABmons Move Legality'],
 		banlist: [
-			'Basculegion-M', 'Baxcalibur', 'Dragapult', 'Gengar-Mega', 'Porygon-Z', 'Salamence-Mega', 'Starmie-Mega', 'Moody', 'King\'s Rock', 'Baton Pass', 'Last Respects', 'Shed Tail'
+			'Basculegion-M', 'Baxcalibur', 'Dragapult', 'Gengar-Mega', 'Porygon-Z', 'Salamence-Mega', 'Starmie-Mega', 'Moody', 'King\'s Rock', 'Baton Pass', 'Last Respects', 'Shed Tail',
 		],
 		restricted: [
 			'Belly Drum', 'Ceaseless Edge', 'Clangorous Soul', 'Dragon Energy', 'Electro Shot', 'Extreme Speed', 'Final Gambit', 'Gigaton Hammer', 'No Retreat', 'Revival Blessing',
