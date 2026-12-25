@@ -86,17 +86,17 @@ export class BattleEventHandlers {
 	 * Residual needs effects with durations even if they have no callback
 	 * The battle owns these keys, and reset clears indexes alongside byEvent
 	 *
+	 * byEvent maps event names to matching effects by callback prefix and owner
+	 * It uses a regular Map because event names are strings
+	 * 
 	 * effectCallbackCache stores each effect's callback table for reuse across owners
 	 * The WeakMap lets temporary effects be collected once their last reference is gone
 	 * Reindexing a Trademarked Pokémon can leave its old generated ability object unused
-	 *
-	 * byEvent maps event names to matching effects by callback prefix and owner
-	 * It uses a regular Map because event names are strings
 	 */
 	readonly battle: Battle;
 	private readonly indexes = new Map<IndexOwner, RegisteredEffects>();
-	private readonly effectCallbackCache = new WeakMap<Effect, EffectCallbacks>();
 	private readonly byEvent = new Map<string, EventBuckets>();
+	private readonly effectCallbackCache = new WeakMap<Effect, EffectCallbacks>();
 	private initialized = false;
 
 	constructor(battle: Battle) {
