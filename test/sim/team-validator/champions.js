@@ -77,4 +77,32 @@ describe('Champions National Dex move legality', () => {
 			species: 'Altaria', ability: 'Natural Cure', item: 'Altarianite', moves: ['Geomancy'], evs: { hp: 1 },
 		}], `${format}@@@STABmons Move Legality`);
 	});
+
+	it('should retain SV move types for Pokemon introduced in Gen 9', () => {
+		for (const [species, ability, move] of [
+			['Maushold', 'Technician', 'Growth'],
+			['Meowscarada', 'Overgrow', 'Snap Trap'],
+		]) {
+			const pokemon = { species, ability, moves: [move], evs: { hp: 1 } };
+			assert.legalTeam([pokemon], 'gen9nationaldexag@@@STABmons Move Legality');
+			assert.legalTeam([pokemon], `${format}@@@STABmons Move Legality`);
+			assert.false.legalTeam([pokemon], 'gen9championsou@@@!! Min Team Size = 1,STABmons Move Legality');
+			assert.false.legalTeam([pokemon], `${format}@@@STABmons Move Legality,*${move}`);
+			assert.false.legalTeam([pokemon], `${format}@@@STABmons Move Legality,-${move}`);
+		}
+	});
+
+	it('should also retain current Champions move types', () => {
+		for (const [species, ability, move] of [
+			['Meowscarada', 'Overgrow', 'Growth'],
+			['Kingambit', 'Defiant', 'Snap Trap'],
+		]) {
+			const pokemon = { species, ability, moves: [move], evs: { hp: 1 } };
+			assert.legalTeam([pokemon], `${format}@@@STABmons Move Legality`);
+			assert.legalTeam([pokemon], 'gen9championsou@@@!! Min Team Size = 1,STABmons Move Legality');
+		}
+		assert.false.legalTeam([{
+			species: 'Gholdengo', ability: 'Good as Gold', moves: ['Growth'], evs: { hp: 1 },
+		}], `${format}@@@STABmons Move Legality`);
+	});
 });

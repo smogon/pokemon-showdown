@@ -1676,10 +1676,15 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 				const moveTypes: string[] = [];
 				// BDSP can't import Pokemon from Home, so it shouldn't grant moves from archaic species types
 				const minObtainableSpeciesGen = (champions && !natdex) || this.dex.currentMod === 'gen8bdsp' ||
-					(this.dex.gen === 9 && !this.ruleTable.has('natdexmod')) ?
+					(this.dex.gen === 9 && !natdex) ?
 					this.dex.gen : species.gen;
+				const dexes = [];
 				for (let i = this.dex.gen; i >= minObtainableSpeciesGen && i >= move.gen; i--) {
-					const dex = champions && i === this.dex.gen ? this.dex : this.dex.forGen(i);
+					dexes.push(champions && !natdex ? this.dex : this.dex.forGen(i));
+				}
+				// Champions and SV are both Gen 9; NatDex needs both versions' move types.
+				if (champions && natdex && dexes.length) dexes.unshift(this.dex);
+				for (const dex of dexes) {
 					moveTypes.push(dex.moves.get(move.name).type);
 
 					const pokemon = dex.species.get(species.name);
