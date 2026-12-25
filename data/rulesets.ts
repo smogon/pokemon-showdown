@@ -1668,9 +1668,9 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 		desc: "Allows Pokemon to use any move that they or a previous evolution/out-of-battle forme share a type with",
 		ruleset: ['OM Unobtainable Moves'],
 		checkCanLearn(move, species, setSources, set) {
-			const nonstandard = move.isNonstandard === 'Past' && !this.ruleTable.has('natdexmod');
-			const champions = this.dex.currentMod.includes('champions');
 			const natdex = this.ruleTable.has('natdexmod');
+			const champions = this.dex.currentMod.includes('champions');
+			const nonstandard = move.isNonstandard === 'Past' && !natdex;
 			if (!nonstandard && !move.isZ && !move.isMax && !this.ruleTable.isRestricted(`move:${move.id}`)) {
 				const speciesTypes: string[] = [];
 				const moveTypes: string[] = [];
