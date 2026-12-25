@@ -153,7 +153,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	pirouetch: {
 		tier: "Petmod",
 	},
-	pirourevealed: {
+	pirouetchrevealed: {
 		tier: "Petmod",
 	},
 	unluckat: {
@@ -450,7 +450,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		natDexTier: "CAP",
 		isNonstandard: "CAP",
 	},
-	sweyruouatcha: {
+	sweyrupmatcha: {
 		tier: "CAP",
 		doublesTier: "CAP",
 		natDexTier: "CAP",
@@ -468,7 +468,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		natDexTier: "CAP",
 		isNonstandard: "CAP",
 	},
-	sweyruouixed: {
+	sweyrupmixed: {
 		tier: "CAP",
 		doublesTier: "CAP",
 		natDexTier: "CAP",
