@@ -88,7 +88,7 @@ export class BattleEventHandlers {
 	 *
 	 * byEvent maps event names to matching effects by callback prefix and owner
 	 * It uses a regular Map because event names are strings
-	 * 
+	 *
 	 * effectCallbackCache stores each effect's callback table for reuse across owners
 	 * The WeakMap lets temporary effects be collected once their last reference is gone
 	 * Reindexing a Trademarked Pokémon can leave its old generated ability object unused
