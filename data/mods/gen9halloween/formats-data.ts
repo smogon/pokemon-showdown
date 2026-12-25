@@ -297,7 +297,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	petmodderpileoftrubbish: {
 		tier: "Petmod",
 	},
-	petmodderkeeganskymin4444: {
+	petmodderpechanerd: {
 		tier: "Petmod",
 	},
 	petmodderdesktopini: {
