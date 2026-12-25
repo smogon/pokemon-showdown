@@ -49,28 +49,16 @@ interface RegisteredEffect {
 	callbacks?: EffectCallbacks;
 }
 
-interface SlotLocation {
-	side: Side;
-	position: number;
-}
-
 type PokemonEffectKey = 'status' | 'ability' | 'item' | 'species';
 type FieldEffectKey = 'weather' | 'terrain';
 type EffectKey = PokemonEffectKey | FieldEffectKey | 'format' | `condition:${string}`;
 type RegisteredEffects = Map<EffectKey, RegisteredEffect>;
 
-interface HandlerIndex {
-	byCallback: Map<string, RegisteredEffects>;
-	// Residual needs effects with durations even if they have no callback
-	effects: RegisteredEffects;
-	slot?: SlotLocation;
-}
+type CallbackBucket = Map<IndexOwner, RegisteredEffects>;
+const CALLBACK_BUCKET_KEYS = ['on', 'Ally', 'Foe', 'Any', 'Source'] as const;
+type CallbackBucketKey = typeof CALLBACK_BUCKET_KEYS[number];
 
-type CallbackBucket = Map<IndexOwner, HandlerIndex>;
-type CallbackPrefix = 'Ally' | 'Foe' | 'Any' | 'Source';
-
-interface EventBuckets extends Partial<Record<CallbackPrefix, CallbackBucket>> {
-	on?: CallbackBucket;
+interface EventBuckets extends Partial<Record<CallbackBucketKey, CallbackBucket>> {
 	size: number;
 }
 
@@ -86,22 +74,28 @@ type EffectCallbacks = Map<string, EventCallback>;
 
 const UNPREFIXED_EVENTS = new Set(['BeforeTurn', 'Update', 'Weather', 'WeatherChange', 'TerrainChange']);
 
+function parseCallbackName(name: string) {
+	const prefix = /^on(Ally|Foe|Any|Source)/.exec(name)?.[1] as CallbackBucketKey | undefined;
+	return { eventName: name.slice(2 + (prefix?.length ?? 0)), bucketKey: prefix ?? 'on' };
+}
+
 /** Indexes installed effects and updates their callbacks when they change */
 export class BattleEventHandlers {
 	/*
-	 * indexes maps each owner to its current effects and callbacks
+	 * indexes maps each owner to its installed effects
+	 * Residual needs effects with durations even if they have no callback
 	 * The battle owns these keys, and reset clears indexes alongside byEvent
 	 *
-	 * effectCallbacks caches each effect's callback table for reuse across owners
+	 * effectCallbackCache stores each effect's callback table for reuse across owners
 	 * The WeakMap lets temporary effects be collected once their last reference is gone
 	 * Reindexing a Trademarked Pokémon can leave its old generated ability object unused
 	 *
-	 * byEvent maps event names to owners with matching callbacks, grouped by callback prefix
+	 * byEvent maps event names to matching effects by callback prefix and owner
 	 * It uses a regular Map because event names are strings
 	 */
 	readonly battle: Battle;
-	private readonly indexes = new Map<IndexOwner, HandlerIndex>();
-	private readonly effectCallbacks = new WeakMap<Effect, EffectCallbacks>();
+	private readonly indexes = new Map<IndexOwner, RegisteredEffects>();
+	private readonly effectCallbackCache = new WeakMap<Effect, EffectCallbacks>();
 	private readonly byEvent = new Map<string, EventBuckets>();
 	private initialized = false;
 
@@ -121,30 +115,30 @@ export class BattleEventHandlers {
 	}
 
 	updatePokemon(pokemon: Pokemon, key: PokemonEffectKey) {
-		const index = this.indexes.get(pokemon);
-		if (index) this.updateEffect(pokemon, index, key, this.pokemonEffect(pokemon, key));
+		const effects = this.indexes.get(pokemon);
+		if (effects) this.updateEffect(pokemon, effects, key, this.pokemonEffect(pokemon, key));
 	}
 
 	updateField(field: Field, key: FieldEffectKey) {
-		const index = this.indexes.get(field);
-		if (index) this.updateEffect(field, index, key, this.fieldEffect(field, key));
+		const effects = this.indexes.get(field);
+		if (effects) this.updateEffect(field, effects, key, this.fieldEffect(field, key));
 	}
 
 	updateCondition(conditions: EffectStateMap, id?: string) {
 		const owner = conditions.owner;
-		const index = this.indexes.get(owner);
-		if (!index) return;
+		const effects = this.indexes.get(owner);
+		if (!effects) return;
 		if (owner instanceof Pokemon && owner.volatiles !== conditions) return;
 		if (owner instanceof Field && owner.pseudoWeather !== conditions) return;
 		if (id === undefined) {
-			for (const key of index.effects.keys()) {
-				if (key.startsWith('condition:')) this.updateEffect(owner, index, key);
+			for (const key of effects.keys()) {
+				if (key.startsWith('condition:')) this.updateEffect(owner, effects, key);
 			}
 			return;
 		}
 		const state = conditions.get(id);
 		const end = owner instanceof Pokemon ? owner.removeVolatile : owner instanceof Field ? owner.removePseudoWeather : null;
-		this.updateEffect(owner, index, `condition:${id}`, state && this.conditionEffect(id, state, end));
+		this.updateEffect(owner, effects, `condition:${id}`, state && this.conditionEffect(id, state, end));
 	}
 
 	/** Updates the condition handlers after a Pokémon or the field gets a new condition map */
@@ -169,9 +163,7 @@ export class BattleEventHandlers {
 		this.registerField(this.battle.field);
 		for (const side of this.battle.sides) {
 			if (!this.indexes.has(side.sideConditions)) this.registerConditions(side.sideConditions);
-			for (const [position, conditions] of side.slotConditions.entries()) {
-				this.registerConditions(conditions, { side, position });
-			}
+			for (const conditions of side.slotConditions) this.registerConditions(conditions);
 			for (const pokemon of side.pokemon) this.registerPokemon(pokemon);
 		}
 	}
@@ -210,17 +202,21 @@ export class BattleEventHandlers {
 	findForFieldEvent(eventName: string, targets?: Pokemon[]) {
 		const handlers: EventListener[] = [];
 		const callbackName = `on${eventName}`;
+		const buckets = this.byEvent.get(eventName);
+		// A missing bucket is final only once all owners have been registered
+		const directBucket = this.initialized ? buckets?.on ?? null : undefined;
+		const anyBucket = this.initialized ? buckets?.Any ?? null : undefined;
 		this.appendField(handlers, `onField${eventName}`);
 		for (const side of this.battle.sides) {
 			if (side.n < 2 || !side.allySide) this.appendSide(handlers, side, `onSide${eventName}`);
 			for (const active of side.active) {
 				if (!active) continue;
-				if (eventName === 'SwitchIn') this.appendPokemon(handlers, active, 'onAnySwitchIn');
+				if (eventName === 'SwitchIn') this.appendPokemon(handlers, active, 'onAnySwitchIn', anyBucket);
 				if (targets && !targets.includes(active)) continue;
-				this.appendPokemon(handlers, active, callbackName);
-				this.appendSide(handlers, side, callbackName, active);
-				this.appendField(handlers, callbackName, active);
-				this.appendBattle(handlers, callbackName, active);
+				this.appendPokemon(handlers, active, callbackName, directBucket);
+				this.appendSide(handlers, side, callbackName, active, directBucket);
+				this.appendField(handlers, callbackName, active, directBucket);
+				this.appendBattle(handlers, callbackName, active, directBucket);
 			}
 		}
 		return handlers;
@@ -232,31 +228,36 @@ export class BattleEventHandlers {
 	) {
 		const { on, ally, foe, any, source: sourceCallback } = callbacks;
 		const sideTarget = target instanceof Side;
+		const directBucket = this.initialized ? buckets?.on ?? null : undefined;
 		if (target instanceof Pokemon && (target.isActive || source?.isActive)) {
-			this.appendPokemon(handlers, target, on);
+			this.appendPokemon(handlers, target, on, directBucket);
 			if (ally) this.appendRelatedPokemon(handlers, target, ally, foe, any, buckets);
 			target = target.side;
 		}
 		if (source && sourceCallback && (!this.initialized || buckets?.Source)) {
-			this.appendPokemon(handlers, source, sourceCallback);
+			this.appendPokemon(handlers, source, sourceCallback, this.initialized ? buckets?.Source : undefined);
 		}
 		if (target instanceof Side) {
+			const foeBucket = this.initialized ? buckets?.Foe ?? null : undefined;
+			const anyBucket = this.initialized ? buckets?.Any ?? null : undefined;
 			for (const side of this.battle.sides) {
-				const relative = side === target || side === target.allySide ? on : foe;
+				const allied = side === target || side === target.allySide;
+				const relative = allied ? on : foe;
+				const relativeBucket = allied ? directBucket : foeBucket;
 				if (sideTarget) {
 					for (const active of side.active) {
 						if (!active) continue;
-						if (relative) this.appendPokemon(handlers, active, relative);
-						if (any) this.appendPokemon(handlers, active, any);
+						if (relative) this.appendPokemon(handlers, active, relative, relativeBucket);
+						if (any) this.appendPokemon(handlers, active, any, anyBucket);
 					}
 				}
 				if (side.n >= 2 && side.allySide) continue;
-				if (relative) this.appendSide(handlers, side, relative);
-				if (any) this.appendSide(handlers, side, any);
+				if (relative) this.appendSide(handlers, side, relative, undefined, relativeBucket);
+				if (any) this.appendSide(handlers, side, any, undefined, anyBucket);
 			}
 		}
-		this.appendField(handlers, on);
-		this.appendBattle(handlers, on);
+		this.appendField(handlers, on, undefined, directBucket);
+		this.appendBattle(handlers, on, undefined, directBucket);
 	}
 
 	private appendRelatedPokemon(
@@ -292,46 +293,60 @@ export class BattleEventHandlers {
 			const conditions = side.slotConditions[pokemon.position];
 			for (const [callbackName, bucket] of buckets) {
 				if (!bucket) continue;
-				const index = bucket.get(pokemon);
-				if (index) this.append(handlers, index, callbackName, pokemon);
+				const effects = bucket.get(pokemon);
+				if (effects) this.append(handlers, pokemon, effects, callbackName, pokemon);
 				if (!conditions?.size) continue;
-				const slotIndex = bucket.get(conditions);
-				if (slotIndex) {
-					this.append(handlers, slotIndex, callbackName, pokemon, side.removeSlotCondition, side);
+				const slotEffects = bucket.get(conditions);
+				if (slotEffects) {
+					this.append(handlers, conditions, slotEffects, callbackName, pokemon, side.removeSlotCondition, side);
 				}
 			}
 		}
 	}
 
-	private appendPokemon(handlers: EventListener[], pokemon: Pokemon, callbackName: string) {
-		this.append(handlers, this.indexes.get(pokemon) ?? this.registerPokemon(pokemon), callbackName, pokemon);
+	private appendPokemon(
+		handlers: EventListener[], pokemon: Pokemon, callbackName: string, bucket?: CallbackBucket | null
+	) {
 		const side = pokemon.side;
-		const position = pokemon.position;
-		const conditions = side.slotConditions[position];
+		const conditions = side.slotConditions[pokemon.position];
+		if (!this.initialized) {
+			if (!this.indexes.has(pokemon)) this.registerPokemon(pokemon);
+			if (conditions?.size && !this.indexes.has(conditions)) this.registerConditions(conditions);
+		}
+		if (bucket === undefined) bucket = this.getCallbackBucket(callbackName);
+		this.append(handlers, pokemon, bucket?.get(pokemon), callbackName, pokemon);
 		if (!conditions?.size) return;
-		const index = this.indexes.get(conditions) ?? this.registerConditions(conditions, { side, position });
-		this.append(handlers, index, callbackName, pokemon, side.removeSlotCondition, side);
+		this.append(handlers, conditions, bucket?.get(conditions), callbackName, pokemon, side.removeSlotCondition, side);
 	}
 
-	private appendSide(handlers: EventListener[], side: Side, callbackName: string, holder?: Pokemon) {
+	private appendSide(
+		handlers: EventListener[], side: Side, callbackName: string, holder?: Pokemon, bucket?: CallbackBucket | null
+	) {
 		// Multi Battle allies share the condition record and therefore its index
 		const conditions = side.sideConditions;
-		const index = this.indexes.get(conditions) ?? this.registerConditions(conditions);
+		if (!this.initialized && !this.indexes.has(conditions)) this.registerConditions(conditions);
+		if (bucket === undefined) bucket = this.getCallbackBucket(callbackName);
 		const end = holder ? null : side.removeSideCondition;
-		this.append(handlers, index, callbackName, side, end, undefined, holder);
+		this.append(handlers, conditions, bucket?.get(conditions), callbackName, side, end, undefined, holder);
 	}
 
-	private appendField(handlers: EventListener[], callbackName: string, holder?: Pokemon) {
+	private appendField(
+		handlers: EventListener[], callbackName: string, holder?: Pokemon, bucket?: CallbackBucket | null
+	) {
 		const field = this.battle.field;
-		const index = this.indexes.get(field) ?? this.registerField(field);
-		this.append(handlers, index, callbackName, field, holder ? null : undefined, undefined, holder);
+		if (!this.initialized && !this.indexes.has(field)) this.registerField(field);
+		if (bucket === undefined) bucket = this.getCallbackBucket(callbackName);
+		this.append(handlers, field, bucket?.get(field), callbackName, field, holder ? null : undefined, undefined, holder);
 	}
 
-	private appendBattle(handlers: EventListener[], callbackName: string, holder?: Pokemon) {
+	private appendBattle(
+		handlers: EventListener[], callbackName: string, holder?: Pokemon, bucket?: CallbackBucket | null
+	) {
 		const battle = this.battle;
-		const index = this.indexes.get(battle) ?? this.registerBattle();
+		if (!this.initialized && !this.indexes.has(battle)) this.registerBattle();
+		if (bucket === undefined) bucket = this.getCallbackBucket(callbackName);
 		const effectHolder = holder ?? battle;
-		this.append(handlers, index, callbackName, battle, null, undefined, holder);
+		this.append(handlers, battle, bucket?.get(battle), callbackName, battle, null, undefined, holder);
 		for (const handler of battle.events?.[callbackName] ?? []) {
 			handlers.push({
 				effect: handler.target, callback: handler.callback,
@@ -342,15 +357,15 @@ export class BattleEventHandlers {
 	}
 
 	private append(
-		handlers: EventListener[], index: HandlerIndex, callbackName: string, target: EffectHolder,
-		end?: Function | null, slotSide?: Side, holder?: Pokemon
+		handlers: EventListener[], owner: IndexOwner, effects: RegisteredEffects | undefined, callbackName: string,
+		target: EffectHolder, end?: Function | null, slotSide?: Side, holder?: Pokemon
 	) {
 		// In Gen 3, on turn 0, Weather related abilities that usually activate right after entry hazards
 		// need to be triggered during the SwitchIn event
 		const initialGen3SwitchIn = this.battle.gen === 3 && this.battle.turn === 0 && target instanceof Pokemon &&
 			callbackName === 'onSwitchIn';
 		const checkDuration = end !== null && callbackName.endsWith('Residual');
-		const entries = checkDuration || initialGen3SwitchIn ? index.effects : index.byCallback.get(callbackName);
+		const entries = checkDuration || initialGen3SwitchIn ? this.indexes.get(owner) : effects;
 		if (!entries) return;
 
 		const effectHolder = holder ?? target;
@@ -372,7 +387,7 @@ export class BattleEventHandlers {
 	}
 
 	private registerPokemon(pokemon: Pokemon) {
-		return this.register(pokemon, [
+		this.register(pokemon, [
 			['status', this.pokemonEffect(pokemon, 'status')],
 			...this.conditionEffects(pokemon.volatiles, pokemon.removeVolatile),
 			['ability', this.pokemonEffect(pokemon, 'ability')],
@@ -381,12 +396,12 @@ export class BattleEventHandlers {
 		]);
 	}
 
-	private registerConditions(conditions: EffectStateMap, slot?: SlotLocation) {
-		return this.register(conditions, this.conditionEffects(conditions, null), slot);
+	private registerConditions(conditions: EffectStateMap) {
+		this.register(conditions, this.conditionEffects(conditions, null));
 	}
 
 	private registerField(field: Field) {
-		return this.register(field, [
+		this.register(field, [
 			...this.conditionEffects(field.pseudoWeather, field.removePseudoWeather),
 			['weather', this.fieldEffect(field, 'weather')],
 			['terrain', this.fieldEffect(field, 'terrain')],
@@ -395,7 +410,7 @@ export class BattleEventHandlers {
 
 	private registerBattle() {
 		const battle = this.battle;
-		return this.register(battle, [
+		this.register(battle, [
 			['format', { effect: battle.format, state: () => battle.formatData, end: null }],
 		]);
 	}
@@ -449,47 +464,41 @@ export class BattleEventHandlers {
 		return { effect: this.battle.dex.conditions.getByID(id as ID), state, end };
 	}
 
-	private register(owner: IndexOwner, effects: [EffectKey, RegisteredEffect][], slot?: SlotLocation) {
-		const index: HandlerIndex = { byCallback: new Map(), effects: new Map(effects), slot };
+	private register(owner: IndexOwner, effects: [EffectKey, RegisteredEffect][]) {
+		this.indexes.set(owner, new Map(effects));
 		for (const [key, entry] of effects) {
-			this.addEffectCallbacks(owner, index, key, entry, this.getEffectCallbacks(entry.effect));
+			this.addEffectCallbacks(owner, key, entry, this.getEffectCallbacks(entry.effect));
 		}
-		this.indexes.set(owner, index);
-		return index;
 	}
 
-	private updateEffect(owner: IndexOwner, index: HandlerIndex, key: EffectKey, entry?: RegisteredEffect) {
-		const previous = index.effects.get(key);
+	private updateEffect(owner: IndexOwner, effects: RegisteredEffects, key: EffectKey, entry?: RegisteredEffect) {
+		const previous = effects.get(key);
 		const callbacks = entry && this.getEffectCallbacks(entry.effect);
 		if (previous?.callbacks && previous.callbacks !== callbacks) {
 			for (const name of previous.callbacks.keys()) {
 				if (callbacks?.has(name)) continue;
-				const entries = index.byCallback.get(name)!;
-				entries.delete(key);
-				if (entries.size) continue;
-				index.byCallback.delete(name);
-				this.removeCallbackOwner(name, owner);
+				this.removeEffectCallback(name, owner, key);
 			}
 		}
 		if (!callbacks) {
-			index.effects.delete(key);
+			effects.delete(key);
 			return;
 		}
-		index.effects.set(key, entry);
+		effects.set(key, entry);
 		if (!previous && key.startsWith('condition:') && (owner instanceof Pokemon || owner instanceof Field)) {
 			// Newly installed conditions precede the fixed effects at the end of the list
 			const trailing: EffectKey[] = owner instanceof Pokemon ? ['ability', 'item', 'species'] : ['weather', 'terrain'];
 			for (const trailingKey of trailing) {
-				const trailingEffect = index.effects.get(trailingKey)!;
-				index.effects.delete(trailingKey);
-				index.effects.set(trailingKey, trailingEffect);
+				const trailingEffect = effects.get(trailingKey)!;
+				effects.delete(trailingKey);
+				effects.set(trailingKey, trailingEffect);
 			}
 		}
-		this.addEffectCallbacks(owner, index, key, entry, callbacks);
+		this.addEffectCallbacks(owner, key, entry, callbacks);
 	}
 
 	private getEffectCallbacks(effect: Effect): EffectCallbacks {
-		const cached = this.effectCallbacks.get(effect);
+		const cached = this.effectCallbackCache.get(effect);
 		if (cached) return cached;
 
 		const callbacks: EffectCallbacks = new Map();
@@ -516,57 +525,48 @@ export class BattleEventHandlers {
 			callbacks.set('onSwitchIn', onStart);
 		}
 
-		this.effectCallbacks.set(effect, callbacks);
+		this.effectCallbackCache.set(effect, callbacks);
 		return callbacks;
 	}
 
-	private addEffectCallbacks(
-		owner: IndexOwner, index: HandlerIndex, key: EffectKey, entry: RegisteredEffect, callbacks: EffectCallbacks
-	) {
+	private addEffectCallbacks(owner: IndexOwner, key: EffectKey, entry: RegisteredEffect, callbacks: EffectCallbacks) {
 		entry.callbacks = callbacks;
 		for (const name of callbacks.keys()) {
-			const entries = index.byCallback.get(name);
+			const { eventName, bucketKey } = parseCallbackName(name);
+			const buckets = this.eventBuckets(eventName);
+			let bucket = buckets[bucketKey];
+			if (!bucket) {
+				buckets[bucketKey] = bucket = new Map();
+				buckets.size++;
+			}
+			let entries = bucket.get(owner);
 			if (!entries) {
-				index.byCallback.set(name, new Map([[key, entry]]));
-				if (this.initialized) this.addCallbackOwner(name, owner, index);
-				continue;
+				entries = new Map();
+				bucket.set(owner, entries);
 			}
 			entries.set(key, entry);
 		}
 	}
 
-	private addCallbackOwner(name: string, owner: IndexOwner, index: HandlerIndex) {
-		const eventName = name.slice(2);
-		const direct = this.eventBuckets(eventName);
-		let bucket = direct.on;
-		if (!bucket) {
-			direct.on = bucket = new Map();
-			direct.size++;
-			// A prefixed callback can also be requested by its exact event name
-			const prefix = /^(Ally|Foe|Any|Source)/.exec(eventName)?.[0] as CallbackPrefix | undefined;
-			if (prefix) {
-				const related = this.eventBuckets(eventName.slice(prefix.length));
-				related[prefix] = bucket;
-				related.size++;
-			}
-		}
-		bucket.set(owner, index);
+	private removeEffectCallback(name: string, owner: IndexOwner, key: EffectKey) {
+		const { eventName, bucketKey } = parseCallbackName(name);
+		const buckets = this.byEvent.get(eventName);
+		if (!buckets) return;
+		const bucket = buckets[bucketKey];
+		if (!bucket) return;
+		const entries = bucket.get(owner);
+		if (!entries) return;
+		entries.delete(key);
+		if (entries.size) return;
+		bucket.delete(owner);
+		if (bucket.size) return;
+		buckets[bucketKey] = undefined;
+		if (!--buckets.size) this.byEvent.delete(eventName);
 	}
 
-	private removeCallbackOwner(name: string, owner: IndexOwner) {
-		const eventName = name.slice(2);
-		const direct = this.byEvent.get(eventName);
-		if (!direct?.on) return;
-		direct.on.delete(owner);
-		if (direct.on.size) return;
-		direct.on = undefined;
-		if (!--direct.size) this.byEvent.delete(eventName);
-		const prefix = /^(Ally|Foe|Any|Source)/.exec(eventName)?.[0] as CallbackPrefix | undefined;
-		if (!prefix) return;
-		const relatedName = eventName.slice(prefix.length);
-		const related = this.byEvent.get(relatedName)!;
-		related[prefix] = undefined;
-		if (!--related.size) this.byEvent.delete(relatedName);
+	private getCallbackBucket(name: string) {
+		const { eventName, bucketKey } = parseCallbackName(name);
+		return this.byEvent.get(eventName)?.[bucketKey];
 	}
 
 	private eventBuckets(eventName: string) {
@@ -585,8 +585,13 @@ export class BattleEventHandlers {
 		const events = this.battle.events ?? {};
 		const names = new Set<string>();
 		if (callbackName === undefined) {
-			for (const [eventName, buckets] of this.byEvent) {
-				if (buckets.on) names.add(`on${eventName}`);
+			if (this.initialized) {
+				for (const [eventName, buckets] of this.byEvent) {
+					for (const bucketKey of CALLBACK_BUCKET_KEYS) {
+						if (!buckets[bucketKey]) continue;
+						names.add(`on${bucketKey === 'on' ? '' : bucketKey}${eventName}`);
+					}
+				}
 			}
 			for (const name of Object.keys(events)) names.add(name);
 		} else {
@@ -595,18 +600,17 @@ export class BattleEventHandlers {
 		const lines: string[] = [];
 		if (!this.initialized) lines.push('Handler index has not been built');
 		for (const name of names) {
-			const bucket = name.startsWith('on') ? this.byEvent.get(name.slice(2))?.on : undefined;
-			for (const [owner, index] of bucket ?? []) {
+			const bucket = this.initialized && name.startsWith('on') ? this.getCallbackBucket(name) : undefined;
+			for (const [owner, entries] of bucket ?? []) {
 				let holder: string;
-				if (index.slot) {
-					holder = `${index.slot.side.id} slot ${index.slot.position + 1}`;
-				} else if (owner instanceof EffectStateMap) {
-					const side = this.battle.sides.find(s => s?.sideConditions === owner);
-					holder = side ? `${side.id} side conditions` : 'side conditions';
+				if (owner instanceof EffectStateMap) {
+					const side = this.battle.sides.find(s => s?.sideConditions === owner || s?.slotConditions.includes(owner));
+					const position = side?.slotConditions.indexOf(owner) ?? -1;
+					holder = side ? `${side.id} ${position >= 0 ? `slot ${position + 1}` : 'side conditions'}` : 'side conditions';
 				} else {
 					holder = owner instanceof Field ? 'field' : `${owner}`;
 				}
-				for (const { effect } of index.byCallback.get(name)?.values() ?? []) {
+				for (const { effect } of entries.values()) {
 					lines.push(`${name} - ${holder}: ${effect.id}`);
 				}
 			}
