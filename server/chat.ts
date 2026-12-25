@@ -1659,7 +1659,7 @@ export const Chat = new class {
 	// if a check errors or takes too long, sends the message through
 	failOpen(check: Promise<boolean>) {
 		return new Promise<boolean>(resolve => {
-			const timeout = setTimeout(resolve, ASYNC_FILTER_TIMEOUT, true);
+			const timeout = setTimeout(() => resolve(true), ASYNC_FILTER_TIMEOUT);
 			void check.catch(err => {
 				Monitor.crashlog(err, 'An async chat filter');
 				return true;
