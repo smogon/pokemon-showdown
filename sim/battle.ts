@@ -182,6 +182,11 @@ export class Battle {
 	lastDamage: number;
 	effectOrder: number;
 	quickClawRoll: boolean;
+	/**
+	 * Gen 2: Pokemon that fainted to Perish Song at the end of this turn.
+	 * Used by `checkGen2ZeroHP`; reset to 0 once their replacements are settled.
+	 */
+	perishSongFaints: number;
 	speedOrder: number[];
 
 	teamGenerator: ReturnType<typeof Teams.getGenerator> | null;
@@ -271,6 +276,7 @@ export class Battle {
 		this.lastDamage = 0;
 		this.effectOrder = 0;
 		this.quickClawRoll = false;
+		this.perishSongFaints = 0;
 		this.speedOrder = [];
 		for (let i = 0; i < this.activePerHalf * 2; i++) {
 			this.speedOrder.push(i);
@@ -2567,6 +2573,36 @@ export class Battle {
 	}
 
 	/**
+	 * In Gen 2, Perish Song's faint check is the last one of the turn. It checks one player and then the other,
+	 * so a Pokemon sent out by it that faints to Spikes usually isn't checked again, and starts the next turn with
+	 * 0 HP. It faints at the next check, which is after the first move or switch of that turn.
+	 */
+	checkGen2ZeroHP(action: Action, isSwitch: boolean) {
+		if (this.perishSongFaints && isSwitch) {
+			// If both Pokemon fainted, the first player's check replaces both, so the second player's check is still left.
+			// The first player is the one hosting the link battle; we assume it's Player 1.
+			if (this.perishSongFaints > 1 && !this.sides[1].active[0].hp) {
+				this.perishSongFaints = 1;
+				return;
+			}
+			this.perishSongFaints = 0;
+			for (const { target } of this.faintQueue.splice(0)) {
+				target.faintQueued = false;
+				// Other effects need a Pokemon in battle to have HP, so this is tracked with a volatile
+				target.hp = 1;
+				target.addVolatile('zerohp');
+			}
+		} else if (isSwitch || action.choice === 'move') {
+			const allActive = this.getAllActive();
+			// Baton Pass finishes before the check
+			if (allActive.some(pokemon => pokemon.switchFlag)) return;
+			for (const pokemon of allActive) {
+				if (pokemon.volatiles['zerohp']) pokemon.faint();
+			}
+		}
+	}
+
+	/**
 	 * Resolves the faint queue (with Gen 2–4 weirdness)
 	 * - run `BeforeFaint` and `Faint` events
 	 * - show faint messages
@@ -2870,7 +2906,10 @@ export class Battle {
 			this.clearActiveMove(true);
 			this.updateSpeed();
 			residualPokemon = this.getAllActive().map(pokemon => [pokemon, pokemon.hp] as const);
+			this.perishSongFaints = 0;
 			this.fieldEvent('Residual');
+			// Pokemon that faint earlier in the residual phase have faint checks left for their replacements
+			if (residualPokemon.filter(([pokemon]) => !pokemon.hp).length > this.perishSongFaints) this.perishSongFaints = 0;
 			if (!this.ended) this.add('upkeep');
 			break;
 		}
@@ -2899,6 +2938,7 @@ export class Battle {
 			!!nextAction && ['switch', 'instaswitch'].includes(nextAction.choice);
 
 		if (!deferFaintsUntilAfterSwitches) {
+			if (this.gen === 2) this.checkGen2ZeroHP(action, isSwitch);
 			// In Gen 4, there are no win checks between simultaneous switches replacing fainted Pokemon.
 			const deferWinForReplacementBatch = this.gen === 4 &&
 				action.choice === 'instaswitch' && nextAction?.choice === 'instaswitch';

@@ -470,11 +470,25 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	painsplit: {
 		inherit: true,
 		accuracy: 100,
+		onHit(target, pokemon) {
+			// A Pokemon that hasn't been checked for fainting has 0 HP. See `Battle#checkGen2ZeroHP`
+			const [targetHP, pokemonHP] = [target, pokemon].map(p => p.volatiles['zerohp'] ? 0 : p.hp);
+			const averagehp = Math.floor((targetHP + pokemonHP) / 2) || 1;
+			target.sethp(averagehp);
+			this.add('-sethp', target, target.getHealth, '[from] move: Pain Split', '[silent]');
+			pokemon.sethp(averagehp);
+			this.add('-sethp', pokemon, pokemon.getHealth, '[from] move: Pain Split');
+		},
 	},
 	perishsong: {
 		inherit: true,
 		condition: {
 			inherit: true,
+			onEnd(target) {
+				this.add('-start', target, 'perish0');
+				target.faint();
+				if (this.gameType === 'singles' && this.dex.currentMod !== 'gen2stadium2') this.perishSongFaints++;
+			},
 			onResidualOrder: 4,
 		},
 	},
