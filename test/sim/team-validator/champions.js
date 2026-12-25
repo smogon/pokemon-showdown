@@ -35,4 +35,46 @@ describe('Champions National Dex move legality', () => {
 			}
 		}
 	});
+
+	it('should grant moves from pre-evolution types only when NatDex is enabled', () => {
+		for (const [species, ability, moves] of [
+			['Scizor', 'Technician', ['Dragon Ascent', 'Oblivion Wing']],
+			['Tyranitar', 'Sand Stream', ['Precipice Blades', 'Shore Up']],
+		]) {
+			const pokemon = { species, ability, moves, evs: { hp: 1 } };
+			assert.legalTeam([pokemon], `${format}@@@STABmons Move Legality`);
+			assert.legalTeam([pokemon], 'gen9nationaldexag@@@STABmons Move Legality');
+			for (const rules of ['NatDex Mod,STABmons Move Legality', 'STABmons Move Legality,NatDex Mod']) {
+				assert.legalTeam([pokemon], `gen9championsou@@@!! Min Team Size = 1,${rules}`);
+			}
+			assert.false.legalTeam([pokemon], 'gen9championsou@@@!! Min Team Size = 1,STABmons Move Legality');
+			assert.false.legalTeam([pokemon], format);
+			for (const move of moves) {
+				assert.false.legalTeam([pokemon], `${format}@@@STABmons Move Legality,*${move}`);
+				assert.false.legalTeam([pokemon], `${format}@@@STABmons Move Legality,-${move}`);
+			}
+		}
+	});
+
+	it('should retain historical types and reject unrelated type grants', () => {
+		const rotom = { species: 'Rotom-Wash', ability: 'Levitate', moves: ['V-create'], evs: { hp: 1 } };
+		assert.legalTeam([rotom], `${format}@@@STABmons Move Legality`);
+		assert.false.legalTeam([rotom], 'gen9championsou@@@!! Min Team Size = 1,STABmons Move Legality');
+		const togekiss = { species: 'Togekiss', ability: 'Serene Grace', moves: ['Shell Smash'], evs: { hp: 1 } };
+		assert.legalTeam([togekiss], `${format}@@@STABmons Move Legality`);
+		assert.false.legalTeam([togekiss], 'gen9championsou@@@!! Min Team Size = 1,STABmons Move Legality');
+		assert.false.legalTeam([{ species: 'Scizor', ability: 'Technician', moves: ['Spore'], evs: { hp: 1 } }], `${format}@@@STABmons Move Legality`);
+	});
+
+	it('should allow historical Normal moves without granting newer Normal moves', () => {
+		const clefable = moves => ({ species: 'Clefable', ability: 'Magic Guard', moves, evs: { hp: 1 } });
+		assert.legalTeam([clefable(['Shell Smash', 'Extreme Speed', 'Rapid Spin'])], `${format}@@@STABmons Move Legality`);
+		assert.false.legalTeam([clefable(['Boomburst'])], `${format}@@@STABmons Move Legality`);
+	});
+
+	it('should not grant types gained only during Mega Evolution', () => {
+		assert.false.legalTeam([{
+			species: 'Altaria', ability: 'Natural Cure', item: 'Altarianite', moves: ['Geomancy'], evs: { hp: 1 },
+		}], `${format}@@@STABmons Move Legality`);
+	});
 });
