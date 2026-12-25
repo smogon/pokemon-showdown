@@ -940,7 +940,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		pp: 5,
 		priority: 0,
 		target: 'normal',
-		flags: {},
+		flags: { protect: 1 },
 		boosts: { spa: -1, spd: -1 },
 		onPrepareHit(target, source, move) {
 			this.add('-anim', source, 'Decorate', target);
