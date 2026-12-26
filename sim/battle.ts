@@ -2263,7 +2263,6 @@ export class Battle {
 					foe.volatiles['substitute'].hp -= damage;
 					if (foe.volatiles['substitute'].hp <= 0) {
 						foe.removeVolatile('substitute');
-						foe.subFainted = true;
 					} else {
 						this.add('-activate', foe, 'Substitute', '[damage]');
 					}
@@ -2846,7 +2845,6 @@ export class Battle {
 			}
 			action.target.fainted = false;
 			action.target.faintQueued = false;
-			action.target.subFainted = false;
 			action.target.status = '';
 			action.target.hp = 1; // Needed so hp functions works
 			action.target.sethp(action.target.maxhp / 2);

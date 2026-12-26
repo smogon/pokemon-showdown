@@ -143,7 +143,6 @@ export class Pokemon {
 	hp: number;
 	fainted: boolean;
 	faintQueued: boolean;
-	subFainted: boolean | null;
 
 	/** If this Pokemon should revert to its set species when it faints */
 	formeRegression: boolean;
@@ -460,7 +459,6 @@ export class Pokemon {
 
 		this.fainted = false;
 		this.faintQueued = false;
-		this.subFainted = null;
 
 		this.formeRegression = false;
 
