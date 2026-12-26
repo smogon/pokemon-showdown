@@ -930,4 +930,23 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			this.add('-anim', source, 'Shadow Ball', target);
 		},
 	},
+	chocolatiere: {
+		name: "Chocolatiere",
+		shortDesc: "Lowers the target's SpA and SpD by one stage.",
+		category: 'Status',
+		type: 'Fairy',
+		basePower: 0,
+		accuracy: true,
+		pp: 5,
+		priority: 0,
+		target: 'normal',
+		flags: { protect: 1 },
+		boosts: {
+			spa: -1,
+			spd: -1,
+		},
+		onPrepareHit(target, source, move) {
+			this.add('-anim', source, 'Decorate', target);
+		},
+	},
 };

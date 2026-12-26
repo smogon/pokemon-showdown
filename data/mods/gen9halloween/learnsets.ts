@@ -5957,7 +5957,7 @@ export const Learnsets: import('../../../sim/dex-species').ModdedLearnsetDataTab
 			zenheadbutt: ["9M"],
 		},
 	},
-	petmodderkeeganskymin4444: {
+	petmodderpechanerd: {
 		learnset: {
 			acrobatics: ["9M"],
 			agility: ["9M"],
