@@ -66,10 +66,10 @@ describe(`Hyper Beam [Gen 1]`, () => {
 		]]);
 		// All moves hit
 		battle.makeChoices();
-		assert(battle.p2.active[0].volatiles['mustrecharge']);
+		assert(battle.p2.active[0].volatiles.has('mustrecharge'));
 		battle.makeChoices('move clamp', 'auto');
-		assert.false(battle.p2.active[0].volatiles['mustrecharge']);
-		assert(battle.p2.active[0].volatiles['partiallytrapped']);
+		assert.false(battle.p2.active[0].volatiles.has('mustrecharge'));
+		assert(battle.p2.active[0].volatiles.has('partiallytrapped'));
 	});
 
 	it(`Partial trapping moves negate recharge turns (recharging Pokemon is faster)`, () => {
@@ -81,8 +81,8 @@ describe(`Hyper Beam [Gen 1]`, () => {
 		// All moves hit
 		battle.makeChoices();
 		assert.false.fullHP(battle.p1.active[0]);
-		assert.false(battle.p2.active[0].volatiles['mustrecharge']);
-		assert(battle.p2.active[0].volatiles['partiallytrapped']);
+		assert.false(battle.p2.active[0].volatiles.has('mustrecharge'));
+		assert(battle.p2.active[0].volatiles.has('partiallytrapped'));
 	});
 
 	it(`Hyper Beam Wrap underflow glitch`, () => {
@@ -95,11 +95,11 @@ describe(`Hyper Beam [Gen 1]`, () => {
 		battle.p2.active[0].moveSlots[0].pp = 1;
 		// All moves hit in the first turn
 		battle.makeChoices();
-		assert(battle.p2.active[0].volatiles['mustrecharge']);
+		assert(battle.p2.active[0].volatiles.has('mustrecharge'));
 		// Wrap misses, the forced Hyper Beam hits, Wrap PP underflows to 63
 		battle.makeChoices('move wrap', 'auto');
-		assert.false(battle.p2.active[0].volatiles['partiallytrapped']);
-		assert(battle.p2.active[0].volatiles['mustrecharge']);
+		assert.false(battle.p2.active[0].volatiles.has('partiallytrapped'));
+		assert(battle.p2.active[0].volatiles.has('mustrecharge'));
 		assert.log(battle, "|-hint|In Gen 1, if a Pokémon is forced to use a move with 0 PP, the move will underflow to have 63 PP.");
 		assert.equal(battle.p2.active[0].moveSlots[0].pp, 63);
 	});
@@ -112,11 +112,11 @@ describe(`Hyper Beam [Gen 1]`, () => {
 		]]);
 		// All moves hit in the first turn
 		battle.makeChoices();
-		assert(battle.p2.active[0].volatiles['mustrecharge']);
+		assert(battle.p2.active[0].volatiles.has('mustrecharge'));
 		// Clamp misses, the forced Hyper Beam hits
 		battle.makeChoices('move clamp', 'auto');
-		assert.false(battle.p2.active[0].volatiles['partiallytrapped']);
-		assert(battle.p2.active[0].volatiles['mustrecharge']);
+		assert.false(battle.p2.active[0].volatiles.has('partiallytrapped'));
+		assert(battle.p2.active[0].volatiles.has('mustrecharge'));
 	});
 
 	it(`should be soft-locked if it was frozen during the recharge turn`, () => {
@@ -130,7 +130,7 @@ describe(`Hyper Beam [Gen 1]`, () => {
 		const hp = battle.p1.active[0].hp;
 		for (let i = 0; i < 5; i++) {
 			assert.throws(() => battle.choose('p2', 'switch 2'));
-			assert(battle.p2.active[0].volatiles['mustrecharge']);
+			assert(battle.p2.active[0].volatiles.has('mustrecharge'));
 			const request = battle.p2.activeRequest;
 			assert.equal(request.active[0].moves.length, 1);
 			assert.equal(request.active[0].moves[0].id, 'recharge');
@@ -150,7 +150,7 @@ describe(`Hyper Beam [Gen 1]`, () => {
 		const hp = battle.p1.active[0].hp;
 		for (let i = 0; i < 5; i++) {
 			assert.throws(() => battle.choose('p2', 'switch 2'));
-			assert(battle.p2.active[0].volatiles['mustrecharge']);
+			assert(battle.p2.active[0].volatiles.has('mustrecharge'));
 			const request = battle.p2.activeRequest;
 			assert.equal(request.active[0].moves.length, 1);
 			assert.equal(request.active[0].moves[0].id, 'recharge');
@@ -161,7 +161,7 @@ describe(`Hyper Beam [Gen 1]`, () => {
 		battle.makeChoices('move firepunch', 'move recharge');
 		assert.equal(battle.p2.active[0].status, '');
 		battle.makeChoices('move splash', 'move recharge');
-		assert(!battle.p2.active[0].volatiles['mustrecharge']);
+		assert(!battle.p2.active[0].volatiles.has('mustrecharge'));
 		battle.makeChoices('move splash', 'move hyperbeam');
 		assert(battle.p1.active[0].hp < hp);
 	});
@@ -177,7 +177,7 @@ describe(`Hyper Beam [Gen 1]`, () => {
 		const hp = battle.p1.active[0].hp;
 		for (let i = 0; i < 5; i++) {
 			assert.throws(() => battle.choose('p2', 'switch 2'));
-			assert(battle.p2.active[0].volatiles['mustrecharge']);
+			assert(battle.p2.active[0].volatiles.has('mustrecharge'));
 			const request = battle.p2.activeRequest;
 			assert.equal(request.active[0].moves.length, 1);
 			assert.equal(request.active[0].moves[0].id, 'recharge');
@@ -190,7 +190,7 @@ describe(`Hyper Beam [Gen 1]`, () => {
 
 		for (let i = 0; i < 5; i++) {
 			assert.throws(() => battle.choose('p2', 'switch 2'));
-			assert(battle.p2.active[0].volatiles['mustrecharge']);
+			assert(battle.p2.active[0].volatiles.has('mustrecharge'));
 			const request = battle.p2.activeRequest;
 			assert.equal(request.active[0].moves.length, 1);
 			assert.equal(request.active[0].moves[0].id, 'recharge');

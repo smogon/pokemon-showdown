@@ -47,8 +47,8 @@ describe('Perish Song', () => {
 		]]);
 
 		battle.makeChoices();
-		assert(battle.p1.active[0].volatiles['perishsong'], 'Weavile should have been affected by its own Perish Song');
-		assert.false(battle.p2.active[0].volatiles['perishsong'], 'Slowpoke should not have been affected by Perish Song');
+		assert(battle.p1.active[0].volatiles.has('perishsong'), 'Weavile should have been affected by its own Perish Song');
+		assert.false(battle.p2.active[0].volatiles.has('perishsong'), 'Slowpoke should not have been affected by Perish Song');
 	});
 
 	it(`should not affect any Pokemon with the ability Soundproof in Gen 7`, () => {
@@ -59,7 +59,7 @@ describe('Perish Song', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.false(battle.p1.active[0].volatiles['perishsong'], 'Weavile should not have been affected by Perish Song');
-		assert.false(battle.p2.active[0].volatiles['perishsong'], 'Slowpoke should not have been affected by Perish Song');
+		assert.false(battle.p1.active[0].volatiles.has('perishsong'), 'Weavile should not have been affected by Perish Song');
+		assert.false(battle.p2.active[0].volatiles.has('perishsong'), 'Slowpoke should not have been affected by Perish Song');
 	});
 });

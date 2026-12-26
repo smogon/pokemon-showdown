@@ -17,9 +17,10 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		},
 		onAfterMoveSelfPriority: 2,
 		onAfterMoveSelf(pokemon) {
-			const toxicCounter = pokemon.volatiles['residualdmg'] ? pokemon.volatiles['residualdmg'].counter : 1;
+			const residualDamage = pokemon.volatiles.get('residualdmg');
+			const toxicCounter = residualDamage ? residualDamage.counter : 1;
 			this.damage(this.clampIntRange(Math.floor(pokemon.maxhp / 16), 1) * toxicCounter, pokemon);
-			if (pokemon.volatiles['residualdmg']) {
+			if (pokemon.volatiles.has('residualdmg')) {
 				this.hint("In Gen 1, Toxic's counter is retained after Rest and applies to PSN/BRN.", true);
 			}
 		},
@@ -39,7 +40,7 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 				this.add('cant', pokemon, 'par');
 				pokemon.removeVolatile('bide');
 				if (pokemon.removeVolatile('twoturnmove')) {
-					if (pokemon.volatiles['invulnerability']) {
+					if (pokemon.volatiles.has('invulnerability')) {
 						this.hint(`In Gen 1, when a Dig/Fly user is fully paralyzed while semi-invulnerable, ` +
 							`it will remain semi-invulnerable until it switches out or fully executes Dig/Fly`, true);
 					}
@@ -113,9 +114,10 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		},
 		onAfterMoveSelfPriority: 2,
 		onAfterMoveSelf(pokemon) {
-			const toxicCounter = pokemon.volatiles['residualdmg'] ? pokemon.volatiles['residualdmg'].counter : 1;
+			const residualDamage = pokemon.volatiles.get('residualdmg');
+			const toxicCounter = residualDamage ? residualDamage.counter : 1;
 			this.damage(this.clampIntRange(Math.floor(pokemon.maxhp / 16), 1) * toxicCounter, pokemon);
-			if (pokemon.volatiles['residualdmg']) {
+			if (pokemon.volatiles.has('residualdmg')) {
 				this.hint("In Gen 1, Toxic's counter is retained after Rest and applies to PSN/BRN.", true);
 			}
 		},
@@ -143,8 +145,9 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		},
 		onBeforeMovePriority: 3,
 		onBeforeMove(pokemon, target) {
-			pokemon.volatiles['confusion'].time--;
-			if (!pokemon.volatiles['confusion'].time) {
+			const confusion = pokemon.volatiles.get('confusion')!;
+			confusion.time--;
+			if (!confusion.time) {
 				pokemon.removeVolatile('confusion');
 				return;
 			}
@@ -182,7 +185,7 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		name: 'trapped',
 		onTrapPokemon(pokemon) {
 			if (!this.effectState.source?.isActive) {
-				delete pokemon.volatiles['trapped'];
+				pokemon.volatiles.delete('trapped');
 				return;
 			}
 			pokemon.trapped = true;
@@ -246,20 +249,20 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		},
 		onAfterMove(pokemon, target, move) {
 			if (target && target.hp <= 0) {
-				delete pokemon.volatiles['partialtrappinglock'];
+				pokemon.volatiles.delete('partialtrappinglock');
 				return;
 			}
 			if (this.effectState.duration === 1) {
 				if (this.effectState.totalDuration !== 5) {
 					pokemon.addVolatile('fakepartiallytrapped');
-					pokemon.volatiles['fakepartiallytrapped'].counterpart = target;
+					pokemon.volatiles.get('fakepartiallytrapped')!.counterpart = target;
 					target.addVolatile('fakepartiallytrapped');
-					target.volatiles['fakepartiallytrapped'].counterpart = pokemon;
+					target.volatiles.get('fakepartiallytrapped')!.counterpart = pokemon;
 				}
 			} else {
 				target.addVolatile('partiallytrapped', pokemon, move);
 				if (this.effectState.totalDuration - this.effectState.duration! > 0) {
-					target.volatiles['partiallytrapped'].maybeLocked = true;
+					target.volatiles.get('partiallytrapped')!.maybeLocked = true;
 				}
 			}
 		},
@@ -279,7 +282,7 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		onStart: undefined, // no inherit
 		onAfterMove(pokemon, target, move) {
 			if (target && target.hp <= 0) {
-				delete pokemon.volatiles['mustrecharge'];
+				pokemon.volatiles.delete('mustrecharge');
 				return;
 			}
 			this.add('-mustrecharge', pokemon);
@@ -297,7 +300,7 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 			return this.effectState.move;
 		},
 		onAfterMove(pokemon) {
-			if (pokemon.volatiles['lockedmove'].time <= 0) {
+			if (pokemon.volatiles.get('lockedmove')!.time <= 0) {
 				pokemon.removeVolatile('lockedmove');
 			}
 		},

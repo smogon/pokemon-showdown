@@ -3,7 +3,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		flags: { snatch: 1, metronome: 1 },
 		onHit(target) {
-			if (target.volatiles['substitute']) {
+			if (target.volatiles.has('substitute')) {
 				return false;
 			}
 			const stats: BoostID[] = [];
@@ -53,8 +53,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					const move = this.dex.moves.get(moveid);
 					if (
 						move.flags['noassist'] ||
-						(this.field.pseudoWeather['gravity'] && move.flags['gravity']) ||
-						(target.volatiles['healblock'] && move.flags['heal'])
+						(this.field.pseudoWeather.has('gravity') && move.flags['gravity']) ||
+						(target.volatiles.has('healblock') && move.flags['heal'])
 					) {
 						continue;
 					}
@@ -237,8 +237,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 
 			if (
 				move.flags['failcopycat'] ||
-				(this.field.pseudoWeather['gravity'] && move.flags['gravity']) ||
-				(pokemon.volatiles['healblock'] && move.flags['heal'])
+				(this.field.pseudoWeather.has('gravity') && move.flags['gravity']) ||
+				(pokemon.volatiles.has('healblock') && move.flags['heal'])
 			) {
 				return false;
 			}
@@ -274,7 +274,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				delete move.onHit;
 				move.self = { boosts: { atk: 1, def: 1, spe: -1 } };
 				move.target = 'self';
-			} else if (target?.volatiles['substitute']) {
+			} else if (target?.volatiles.has('substitute')) {
 				delete move.volatileStatus;
 				delete move.onHit;
 			}
@@ -343,7 +343,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				type: '???',
 			} as unknown as ActiveMove;
 			const damage = this.actions.getDamage(source, target, moveData, true);
-			Object.assign(target.side.slotConditions[target.position]['futuremove'], {
+			Object.assign(target.side.slotConditions[target.position].get('futuremove')!, {
 				duration: 3,
 				move: 'doomdesire',
 				source,
@@ -375,7 +375,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	dreameater: {
 		inherit: true,
 		onTryImmunity(target) {
-			return target.status === 'slp' && !target.volatiles['substitute'];
+			return target.status === 'slp' && !target.volatiles.has('substitute');
 		},
 	},
 	embargo: {
@@ -451,7 +451,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		basePower: 50,
 		onTry(source, target) {
-			if (!target.volatiles['protect']) {
+			if (!target.volatiles.has('protect')) {
 				this.add('-fail', source);
 				return null;
 			}
@@ -495,19 +495,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			const item = source.getItem();
 			if (!this.singleEvent('TakeItem', item, source.itemState, source, source, move, item)) return false;
 			if (!item.fling) return false;
+			move.flungItem = item.id;
 			move.basePower = item.fling.basePower;
 			this.debug(`BP: ${move.basePower}`);
-			if (item.isBerry) {
-				move.onHit = function (foe) {
-					if (this.singleEvent('Eat', item, source.itemState, foe, source, move)) {
-						this.runEvent('EatItem', foe, source, move, item);
-						if (item.id === 'leppaberry') foe.staleness = 'external';
-					}
-					if (item.onEat) foe.ateBerry = true;
-				};
-			} else if (item.fling.effect) {
-				move.onHit = item.fling.effect;
-			} else {
+			if (!item.isBerry && !item.fling.effect) {
 				if (!move.secondaries) move.secondaries = [];
 				if (item.fling.status) {
 					move.secondaries.push({ status: item.fling.status });
@@ -526,7 +517,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		beforeMoveCallback: undefined, // no inherit
 		onTry(pokemon) {
-			if (pokemon.volatiles['focuspunch']?.lostFocus) {
+			if (pokemon.volatiles.get('focuspunch')?.lostFocus) {
 				this.attrLastMove('[still]');
 				this.add('cant', pokemon, 'Focus Punch', 'Focus Punch');
 				return null;
@@ -566,7 +557,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				type: '???',
 			} as unknown as ActiveMove;
 			const damage = this.actions.getDamage(source, target, moveData, true);
-			Object.assign(target.side.slotConditions[target.position]['futuremove'], {
+			Object.assign(target.side.slotConditions[target.position].get('futuremove')!, {
 				duration: 3,
 				move: 'futuresight',
 				source,
@@ -835,7 +826,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		condition: {
 			inherit: true,
 			onStart(target) {
-				if (target.volatiles['ingrain'] || target.ability === 'levitate') return false;
+				if (target.volatiles.has('ingrain') || target.ability === 'levitate') return false;
 				this.add('-start', target, 'Magnet Rise');
 			},
 			onResidualOrder: 10,
@@ -864,8 +855,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				(!move.isNonstandard || move.isNonstandard === 'Unobtainable') &&
 				move.flags['metronome'] &&
 				(![2, 4].includes(this.gen) || !pokemon.moves.includes(move.id)) &&
-				!(this.field.pseudoWeather['gravity'] && move.flags['gravity']) &&
-				!(pokemon.volatiles['healblock'] && move.flags['heal'])
+				!(this.field.pseudoWeather.has('gravity') && move.flags['gravity']) &&
+				!(pokemon.volatiles.has('healblock') && move.flags['heal'])
 			));
 			let randomMove = '';
 			if (moves.length) {
@@ -882,7 +873,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			protect: 1, allyanim: 1, noassist: 1, failcopycat: 1, failencore: 1, failinstruct: 1, failmimic: 1,
 		},
 		onHit(target, source) {
-			if (source.transformed || !target.lastMove || target.volatiles['substitute']) {
+			if (source.transformed || !target.lastMove || target.volatiles.has('substitute')) {
 				return false;
 			}
 			if (target.lastMove.flags['failmimic'] || source.moves.includes(target.lastMove.id)) {
@@ -1045,12 +1036,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onTryHit(target, source, move) {
 				if (this.checkMoveBypassesProtect(move, source, target)) return;
 				this.add('-activate', target, 'Protect');
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is NOT reset
-					if (source.volatiles['lockedmove'].trueDuration >= 2) {
-						source.volatiles['lockedmove'].duration = 2;
-					}
+				const lockedMove = source.volatiles.get('lockedmove');
+				// Outrage counter is NOT reset
+				if (lockedMove && lockedMove.trueDuration >= 2) {
+					lockedMove.duration = 2;
 				}
 				return null;
 			},
@@ -1067,10 +1056,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onFoeBeforeSwitchOut(pokemon) {
 				const source: Pokemon = this.effectState.source;
 				this.debug('Pursuit start');
+				const encore = source.volatiles.get('encore');
 				if (
-					['frz', 'slp'].includes(source.status) || (source.hasAbility('truant') && source.volatiles['truant']) ||
+					['frz', 'slp'].includes(source.status) || (source.hasAbility('truant') && source.volatiles.has('truant')) ||
 					!source.isAdjacent(pokemon) || !source.hp ||
-					(source.volatiles['encore'] && source.volatiles['encore'].move !== 'pursuit') ||
+					(encore && encore.move !== 'pursuit') ||
 					!this.queue.cancelMove(source)
 				) {
 					return;
@@ -1113,7 +1103,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 						this.add('-sideend', pokemon.side, this.dex.conditions.get(condition).name, '[from] move: Rapid Spin', `[of] ${pokemon}`);
 					}
 				}
-				if (pokemon.volatiles['partiallytrapped']) {
+				if (pokemon.volatiles.has('partiallytrapped')) {
 					pokemon.removeVolatile('partiallytrapped');
 				}
 			},
@@ -1202,7 +1192,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			failcopycat: 1, failinstruct: 1, failmimic: 1, nosketch: 1,
 		},
 		onHit(target, source) {
-			if (source.transformed || !target.lastMove || target.volatiles['substitute']) {
+			if (source.transformed || !target.lastMove || target.volatiles.has('substitute')) {
 				return false;
 			}
 			if (target.lastMove.flags['nosketch'] || source.moves.includes(target.lastMove.id)) {
@@ -1227,7 +1217,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	sleeptalk: {
 		inherit: true,
 		onTryHit(pokemon) {
-			return !pokemon.volatiles['choicelock'] && !pokemon.volatiles['encore'];
+			return !pokemon.volatiles.has('choicelock') && !pokemon.volatiles.has('encore');
 		},
 	},
 	snatch: {
@@ -1316,15 +1306,17 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.attrLastMove('[still]');
 					return null;
 				}
-				if (damage > target.volatiles['substitute'].hp) {
-					damage = target.volatiles['substitute'].hp as number;
+				const substitute = target.volatiles.get('substitute')!;
+				if (damage > substitute.hp) {
+					damage = substitute.hp as number;
 				}
-				target.volatiles['substitute'].hp -= damage;
+				substitute.hp -= damage;
 				source.lastDamage = damage;
-				if (target.volatiles['substitute'].hp <= 0) {
+				if (substitute.hp <= 0) {
 					target.removeVolatile('substitute');
 					target.addVolatile('substitutebroken');
-					if (target.volatiles['substitutebroken']) target.volatiles['substitutebroken'].move = move.id;
+					const brokenSubstitute = target.volatiles.get('substitutebroken');
+					if (brokenSubstitute) brokenSubstitute.move = move.id;
 				} else {
 					this.add('-activate', target, 'Substitute', '[damage]');
 				}
@@ -1344,7 +1336,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		onTry(source, target) {
 			const action = this.queue.willMove(target);
-			if (action?.choice !== 'move' || action.move.category === 'Status' || target.volatiles['mustrecharge']) {
+			if (action?.choice !== 'move' || action.move.category === 'Status' || target.volatiles.has('mustrecharge')) {
 				this.add('-fail', source);
 				return null;
 			}
@@ -1353,7 +1345,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	swallow: {
 		inherit: true,
 		onTry(source) {
-			return !!source.volatiles['stockpile'];
+			return source.volatiles.has('stockpile');
 		},
 	},
 	synthesis: {
@@ -1453,7 +1445,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (pokemon.hasType('Poison')) {
 					this.add('-sideend', pokemon.side, 'move: Toxic Spikes', `[of] ${pokemon}`);
 					pokemon.side.removeSideCondition('toxicspikes');
-				} else if (pokemon.volatiles['substitute'] || pokemon.hasType('Steel') || pokemon.hasAbility('magicguard')) {
+				} else if (pokemon.volatiles.has('substitute') || pokemon.hasType('Steel') || pokemon.hasAbility('magicguard')) {
 					// do nothing
 				} else if (this.effectState.layers >= 2) {
 					pokemon.trySetStatus('tox', pokemon.side.foe.active[0]);

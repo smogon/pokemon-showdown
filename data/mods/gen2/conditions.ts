@@ -96,12 +96,16 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		effectType: 'Status',
 		onStart(target) {
 			this.add('-status', target, 'tox');
-			if (!target.volatiles['residualdmg']) target.addVolatile('residualdmg');
-			target.volatiles['residualdmg'].counter = 0;
+			let residualDamage = target.volatiles.get('residualdmg');
+			if (!residualDamage) {
+				target.addVolatile('residualdmg');
+				residualDamage = target.volatiles.get('residualdmg');
+			}
+			residualDamage!.counter = 0;
 		},
 		onAfterMoveSelfPriority: 3,
 		onAfterMoveSelf(pokemon) {
-			const damage = this.clampIntRange(Math.floor(pokemon.maxhp / 16), 1) * pokemon.volatiles['residualdmg'].counter;
+			const damage = this.clampIntRange(Math.floor(pokemon.maxhp / 16), 1) * pokemon.volatiles.get('residualdmg')!.counter;
 			this.damage(damage, pokemon, pokemon);
 		},
 		onSwitchOut(pokemon) {
@@ -128,8 +132,9 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 			}
 		},
 		onBeforeMove(pokemon, target, move) {
-			pokemon.volatiles['confusion'].time--;
-			if (!pokemon.volatiles['confusion'].time) {
+			const confusion = pokemon.volatiles.get('confusion')!;
+			confusion.time--;
+			if (!confusion.time) {
 				pokemon.removeVolatile('confusion');
 				return;
 			}
@@ -171,7 +176,7 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		onResidual(target) {
 			if ((target.lastMove?.id === 'struggle') || target.status === 'slp') {
 				// don't lock, and bypass confusion for calming
-				delete target.volatiles['lockedmove'];
+				target.volatiles.delete('lockedmove');
 			}
 		},
 		onStart(target, source, effect) {
@@ -184,14 +189,14 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		},
 		onEnd(target) {
 			// Confusion begins even if already confused
-			delete target.volatiles['confusion'];
+			target.volatiles.delete('confusion');
 			if (!target.side.getSideCondition('safeguard')) target.addVolatile('confusion');
 		},
 		onLockMove() {
 			return this.effectState.move;
 		},
 		onMoveAborted(pokemon) {
-			delete pokemon.volatiles['lockedmove'];
+			pokemon.volatiles.delete('lockedmove');
 		},
 	},
 	futuremove: {
@@ -232,22 +237,23 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 	residualdmg: {
 		name: 'residualdmg',
 		onStart(target) {
-			target.volatiles['residualdmg'].counter = 0;
+			target.volatiles.get('residualdmg')!.counter = 0;
 		},
 		onAfterMoveSelfPriority: 100,
 		onAfterMoveSelf(pokemon) {
-			if (['brn', 'psn', 'tox'].includes(pokemon.status)) pokemon.volatiles['residualdmg'].counter++;
+			if (['brn', 'psn', 'tox'].includes(pokemon.status)) pokemon.volatiles.get('residualdmg')!.counter++;
 		},
 		onAfterSwitchInSelf(pokemon) {
-			if (['brn', 'psn', 'tox'].includes(pokemon.status)) pokemon.volatiles['residualdmg'].counter++;
+			if (['brn', 'psn', 'tox'].includes(pokemon.status)) pokemon.volatiles.get('residualdmg')!.counter++;
 		},
 	},
 };
 
 function residualdmg(battle: Battle, pokemon: Pokemon) {
-	if (pokemon.volatiles['residualdmg']) {
+	const residualDamage = pokemon.volatiles.get('residualdmg');
+	if (residualDamage) {
 		const residualDmg = battle.clampIntRange(
-			Math.floor(pokemon.maxhp / 16) * pokemon.volatiles['residualdmg'].counter, 1
+			Math.floor(pokemon.maxhp / 16) * residualDamage.counter, 1
 		);
 		battle.damage(residualDmg, pokemon);
 		battle.hint("In Gen 2, Toxic's counter is retained through Baton Pass/Heal Bell and applies to PSN/BRN.", true);

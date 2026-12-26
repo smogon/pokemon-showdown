@@ -70,7 +70,7 @@ describe('Champions abilities', () => {
 				{ species: 'Wynaut', moves: ['sleeptalk'] },
 			]]);
 			const tatsugiri = battle.p1.active[1];
-			assert(tatsugiri.volatiles['commanding']);
+			assert(tatsugiri.volatiles.has('commanding'));
 			battle.makeChoices('move wavecrash -2, pass', 'auto');
 
 			assert.log(battle, '|-fail|p1a: Dondozo');
@@ -87,7 +87,7 @@ describe('Champions abilities', () => {
 				{ species: 'Dondozo', ability: 'shellarmor', moves: ['sleeptalk'] },
 			]]);
 			const [tatsugiri, dondozo] = battle.p2.active;
-			assert(tatsugiri.volatiles['commanding']);
+			assert(tatsugiri.volatiles.has('commanding'));
 			battle.makeChoices();
 
 			assert.fullHP(tatsugiri);
@@ -106,7 +106,7 @@ describe('Champions abilities', () => {
 			const [wobbuffet, wynaut] = battle.p2.active;
 			wynaut.faint();
 			battle.resolveFaints();
-			assert(tatsugiri.volatiles['commanding']);
+			assert(tatsugiri.volatiles.has('commanding'));
 			battle.makeChoices();
 
 			assert.fullHP(tatsugiri);
@@ -311,7 +311,7 @@ describe('Champions abilities', () => {
 
 			battle.makeChoices('move encore 1, move calmmind', 'move frustration 2, move agility');
 			battle.makeChoices('move encore 1, move calmmind', 'move leer, move agility');
-			assert(battle.p2.active[0].volatiles['encore'], `Meowstic should be encored`);
+			assert(battle.p2.active[0].volatiles.has('encore'), `Meowstic should be encored`);
 			assert.false.fullHP(battle.p1.active[0]);
 		});
 	});
@@ -449,7 +449,7 @@ describe('Champions moves', () => {
 
 			battle.makeChoices();
 			assert.fainted(battle.p1.active[0]);
-			assert(battle.p2.sideConditions['spikes']);
+			assert(battle.p2.sideConditions.has('spikes'));
 		});
 	});
 
@@ -945,7 +945,7 @@ describe('Champions moves', () => {
 
 			battle.makeChoices();
 			assert.fainted(battle.p2.active[0]);
-			assert.false(battle.p2.sideConditions['stealthrock']);
+			assert.false(battle.p2.sideConditions.has('stealthrock'));
 		});
 	});
 
@@ -960,7 +960,7 @@ describe('Champions moves', () => {
 
 			battle.makeChoices();
 			assert.fainted(battle.p1.active[0]);
-			assert(battle.p2.sideConditions['stealthrock']);
+			assert(battle.p2.sideConditions.has('stealthrock'));
 		});
 	});
 });

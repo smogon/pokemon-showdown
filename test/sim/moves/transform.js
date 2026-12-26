@@ -59,7 +59,7 @@ describe('Transform', () => {
 			{ species: "Sawk", ability: 'sturdy', moves: ['focusenergy'] },
 		]]);
 		battle.makeChoices('move transform', 'move focusenergy');
-		assert(battle.p1.active[0].volatiles['focusenergy']);
+		assert(battle.p1.active[0].volatiles.has('focusenergy'));
 	});
 
 	it('should copy the target\'s moves with 5 PP each', () => {
@@ -263,7 +263,7 @@ describe('Transform', () => {
 			], [
 				{ species: "Sawk", ability: 'sturdy', moves: ['focusenergy'] },
 			]]);
-			assert.constant(() => battle.p1.active[0].volatiles['focusenergy'], () => battle.makeChoices('move transform', 'move focusenergy'));
+			assert.constant(() => battle.p1.active[0].volatiles.has('focusenergy'), () => battle.makeChoices('move transform', 'move focusenergy'));
 		});
 	});
 

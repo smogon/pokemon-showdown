@@ -39,8 +39,8 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		onBeforeMove(pokemon) {
 			if (this.effectState.timerDecreased !== this.turn) {
 				this.effectState.timerDecreased = this.turn;
-				pokemon.volatiles.confusion.time--;
-				if (!pokemon.volatiles.confusion.time) {
+				pokemon.volatiles.get('confusion')!.time--;
+				if (!pokemon.volatiles.get('confusion')!.time) {
 					pokemon.removeVolatile('confusion');
 					return;
 				}

@@ -18,12 +18,12 @@ describe('Thrash [Gen 1]', () => {
 		]]);
 		const nidoking = battle.p1.active[0];
 		battle.makeChoices();
-		assert.equal(nidoking.volatiles['lockedmove'].time, 2);
+		assert.equal(nidoking.volatiles.get('lockedmove').time, 2);
 		battle.makeChoices();
 		battle.makeChoices();
 		assert.log(battle, '|-start|p1a: Nidoking|confusion|[silent]');
-		assert(!nidoking.volatiles['lockedmove']);
-		assert(nidoking.volatiles['confusion']);
+		assert(!nidoking.volatiles.has('lockedmove'));
+		assert(nidoking.volatiles.has('confusion'));
 	});
 
 	it("Four turn Thrash", () => {
@@ -34,13 +34,13 @@ describe('Thrash [Gen 1]', () => {
 		]]);
 		const nidoking = battle.p1.active[0];
 		battle.makeChoices();
-		assert.equal(nidoking.volatiles['lockedmove'].time, 3);
+		assert.equal(nidoking.volatiles.get('lockedmove').time, 3);
 		battle.makeChoices();
 		battle.makeChoices();
 		battle.makeChoices();
 		assert.log(battle, '|-start|p1a: Nidoking|confusion|[silent]');
-		assert(!nidoking.volatiles['lockedmove']);
-		assert(nidoking.volatiles['confusion']);
+		assert(!nidoking.volatiles.has('lockedmove'));
+		assert(nidoking.volatiles.has('confusion'));
 	});
 
 	it("Thrash locks the user in, even if it targets a semi-invulnerable foe", () => {
@@ -51,7 +51,7 @@ describe('Thrash [Gen 1]', () => {
 		]]);
 		const nidoking = battle.p1.active[0];
 		battle.makeChoices();
-		assert(nidoking.volatiles['lockedmove']);
+		assert(nidoking.volatiles.has('lockedmove'));
 	});
 
 	it("Thrash locks the user in, even if it targets a Ghost type", () => {
@@ -62,7 +62,7 @@ describe('Thrash [Gen 1]', () => {
 		]]);
 		const nidoking = battle.p1.active[0];
 		battle.makeChoices();
-		assert(nidoking.volatiles['lockedmove']);
+		assert(nidoking.volatiles.has('lockedmove'));
 	});
 
 	it("Thrash locks the user in, even if it targets and breaks a Substitute", () => {
@@ -74,7 +74,7 @@ describe('Thrash [Gen 1]', () => {
 		const nidoking = battle.p1.active[0];
 		const alakazam = battle.p2.active[0];
 		battle.makeChoices();
-		assert(nidoking.volatiles['lockedmove']);
+		assert(nidoking.volatiles.has('lockedmove'));
 		assert(alakazam.subFainted);
 	});
 
@@ -87,7 +87,7 @@ describe('Thrash [Gen 1]', () => {
 		const nidoking = battle.p1.active[0];
 		for (let i = 0; i < 10; i++) {
 			battle.makeChoices();
-			assert.equal(nidoking.volatiles['lockedmove'].time, 2);
+			assert.equal(nidoking.volatiles.get('lockedmove').time, 2);
 		}
 	});
 
@@ -99,10 +99,10 @@ describe('Thrash [Gen 1]', () => {
 		]]);
 		const nidoking = battle.p1.active[0];
 		battle.makeChoices();
-		assert.equal(nidoking.volatiles['lockedmove'].time, 3);
-		assert(nidoking.volatiles['disable'].time > 1);
+		assert.equal(nidoking.volatiles.get('lockedmove').time, 3);
+		assert(nidoking.volatiles.get('disable').time > 1);
 		battle.makeChoices();
-		assert.equal(nidoking.volatiles['lockedmove'].time, 3);
+		assert.equal(nidoking.volatiles.get('lockedmove').time, 3);
 	});
 
 	it("Thrash accuracy bug", () => {
@@ -113,9 +113,9 @@ describe('Thrash [Gen 1]', () => {
 		]]);
 		const nidoking = battle.p1.active[0];
 		battle.makeChoices();
-		assert.equal(nidoking.volatiles['lockedmove'].accuracy, 168);
+		assert.equal(nidoking.volatiles.get('lockedmove').accuracy, 168);
 		battle.makeChoices();
-		assert.equal(nidoking.volatiles['lockedmove'].accuracy, 84);
+		assert.equal(nidoking.volatiles.get('lockedmove').accuracy, 84);
 		assert.log(battle, '-miss|p1a: Nidoking');
 	});
 });

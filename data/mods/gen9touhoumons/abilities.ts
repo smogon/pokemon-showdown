@@ -103,7 +103,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	nightsong: {
 		onModifyTypePriority: -1,
 		onModifyType(move, pokemon) {
-			if (move.flags['sound'] && !pokemon.volatiles['dynamax']) { // hardcode
+			if (move.flags['sound'] && !pokemon.volatiles.has('dynamax')) { // hardcode
 				move.type = 'Dark';
 			}
 		},
@@ -241,7 +241,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	},
 	delusion: {
 		onResidual(pokemon) {
-			if (pokemon.volatiles['confusion'] || this.field.isTerrain('psychicterrain')) {
+			if (pokemon.volatiles.has('confusion') || this.field.isTerrain('psychicterrain')) {
 				this.heal(pokemon.baseMaxhp / 8);
 			}
 		},
@@ -257,7 +257,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 					this.add('-ability', pokemon, 'Surprise', 'boost');
 					activated = true;
 				}
-				if (target.volatiles['substitute'] || target.hasType('Psychic')) {
+				if (target.volatiles.has('substitute') || target.hasType('Psychic')) {
 					this.add('-immune', target);
 				} else {
 					this.boost({ spa: -1 }, target, pokemon, null, true);
@@ -393,7 +393,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				if (move.callsMove) return;
 				if (this.effectState.lastMove === move.id && pokemon.moveLastTurnResult) {
 					this.effectState.numConsecutive++;
-				} else if (pokemon.volatiles['twoturnmove']) {
+				} else if (pokemon.volatiles.has('twoturnmove')) {
 					if (this.effectState.lastMove !== move.id) {
 						this.effectState.numConsecutive = 1;
 					} else {
@@ -588,12 +588,12 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onTerrainChange(pokemon) {
 			if (this.field.isTerrain('grassyterrain')) {
 				pokemon.addVolatile('cactusdrive');
-			} else if (!pokemon.volatiles['cactusdrive']?.fromBooster) {
+			} else if (!pokemon.volatiles.get('cactusdrive')?.fromBooster) {
 				pokemon.removeVolatile('cactusdrive');
 			}
 		},
 		onEnd(pokemon) {
-			delete pokemon.volatiles['cactusdrive'];
+			pokemon.volatiles.delete('cactusdrive');
 			this.add('-end', pokemon, 'Cactus Drive', '[silent]');
 		},
 		condition: {

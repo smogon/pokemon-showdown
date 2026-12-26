@@ -2269,6 +2269,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 		onBeforeSwitchIn(pokemon) {
 			const allies = pokemon.side.pokemon.splice(1);
 			pokemon.side.pokemonLeft = 1;
+			this.eventHandlers.initializeIndex();
 			const newSpecies = this.dex.deepClone(pokemon.baseSpecies);
 			newSpecies.abilities = allies[1].baseSpecies.abilities;
 			newSpecies.baseStats = allies[2].baseSpecies.baseStats;
@@ -2484,18 +2485,9 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 					if (!this.singleEvent('TakeItem', item, source.itemState, source, source, m, item)) return false;
 					if (!item.fling) return false;
 					if (/^tr\d\d/i.test(item.id)) return false;
+					m.flungItem = item.id;
 					m.basePower = item.fling.basePower;
-					if (item.isBerry) {
-						m.onHit = function (foe) {
-							if (this.singleEvent('Eat', item, null, foe, null, null)) {
-								this.runEvent('EatItem', foe, null, null, item);
-								if (item.id === 'leppaberry') foe.staleness = 'external';
-							}
-							if (item.onEat) foe.ateBerry = true;
-						};
-					} else if (item.fling.effect) {
-						m.onHit = item.fling.effect;
-					} else {
+					if (!item.isBerry && !item.fling.effect) {
 						if (!m.secondaries) m.secondaries = [];
 						if (item.fling.status) {
 							m.secondaries.push({ status: item.fling.status });
@@ -2504,6 +2496,20 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 						}
 					}
 					source.addVolatile('fling');
+				};
+				move.onHit = function (target, source, m) {
+					if (!m.flungItem) return;
+					const item = this.dex.items.getByID(m.flungItem);
+					if (!item.isBerry) {
+						const hitEffect = item.fling?.effect;
+						return typeof hitEffect === 'function' ? hitEffect.call(this, target, source, m) : hitEffect;
+					}
+
+					if (this.singleEvent('Eat', item, null, target, null, null)) {
+						this.runEvent('EatItem', target, null, null, item);
+						if (item.id === 'leppaberry') target.staleness = 'external';
+					}
+					if (item.onEat) target.ateBerry = true;
 				};
 			}
 		},
@@ -2572,7 +2578,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 			case 'doomdesire': {
 				move.onTry = function (source, subtarget) {
 					if (!subtarget.side.addSlotCondition(subtarget, 'futuremove')) return false;
-					Object.assign(subtarget.side.slotConditions[subtarget.position]['futuremove'], {
+					Object.assign(subtarget.side.slotConditions[subtarget.position].get('futuremove')!, {
 						move: 'doomdesire',
 						source,
 						moveData: {
@@ -2595,7 +2601,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 			case 'futuresight': {
 				move.onTry = function (source, subtarget) {
 					if (!subtarget.side.addSlotCondition(subtarget, 'futuremove')) return false;
-					Object.assign(subtarget.side.slotConditions[subtarget.position]['futuremove'], {
+					Object.assign(subtarget.side.slotConditions[subtarget.position].get('futuremove')!, {
 						duration: 3,
 						move: 'futuresight',
 						source,

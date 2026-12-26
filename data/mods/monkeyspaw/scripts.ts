@@ -5,7 +5,7 @@ export const Scripts: ModdedBattleScriptsData = {
 
 		const dynamaxEnding: Pokemon[] = [];
 		for (const pokemon of this.getAllActive()) {
-			if (pokemon.volatiles['dynamax']?.turns <= 0) {
+			if (pokemon.volatiles.get('dynamax')?.turns <= 0) {
 				dynamaxEnding.push(pokemon);
 			}
 		}
@@ -20,16 +20,18 @@ export const Scripts: ModdedBattleScriptsData = {
 		// Gen 1 partial trapping ends when either Pokemon or a switch in faints to residual damage
 		if (this.gen === 1) {
 			for (const pokemon of this.getAllActive()) {
-				if (pokemon.volatiles['partialtrappinglock']) {
-					const target = pokemon.volatiles['partialtrappinglock'].locked;
-					if (target.hp <= 0 || !target.volatiles['partiallytrapped']) {
-						delete pokemon.volatiles['partialtrappinglock'];
+				const partialTrappingLock = pokemon.volatiles.get('partialtrappinglock');
+				if (partialTrappingLock) {
+					const target = partialTrappingLock.locked;
+					if (target.hp <= 0 || !target.volatiles.has('partiallytrapped')) {
+						pokemon.volatiles.delete('partialtrappinglock');
 					}
 				}
-				if (pokemon.volatiles['partiallytrapped']) {
-					const source = pokemon.volatiles['partiallytrapped'].source;
-					if (source.hp <= 0 || !source.volatiles['partialtrappinglock']) {
-						delete pokemon.volatiles['partiallytrapped'];
+				const partiallyTrapped = pokemon.volatiles.get('partiallytrapped');
+				if (partiallyTrapped) {
+					const source = partiallyTrapped.source;
+					if (source.hp <= 0 || !source.volatiles.has('partialtrappinglock')) {
+						pokemon.volatiles.delete('partiallytrapped');
 					}
 				}
 			}
@@ -186,6 +188,9 @@ export const Scripts: ModdedBattleScriptsData = {
 		// returns whether or not we ended in a callback
 		switch (action.choice) {
 		case 'start': {
+			// Team Preview actions have finalized the rosters before the start action
+			this.eventHandlers.initializeIndex();
+
 			for (const side of this.sides) {
 				if (side.pokemonLeft) side.pokemonLeft = side.pokemon.length;
 				this.add('teamsize', side.id, side.pokemon.length);
@@ -382,7 +387,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			let reviveSwitch = false; // Used to ignore the fake switch for Revival Blessing
 			if (switches[i] && !this.canSwitch(this.sides[i])) {
 				for (const pokemon of this.sides[i].active) {
-					if (this.sides[i].slotConditions[pokemon.position]['revivalblessing']) {
+					if (this.sides[i].slotConditions[pokemon.position].has('revivalblessing')) {
 						reviveSwitch = true;
 						continue;
 					}

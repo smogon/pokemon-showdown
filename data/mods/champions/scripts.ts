@@ -49,7 +49,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		// Stalwart sets trackTarget in ModifyMove, but ModifyMove happens after getTarget, so
 		// we need to manually check for Stalwart here
 		if (pokemon.hasAbility(['stalwart', 'propellertail'])) tracksTarget = true;
-		if (tracksTarget && originalTarget?.isActive && !originalTarget.volatiles['commanding']) {
+		if (tracksTarget && originalTarget?.isActive && !originalTarget.volatiles.has('commanding')) {
 			// smart-tracking move's original target is on the field: target it
 			return originalTarget;
 		}
@@ -58,7 +58,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		// Dragon Darts can target itself if Ally Switch is used afterwards
 		if (move.smartTarget) {
 			const curTarget = pokemon.getAtLoc(targetLoc);
-			return curTarget && !curTarget.fainted && !curTarget.volatiles['commanding'] ?
+			return curTarget && !curTarget.fainted && !curTarget.volatiles.has('commanding') ?
 				curTarget : this.getRandomTarget(pokemon, move);
 		}
 
@@ -66,13 +66,13 @@ export const Scripts: ModdedBattleScriptsData = {
 		const selfLoc = pokemon.getLocOf(pokemon);
 		if (
 			['adjacentAlly', 'any', 'normal'].includes(move.target) && targetLoc === selfLoc &&
-			!pokemon.volatiles['twoturnmove'] && !pokemon.volatiles['iceball'] && !pokemon.volatiles['rollout']
+			!pokemon.volatiles.has('twoturnmove') && !pokemon.volatiles.has('iceball') && !pokemon.volatiles.has('rollout')
 		) {
 			return move.flags['futuremove'] ? pokemon : null;
 		}
 		if (move.target !== 'randomNormal' && this.validTargetLoc(targetLoc, pokemon, move.target)) {
 			const target = pokemon.getAtLoc(targetLoc);
-			if (target?.fainted || target?.volatiles['commanding']) {
+			if (target?.fainted || target?.volatiles.has('commanding')) {
 				if (this.gameType === 'freeforall') {
 					// Target is a fainted opponent in a free-for-all battle; attack shouldn't retarget
 					return target;
@@ -85,7 +85,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					return target;
 				}
 			}
-			if (target && !target.fainted && !target.volatiles['commanding']) {
+			if (target && !target.fainted && !target.volatiles.has('commanding')) {
 				// Target is unfainted: use selected target location
 				return target;
 			}
@@ -112,7 +112,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			return pokemon;
 		} else if (move.target === 'adjacentAlly') {
 			if (this.gameType === 'singles') return null;
-			const adjacentAllies = pokemon.adjacentAllies().filter(ally => !ally.volatiles['commanding']);
+			const adjacentAllies = pokemon.adjacentAllies().filter(ally => !ally.volatiles.has('commanding'));
 			return adjacentAllies.length ? this.sample(adjacentAllies) : null;
 		}
 		if (this.gameType === 'singles') return pokemon.side.foe.active[0];
@@ -121,25 +121,25 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (move.target === 'adjacentFoe' || move.target === 'normal' || move.target === 'randomNormal') {
 				// even if a move can target an ally, auto-resolution will never make it target an ally
 				// i.e. if both your opponents faint before you use Flamethrower, it will fail instead of targeting your ally
-				const adjacentFoes = pokemon.adjacentFoes().filter(foe => !foe.volatiles['commanding']);
+				const adjacentFoes = pokemon.adjacentFoes().filter(foe => !foe.volatiles.has('commanding'));
 				if (adjacentFoes.length) return this.sample(adjacentFoes);
 				// no valid target at all, return slot directly across for any possible redirection
 				return pokemon.side.foe.active[pokemon.side.foe.active.length - 1 - pokemon.position];
 			}
 		}
 
-		const foes = pokemon.side.foes().filter(foe => !foe.volatiles['commanding']);
+		const foes = pokemon.side.foes().filter(foe => !foe.volatiles.has('commanding'));
 		return foes.length ? this.sample(foes) : pokemon.side.foe.active[0];
 	},
 	pokemon: {
 		// Exclude commanding Pokemon before spread damage is calculated
 		getSmartTargets(target: Pokemon, move: ActiveMove) {
 			const target2 = target.adjacentAllies()[0];
-			if (!target2 || target2 === this || !target2.hp || target2.volatiles['commanding']) {
+			if (!target2 || target2 === this || !target2.hp || target2.volatiles.has('commanding')) {
 				move.smartTarget = false;
 				return [target];
 			}
-			if (!target.hp || target.volatiles['commanding']) {
+			if (!target.hp || target.volatiles.has('commanding')) {
 				move.smartTarget = false;
 				return [target2];
 			}
@@ -155,7 +155,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			case 'allySide':
 			case 'allyTeam':
 				if (!move.target.startsWith('foe')) {
-					targets.push(...this.alliesAndSelf().filter(ally => !ally.volatiles['commanding']));
+					targets.push(...this.alliesAndSelf().filter(ally => !ally.volatiles.has('commanding')));
 				}
 				if (!move.target.startsWith('ally')) {
 					targets.push(...this.foes(true));
@@ -165,21 +165,21 @@ export const Scripts: ModdedBattleScriptsData = {
 				}
 				break;
 			case 'allAdjacent':
-				targets.push(...this.adjacentAllies().filter(ally => !ally.volatiles['commanding']));
+				targets.push(...this.adjacentAllies().filter(ally => !ally.volatiles.has('commanding')));
 				// falls through
 			case 'allAdjacentFoes':
-				targets.push(...this.adjacentFoes().filter(foe => !foe.volatiles['commanding']));
+				targets.push(...this.adjacentFoes().filter(foe => !foe.volatiles.has('commanding')));
 				if (targets.length && !targets.includes(target)) {
 					this.battle.retargetLastMove(targets[targets.length - 1]);
 				}
 				break;
 			case 'allies':
-				targets = this.alliesAndSelf().filter(ally => !ally.volatiles['commanding']);
+				targets = this.alliesAndSelf().filter(ally => !ally.volatiles.has('commanding'));
 				break;
 			default:
 				const selectedTarget = target;
 				if (!target || (
-					(target.fainted || target.volatiles['commanding']) &&
+					(target.fainted || target.volatiles.has('commanding')) &&
 					!target.isAlly(this) && this.battle.gameType !== 'freeforall'
 				)) {
 					// Retarget moves aimed at a fainted or commanding foe
@@ -196,7 +196,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				} else {
 					targets.push(target);
 				}
-				if ((target.fainted || target.volatiles['commanding']) && !move.flags['futuremove']) {
+				if ((target.fainted || target.volatiles.has('commanding')) && !move.flags['futuremove']) {
 					return { targets: [], pressureTargets: [] };
 				}
 				if (selectedTarget !== target) {
@@ -210,7 +210,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				pressureTargets = [];
 			}
 			if (move.flags['mustpressure']) {
-				pressureTargets = this.foes().filter(foe => !foe.volatiles['commanding']);
+				pressureTargets = this.foes().filter(foe => !foe.volatiles.has('commanding'));
 			}
 
 			return { targets, pressureTargets };
@@ -312,13 +312,14 @@ export const Scripts: ModdedBattleScriptsData = {
 			this.hpType = this.baseHpType;
 			this.hpPower = this.baseHpPower;
 			if (this.canTerastallize === false) this.canTerastallize = this.teraType;
-			for (const i in this.volatiles) {
-				if (this.volatiles[i].linkedStatus) {
-					this.removeLinkedVolatiles(this.volatiles[i].linkedStatus, this.volatiles[i].linkedPokemon);
+			for (const state of this.volatiles.values()) {
+				if (state.linkedStatus) {
+					this.removeLinkedVolatiles(state.linkedStatus, state.linkedPokemon);
 				}
 			}
-			if (this.species.name === 'Eternatus-Eternamax' && this.volatiles['dynamax']) {
-				this.volatiles = { dynamax: this.volatiles['dynamax'] };
+			const dynamax = this.volatiles.get('dynamax');
+			if (this.species.name === 'Eternatus-Eternamax' && dynamax) {
+				this.volatiles = { dynamax };
 			} else {
 				this.volatiles = {};
 			}

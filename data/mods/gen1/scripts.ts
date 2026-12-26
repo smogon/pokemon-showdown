@@ -205,7 +205,7 @@ export const Scripts: ModdedBattleScriptsData = {
 
 				// Locked moves don't deduct PP
 				// Two-turn moves like Sky Attack deduct PP on their second turn.
-				if ((!lockedMove && !TWO_TURN_MOVES.includes(move.id)) || pokemon.volatiles['twoturnmove']) {
+				if ((!lockedMove && !TWO_TURN_MOVES.includes(move.id)) || pokemon.volatiles.has('twoturnmove')) {
 					const moveSlot = pokemon.getMoveSlot(pokemon.side.lastSelectedMoveSlot);
 					if (moveSlot) pokemon.deductPP(moveSlot.id, null, target);
 				}
@@ -278,7 +278,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			pokemon.side.lastMove = move;
 			pokemon.side.lastEnemyMove = move;
 			// The charging turn of a two-turn move does not update pokemon.lastMove
-			if (!TWO_TURN_MOVES.includes(move.id) || pokemon.volatiles['twoturnmove']) pokemon.moveUsed(move);
+			if (!TWO_TURN_MOVES.includes(move.id) || pokemon.volatiles.has('twoturnmove')) pokemon.moveUsed(move);
 
 			const moveResult = this.useMoveInner(moveOrMoveName, pokemon, { target, sourceEffect });
 
@@ -354,7 +354,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			damage = this.tryMoveHit(target, pokemon, move);
 
 			// Disable and Selfdestruct/Explosion boost rage, regardless of whether they miss/fail.
-			if (target.boosts.atk < 6 && (move.selfdestruct || move.id === 'disable') && target.volatiles['rage']) {
+			if (target.boosts.atk < 6 && (move.selfdestruct || move.id === 'disable') && target.volatiles.has('rage')) {
 				this.battle.boost({ atk: 1 }, target, pokemon, this.dex.conditions.get('rage'));
 				this.battle.hint(`In Gen 1, using ${move.name} causes the target to build Rage, ` +
 					`even if it misses or fails`, true);
@@ -377,12 +377,13 @@ export const Scripts: ModdedBattleScriptsData = {
 
 			// Add Thrashing effect before the move does damage, or add confusion if Thrash effect is ending
 			if (move?.self?.volatileStatus === 'lockedmove') {
-				if (pokemon.volatiles['lockedmove']) {
-					pokemon.volatiles['lockedmove'].time--;
-					if (!pokemon.volatiles['lockedmove'].time) {
+				const lockedMove = pokemon.volatiles.get('lockedmove');
+				if (lockedMove) {
+					lockedMove.time--;
+					if (!lockedMove.time) {
 						// Confusion begins even if already confused.
 						// Remove lockedmove volatile when dealing with after move effects.
-						delete pokemon.volatiles['confusion'];
+						pokemon.volatiles.delete('confusion');
 						pokemon.addVolatile('confusion', pokemon, this.dex.conditions.get('lockedmove'));
 					}
 				} else {
@@ -418,7 +419,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			let accuracy = move.accuracy;
 
 			// If a sleep inducing move is used while the user is recharging, the accuracy is true.
-			if (move.status === 'slp' && target?.volatiles['mustrecharge']) {
+			if (move.status === 'slp' && target?.volatiles.has('mustrecharge')) {
 				accuracy = true;
 			}
 
@@ -436,8 +437,10 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (accuracy !== true) {
 				accuracy = Math.floor(accuracy * 255 / 100);
 				// Rage and Thrash/Petal Dance accuracy bug
-				if (pokemon.volatiles['lockedmove']) accuracy = pokemon.volatiles['lockedmove'].accuracy;
-				if (pokemon.volatiles['rage']) accuracy = pokemon.volatiles['rage'].accuracy;
+				const lockedMove = pokemon.volatiles.get('lockedmove');
+				const rage = pokemon.volatiles.get('rage');
+				if (lockedMove) accuracy = lockedMove.accuracy;
+				if (rage) accuracy = rage.accuracy;
 
 				// This line is just to satisfy TypeScript, accuracy should never be true at this point
 				if (accuracy !== true) {
@@ -450,8 +453,8 @@ export const Scripts: ModdedBattleScriptsData = {
 					}
 					accuracy = this.battle.clampIntRange(accuracy, 1, 255);
 				}
-				if (pokemon.volatiles['lockedmove']) pokemon.volatiles['lockedmove'].accuracy = accuracy;
-				if (pokemon.volatiles['rage']) pokemon.volatiles['rage'].accuracy = accuracy;
+				if (lockedMove) lockedMove.accuracy = accuracy;
+				if (rage) rage.accuracy = accuracy;
 			}
 			accuracy = this.battle.runEvent('Accuracy', target, pokemon, move, accuracy);
 			// Moves that target the user do not suffer from the 1/256 miss chance.
@@ -517,7 +520,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			// The move missed.
 			if (damage === false) {
 				// Delete the partial trap lock if necessary.
-				delete pokemon.volatiles['partialtrappinglock'];
+				pokemon.volatiles.delete('partialtrappinglock');
 				return false;
 			}
 
@@ -541,9 +544,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				move.ignoreImmunity = (move.category === 'Status');
 			}
 
-			// We get the sub to the target to see if it existed
-			const targetSub = (target) ? target.volatiles['substitute'] : false;
-			const targetHadSub = (targetSub !== null && targetSub !== false && (typeof targetSub !== 'undefined'));
+			const targetHadSub = target?.volatiles.has('substitute') ?? false;
 			let targetHasSub: boolean | undefined = undefined;
 
 			if (target) {
@@ -572,7 +573,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				}
 
 				if (hitResult === 0) {
-					targetHasSub = !!(target?.volatiles['substitute']);
+					targetHasSub = target.volatiles.has('substitute');
 					target = null;
 				} else if (!hitResult) {
 					if (hitResult === false) this.battle.add('-fail', target);
@@ -649,7 +650,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					// Gen 1 bug: If the target has just used hyperbeam and must recharge, its status will be ignored and put to sleep.
 					// This does NOT revert the paralyse speed drop or the burn attack drop.
 					// Also, being put to sleep clears the recharge condition.
-					if (moveData.status === 'slp' && target.volatiles['mustrecharge']) {
+					if (moveData.status === 'slp' && target.volatiles.has('mustrecharge')) {
 						// The sleep move is guaranteed to hit in this situation, unless Sleep Clause activates.
 						// Do not clear recharge in that case.
 						if (target.setStatus(moveData.status, pokemon, move)) {
@@ -706,7 +707,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					return false;
 				}
 			}
-			if (targetHasSub === undefined) targetHasSub = !!(target?.volatiles['substitute']);
+			if (targetHasSub === undefined) targetHasSub = target?.volatiles.has('substitute') ?? false;
 
 			// Here's where self effects are applied.
 			const doSelf = (targetHadSub && targetHasSub) || !targetHadSub;
@@ -739,7 +740,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					}
 				}
 			}
-			if (move.selfSwitch && pokemon.hp && !pokemon.volatiles['commanded'] &&
+			if (move.selfSwitch && pokemon.hp && !pokemon.volatiles.has('commanded') &&
 				(this.battle.canSwitch(pokemon.side) || move.id === 'revivalblessing')) {
 				pokemon.switchFlag = move.id;
 			}
@@ -792,8 +793,9 @@ export const Scripts: ModdedBattleScriptsData = {
 			}
 
 			// Let's check if we are in middle of a partial trap sequence to return the previous damage.
-			if (target === source.volatiles['partialtrappinglock']?.locked) {
-				return source.volatiles['partialtrappinglock'].damage;
+			const partialTrappingLock = source.volatiles.get('partialtrappinglock');
+			if (target === partialTrappingLock?.locked) {
+				return partialTrappingLock.damage;
 			}
 
 			// We check the category and typing to calculate later on the damage.
@@ -820,7 +822,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				let critChance = Math.floor(this.dex.species.get(source.set.species).baseStats['spe'] / 2);
 
 				// Now we check for focus energy volatile.
-				if (source.volatiles['focusenergy']) {
+				if (source.volatiles.has('focusenergy')) {
 					// If it exists, crit chance is divided by 2 again and floored.
 					critChance = Math.floor(critChance / 2);
 				} else {
@@ -869,7 +871,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			let defense = defender.getStat(defType);
 
 			// In gen 1, screen effect is applied here.
-			if ((defType === 'def' && defender.volatiles['reflect']) || (defType === 'spd' && defender.volatiles['lightscreen'])) {
+			if ((defType === 'def' && defender.volatiles.has('reflect')) ||
+				(defType === 'spd' && defender.volatiles.has('lightscreen'))) {
 				this.battle.debug('Screen doubling (Sp)Def');
 				defense *= 2;
 			}

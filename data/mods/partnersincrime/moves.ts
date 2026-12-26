@@ -7,7 +7,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (pokemon.hasItem('Ability Shield')) return false;
 				this.add('-endability', pokemon);
 				this.singleEvent('End', pokemon.getAbility(), pokemon.abilityState, pokemon, pokemon, 'gastroacid');
-				const keys = Object.keys(pokemon.volatiles).filter(x => x.startsWith("ability:"));
+				const keys = [...pokemon.volatiles.keys()].filter(x => x.startsWith("ability:"));
 				if (keys.length) {
 					for (const abil of keys) {
 						pokemon.removeVolatile(abil);

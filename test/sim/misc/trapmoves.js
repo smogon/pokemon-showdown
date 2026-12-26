@@ -204,7 +204,7 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		for (let i = 0; i < 6; i++) {
 			battle.makeChoices();
 		}
-		assert(!battle.p1.active[0].volatiles['partialtrappinglock']);
+		assert(!battle.p1.active[0].volatiles.has('partialtrappinglock'));
 	});
 
 	it('Wrap ends when wrapped Pokemon switches to a Pokemon that dies of residual damage', () => {
@@ -221,7 +221,7 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		battle.makeChoices('move wrap', 'switch 2');
 		battle.makeChoices('move wrap', 'switch 2');
 		battle.makeChoices();
-		assert(!battle.p1.active[0].volatiles['partialtrappinglock']);
+		assert(!battle.p1.active[0].volatiles.has('partialtrappinglock'));
 	});
 
 	it('Wrap ends when wrapper dies to residual damage', () => {
@@ -235,7 +235,7 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		for (let i = 0; i < 7; i++) {
 			battle.makeChoices();
 		}
-		assert(!battle.p2.active[0].volatiles['partiallytrapped']);
+		assert(!battle.p2.active[0].volatiles.has('partiallytrapped'));
 	});
 
 	it('Wrap ends when wrapper switches to a Pokemon that dies of residual damage', () => {
@@ -253,7 +253,7 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		battle.makeChoices();
 		battle.makeChoices('switch 2', 'auto');
 		battle.makeChoices();
-		assert(!battle.p2.active[0].volatiles['partiallytrapped']);
+		assert(!battle.p2.active[0].volatiles.has('partiallytrapped'));
 	});
 
 	it('Wrap should damage the target\'s substitute', () => {
@@ -267,12 +267,12 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		for (let i = 0; i < 4; i++) {
 			// run enough turns to break the substitute
 			battle.makeChoices();
-			if (!alakazam.volatiles['substitute']) {
+			if (!alakazam.volatiles.has('substitute')) {
 				break;
 			}
 		}
 		assert.equal(alakazam.hp, 188);
-		assert.false(alakazam.volatiles['substitute']);
+		assert.false(alakazam.volatiles.has('substitute'));
 	});
 
 	it(`Wrap should never miss if the target is already trapped`, () => {
@@ -283,11 +283,11 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		]]);
 		const cloyster = battle.p2.active[0];
 		assert.hurts(cloyster, () => battle.makeChoices());
-		assert(cloyster.volatiles['partiallytrapped']);
+		assert(cloyster.volatiles.has('partiallytrapped'));
 
 		battle.forceRandomChance = false;
 		assert.hurts(cloyster, () => battle.makeChoices());
-		assert(cloyster.volatiles['partiallytrapped']);
+		assert(cloyster.volatiles.has('partiallytrapped'));
 	});
 
 	it(`should stay asleep if it switched in after a Pokemon spent a turn trapped`, () => {
@@ -303,9 +303,9 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		battle.makeChoices('move wrap', 'switch 2');
 		battle.makeChoices('move wrap', 'move fight'); // Exeggutor needs to spend a turn trapped to select a move
 		battle.makeChoices('move wrap', 'switch 2');
-		assert.equal(battle.p1.active[0].volatiles['partialtrappinglock'].duration, 1); // this is just a rng check
+		assert.equal(battle.p1.active[0].volatiles.get('partialtrappinglock').duration, 1); // this is just a rng check
 		battle.makeChoices('move wrap', 'move fight');
-		assert(!battle.p1.active[0].volatiles['partialtrappinglock']);
+		assert(!battle.p1.active[0].volatiles.has('partialtrappinglock'));
 		for (let i = 0; i < 20; i++) {
 			battle.makeChoices('move splash', 'move fight');
 		}
@@ -331,17 +331,17 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		battle.makeChoices('move wrap', 'switch 2');
 		for (let i = 0; i < 5; i++) {
 			// wait for the trap to end
-			if (!battle.p2.active[0].volatiles['partiallytrapped']) break;
+			if (!battle.p2.active[0].volatiles.has('partiallytrapped')) break;
 			battle.makeChoices();
 		}
 		battle.makeChoices(); // trap back with Mirror Move
 		for (let i = 0; i < 5; i++) {
-			if (!battle.p1.active[0].volatiles['partiallytrapped']) break;
+			if (!battle.p1.active[0].volatiles.has('partiallytrapped')) break;
 			battle.makeChoices();
 		}
 		assert.false.log(battle, 'Desync Clause Mod activated!');
 		// check if that target is freed and the trapper can choose other moves
-		assert(!battle.p1.active[0].volatiles['partiallytrapped']);
+		assert(!battle.p1.active[0].volatiles.has('partiallytrapped'));
 		assert.equal(battle.p2.activeRequest.active[0].moves.length, 1);
 		assert.equal(battle.p2.activeRequest.active[0].moves[0].id, 'mirrormove');
 	});
@@ -358,17 +358,17 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		battle.makeChoices('move wrap', 'switch 2');
 		for (let i = 0; i < 5; i++) {
 			// wait for the trap to end
-			if (!battle.p2.active[0].volatiles['partiallytrapped']) break;
+			if (!battle.p2.active[0].volatiles.has('partiallytrapped')) break;
 			battle.makeChoices();
 		}
 		battle.makeChoices(); // trap back with Mirror Move
-		let partialTrappingLock = battle.p2.active[0].volatiles['partialtrappinglock'];
+		let partialTrappingLock = battle.p2.active[0].volatiles.get('partialtrappinglock');
 		assert.equal(partialTrappingLock.totalDuration - partialTrappingLock.duration, 1);
 
 		battle.makeChoices('switch 2', 'move wrap');
 		assert(battle.log.slice(-15).some(line => line.includes('Desync Clause Mod activated!')));
-		assert(battle.p1.active[0].volatiles['partiallytrapped']);
-		partialTrappingLock = battle.p2.active[0].volatiles['partialtrappinglock'];
+		assert(battle.p1.active[0].volatiles.has('partiallytrapped'));
+		partialTrappingLock = battle.p2.active[0].volatiles.get('partialtrappinglock');
 		assert.equal(partialTrappingLock.totalDuration - partialTrappingLock.duration, 1);
 		assert.equal(battle.p2.activeRequest.active[0].moves.length, 1);
 		assert.equal(battle.p2.activeRequest.active[0].moves[0].id, 'wrap');
@@ -388,7 +388,7 @@ describe('Partial Trapping Moves [Gen 1]', () => {
 		// default to Metronome
 		assert(battle.log.slice(-15).some(line => line.includes('|move|p2a: Alakazam|Metronome|')));
 		// check if that target is freed and the trapper can choose other moves
-		assert(!battle.p1.active[0].volatiles['partiallytrapped']);
+		assert(!battle.p1.active[0].volatiles.has('partiallytrapped'));
 		assert.equal(battle.p2.activeRequest.active[0].moves.length, 1);
 		assert.equal(battle.p2.activeRequest.active[0].moves[0].id, 'metronome');
 	});

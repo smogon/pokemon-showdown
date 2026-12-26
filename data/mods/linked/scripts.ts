@@ -5,7 +5,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		// patch related moves so that 'twoturnmove' and e.g. 'skullbash' end simultaneously.
 		const removeTwoTurnMove = function (target: Pokemon) {
 			// Cannot use target.removeVolatile, since it would cause stack overflow.
-			delete target.volatiles['twoturnmove'];
+			target.volatiles.delete('twoturnmove');
 		};
 		for (const id in this.data.Moves) {
 			if (this.data.Moves[id].flags['charge'] && id !== 'skydrop') {
@@ -80,6 +80,9 @@ export const Scripts: ModdedBattleScriptsData = {
 		// returns whether or not we ended in a callback
 		switch (action.choice) {
 		case 'start': {
+			// Team Preview actions have finalized the rosters before the start action
+			this.eventHandlers.initializeIndex();
+
 			for (const side of this.sides) {
 				if (side.pokemonLeft) side.pokemonLeft = side.pokemon.length;
 				this.add('teamsize', side.id, side.pokemon.length);
@@ -296,7 +299,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			let reviveSwitch = false; // Used to ignore the fake switch for Revival Blessing
 			if (switches[i] && !this.canSwitch(this.sides[i])) {
 				for (const pokemon of this.sides[i].active) {
-					if (this.sides[i].slotConditions[pokemon.position]['revivalblessing']) {
+					if (this.sides[i].slotConditions[pokemon.position].has('revivalblessing')) {
 						reviveSwitch = true;
 						continue;
 					}
@@ -434,7 +437,7 @@ export const Scripts: ModdedBattleScriptsData = {
 
 			// Dancer Petal Dance hack
 			// TODO: implement properly
-			const noLock = externalMove && !pokemon.volatiles['lockedmove'];
+			const noLock = externalMove && !pokemon.volatiles.has('lockedmove');
 
 			if (zMove) {
 				if (pokemon.illusion) {
@@ -484,7 +487,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					this.runMove(move.id, dancer, dancersTargetLoc, { sourceEffect: this.dex.abilities.get('dancer'), externalMove: true });
 				}
 			}
-			if (noLock && pokemon.volatiles['lockedmove']) delete pokemon.volatiles['lockedmove'];
+			if (noLock && pokemon.volatiles.has('lockedmove')) pokemon.volatiles.delete('lockedmove');
 			this.battle.resolveFaints();
 			this.battle.checkWin();
 
@@ -565,7 +568,7 @@ export const Scripts: ModdedBattleScriptsData = {
 							pokemon: action.pokemon,
 						}));
 					}
-					if (action.maxMove && !action.pokemon.volatiles['dynamax']) {
+					if (action.maxMove && !action.pokemon.volatiles.has('dynamax')) {
 						actions.unshift(...this.resolveAction({
 							choice: 'runDynamax',
 							pokemon: action.pokemon,
@@ -666,7 +669,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		},
 		getIsMoveLocked() {
 			// Detects active Outrage.
-			return !!this.volatiles['choicelock'] || !!this.volatiles['lockedmove'];
+			return this.volatiles.has('choicelock') || this.volatiles.has('lockedmove');
 		},
 		getWillLockMove() {
 			// Ignores Outrage, etc, since they can miss.

@@ -67,8 +67,8 @@ describe('Substitute', () => {
 		const hitmonchan = battle.p2.active[0];
 		battle.makeChoices('move substitute', 'move substitute');
 
-		const subhp = hitmonlee.volatiles['substitute'].hp;
-		assert.equal(subhp, hitmonchan.volatiles['substitute'].hp);
+		const subhp = hitmonlee.volatiles.get('substitute').hp;
+		assert.equal(subhp, hitmonchan.volatiles.get('substitute').hp);
 
 		// Modding accuracy so High Jump Kick will miss and cause recoil
 		battle.onEvent('Accuracy', battle.format, false);
@@ -76,10 +76,10 @@ describe('Substitute', () => {
 
 		// Both Pokemon had a substitute, so the *target* Substitute takes recoil damage.
 		assert.equal(hitmonlee.maxhp - hitmonlee.hp, Math.floor(hitmonlee.maxhp / 4));
-		assert.equal(hitmonlee.volatiles['substitute'].hp, subhp);
+		assert.equal(hitmonlee.volatiles.get('substitute').hp, subhp);
 
 		assert.equal(hitmonchan.maxhp - hitmonchan.hp, Math.floor(hitmonchan.maxhp / 4));
-		assert.equal(hitmonchan.volatiles['substitute'].hp, subhp - 1);
+		assert.equal(hitmonchan.volatiles.get('substitute').hp, subhp - 1);
 
 		// Modding accuracy so High Jump Kick will hit and break Substitute
 		battle.onEvent('Accuracy', battle.format, true);
@@ -91,7 +91,7 @@ describe('Substitute', () => {
 
 		// Only P1 has a substitute, so no one takes recoil damage.
 		assert.equal(hitmonlee.maxhp - hitmonlee.hp, Math.floor(hitmonlee.maxhp / 4));
-		assert.equal(hitmonlee.volatiles['substitute'].hp, subhp);
+		assert.equal(hitmonlee.volatiles.get('substitute').hp, subhp);
 		assert.equal(hitmonchan.maxhp - hitmonchan.hp, Math.floor(hitmonchan.maxhp / 4));
 	});
 
@@ -150,10 +150,10 @@ describe('Substitute', () => {
 		]]);
 		const rapidash = battle.p1.active[0];
 		battle.makeChoices();
-		assert(rapidash.volatiles['substitute']);
-		const damage = battle.p2.active[0].volatiles['partialtrappinglock'].damage;
+		assert(rapidash.volatiles.has('substitute'));
+		const damage = battle.p2.active[0].volatiles.get('partialtrappinglock').damage;
 		battle.makeChoices();
-		assert.false(rapidash.volatiles['substitute']);
+		assert.false(rapidash.volatiles.has('substitute'));
 		// check the damage is uncapped
 		assert.equal(battle.lastDamage, damage);
 	});
@@ -179,16 +179,16 @@ describe('Substitute', () => {
 		const alakazam = battle.p2.active[0];
 
 		battle.makeChoices();
-		magikarp.volatiles['confusion'].time = 5;
+		magikarp.volatiles.get('confusion').time = 5;
 		const magikarpHp = magikarp.hp;
-		const magikarpSubstituteHp = magikarp.volatiles['substitute'].hp;
+		const magikarpSubstituteHp = magikarp.volatiles.get('substitute').hp;
 		const alakaxamHp = alakazam.hp;
 
 		battle.forceRandomChance = false; // to hit self in confusion
 		battle.makeChoices('move agility', 'move agility');
 		assert.log(battle, "|-hint|In Gen 1, if a Pokemon with a Substitute hurts itself due to confusion or Jump Kick/Hi Jump Kick recoil and the target does not have a Substitute there is no damage dealt.");
 		assert.equal(magikarp.hp, magikarpHp);
-		assert.equal(magikarp.volatiles['substitute'].hp, magikarpSubstituteHp);
+		assert.equal(magikarp.volatiles.get('substitute').hp, magikarpSubstituteHp);
 		assert.equal(alakazam.hp, alakaxamHp);
 	});
 
@@ -202,20 +202,20 @@ describe('Substitute', () => {
 		const alakazam = battle.p2.active[0];
 
 		battle.makeChoices();
-		magikarp.volatiles['confusion'].time = 5;
+		magikarp.volatiles.get('confusion').time = 5;
 
 		battle.makeChoices('move agility', 'move substitute');
 		const magikarpHp = magikarp.hp;
-		const magikarpSubstituteHp = magikarp.volatiles['substitute'].hp;
+		const magikarpSubstituteHp = magikarp.volatiles.get('substitute').hp;
 		const alakaxamHp = alakazam.hp;
-		const alakaxamSubstituteHp = alakazam.volatiles['substitute'].hp;
+		const alakaxamSubstituteHp = alakazam.volatiles.get('substitute').hp;
 
 		battle.forceRandomChance = false; // to hit self in confusion
 		battle.makeChoices('move agility', 'move agility');
 		assert.log(battle, "|-hint|In Gen 1, if a Pokemon with a Substitute hurts itself due to confusion or Jump Kick/Hi Jump Kick recoil and the target has a Substitute, the target's Substitute takes the damage.");
 		assert.equal(magikarp.hp, magikarpHp);
-		assert.equal(magikarp.volatiles['substitute'].hp, magikarpSubstituteHp);
+		assert.equal(magikarp.volatiles.get('substitute').hp, magikarpSubstituteHp);
 		assert.equal(alakazam.hp, alakaxamHp);
-		assert.notEqual(alakazam.volatiles['substitute'].hp, alakaxamSubstituteHp);
+		assert.notEqual(alakazam.volatiles.get('substitute').hp, alakaxamSubstituteHp);
 	});
 });

@@ -19,7 +19,7 @@ describe("Screen Cleaner", () => {
 		]]);
 		battle.makeChoices('move reflect', 'move lightscreen');
 		battle.makeChoices('switch 2', 'move reflecttype');
-		assert(!battle.p1.sideConditions.reflect);
-		assert(!battle.p2.sideConditions.lightscreen);
+		assert(!battle.p1.sideConditions.has('reflect'));
+		assert(!battle.p2.sideConditions.has('lightscreen'));
 	});
 });

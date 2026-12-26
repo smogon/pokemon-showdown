@@ -62,10 +62,10 @@ describe('[Gen 1] Haze', () => {
 		]]);
 
 		battle.makeChoices('move splash', 'move focusenergy');
-		assert(battle.p2.active[0].volatiles['focusenergy']);
+		assert(battle.p2.active[0].volatiles.has('focusenergy'));
 
 		battle.makeChoices('move splash', 'move haze');
-		assert.equal(typeof battle.p2.active[0].volatiles['focusenergy'], 'undefined');
+		assert.false(battle.p2.active[0].volatiles.has('focusenergy'));
 	});
 
 	it('should remove reflect and light screen', () => {
@@ -76,14 +76,14 @@ describe('[Gen 1] Haze', () => {
 		]]);
 
 		battle.makeChoices('move reflect', 'move splash');
-		assert(battle.p1.active[0].volatiles['reflect']);
+		assert(battle.p1.active[0].volatiles.has('reflect'));
 
 		battle.makeChoices('move lightscreen', 'move splash');
-		assert(battle.p1.active[0].volatiles['lightscreen']);
+		assert(battle.p1.active[0].volatiles.has('lightscreen'));
 
 		battle.makeChoices('move haze', 'move splash');
-		assert.equal(typeof battle.p1.active[0].volatiles['reflect'], 'undefined');
-		assert.equal(typeof battle.p1.active[0].volatiles['lightscreen'], 'undefined');
+		assert.false(battle.p1.active[0].volatiles.has('reflect'));
+		assert.false(battle.p1.active[0].volatiles.has('lightscreen'));
 	});
 
 	it(`should remove Leech Seed and confusion`, () => {
@@ -95,13 +95,13 @@ describe('[Gen 1] Haze', () => {
 		const mukVolatiles = battle.p2.active[0].volatiles;
 
 		battle.makeChoices('move leechseed', 'auto');
-		assert('leechseed' in mukVolatiles);
+		assert(mukVolatiles.has('leechseed'));
 		battle.makeChoices('move confuse ray', 'auto');
-		assert('confusion' in mukVolatiles);
+		assert(mukVolatiles.has('confusion'));
 
 		battle.makeChoices('move haze', 'auto');
-		assert.false('leechseed' in mukVolatiles);
-		assert.false('confusion' in mukVolatiles);
+		assert.false(mukVolatiles.has('leechseed'));
+		assert.false(mukVolatiles.has('confusion'));
 	});
 
 	it(`should remove Disable`, () => {
@@ -114,10 +114,10 @@ describe('[Gen 1] Haze', () => {
 		const p2volatiles = battle.p2.active[0].volatiles;
 
 		battle.makeChoices('move disable', 'move tackle');
-		assert('disable' in p2volatiles);
+		assert(p2volatiles.has('disable'));
 
 		battle.makeChoices('move haze', 'auto');
-		assert.false('disable' in p2volatiles);
+		assert.false(p2volatiles.has('disable'));
 	});
 
 	it(`should still make previously disabled Pokemon (on the same turn) with 1 move use Struggle`, () => {
@@ -128,7 +128,7 @@ describe('[Gen 1] Haze', () => {
 		]]);
 		const p2volatiles = battle.p2.active[0].volatiles;
 		battle.makeChoices('move disable', 'auto');
-		assert('disable' in p2volatiles);
+		assert(p2volatiles.has('disable'));
 
 		battle.makeChoices('move haze', 'auto');
 		assert.equal(battle.lastMove.name, 'Struggle');
@@ -156,8 +156,8 @@ describe('[Gen 1] Haze', () => {
 
 		battle.makeChoices('move substitute', 'move substitute');
 		battle.makeChoices('move haze', 'move splash');
-		assert('substitute' in battle.p1.active[0].volatiles);
-		assert('substitute' in battle.p2.active[0].volatiles);
+		assert(battle.p1.active[0].volatiles.has('substitute'));
+		assert(battle.p2.active[0].volatiles.has('substitute'));
 	});
 
 	it.skip('should not allow a previously sleeping opponent to move on the same turn', () => {
@@ -201,10 +201,10 @@ describe('[Gen 4] Haze', () => {
 		]]);
 
 		battle.makeChoices('move splash', 'move focusenergy');
-		assert(battle.p2.active[0].volatiles['focusenergy']);
+		assert(battle.p2.active[0].volatiles.has('focusenergy'));
 
 		battle.makeChoices('move splash', 'move haze');
-		assert.equal(battle.p2.active[0].volatiles['focusenergy'], undefined);
+		assert.false(battle.p2.active[0].volatiles.has('focusenergy'));
 	});
 	it('should not remove focus energy in other gens', () => {
 		battle = common.gen(3).createBattle([[
@@ -214,9 +214,9 @@ describe('[Gen 4] Haze', () => {
 		]]);
 
 		battle.makeChoices('move splash', 'move focusenergy');
-		assert(battle.p2.active[0].volatiles['focusenergy']);
+		assert(battle.p2.active[0].volatiles.has('focusenergy'));
 
 		battle.makeChoices('move splash', 'move haze');
-		assert(battle.p2.active[0].volatiles['focusenergy']);
+		assert(battle.p2.active[0].volatiles.has('focusenergy'));
 	});
 });

@@ -19,7 +19,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			// @ts-expect-error modded
 			const move = this.dex.getActiveMove(action.linked?.[0] || action.move.id);
 			if (action.zmove || move.isZ || move.isMax) return false;
-			if (target.volatiles['mustrecharge']) return false;
+			if (target.volatiles.has('mustrecharge')) return false;
 			if (move.category === 'Status' || move.flags['failmefirst']) return false;
 
 			pokemon.addVolatile('mefirst');
@@ -46,7 +46,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return false;
 				}
 			}
-			if (target.volatiles['mustrecharge'] && target.volatiles['mustrecharge'].duration! < 2) {
+			const rechargeDuration = target.volatiles.get('mustrecharge')?.duration;
+			if (rechargeDuration !== undefined && rechargeDuration < 2) {
 				// Duration may not be lower than 2 if Sucker Punch is used as a low-priority move
 				// i.e. if Sucker Punch is linked with a negative priority move
 				return false;
@@ -70,7 +71,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return false;
 				}
 			}
-			if (target.volatiles['mustrecharge'] && target.volatiles['mustrecharge'].duration! < 2) {
+			const rechargeDuration = target.volatiles.get('mustrecharge')?.duration;
+			if (rechargeDuration !== undefined && rechargeDuration < 2) {
 				// Duration may not be lower than 2 if Sucker Punch is used as a low-priority move
 				// i.e. if Sucker Punch is linked with a negative priority move
 				return false;
@@ -94,7 +96,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return false;
 				}
 			}
-			if (target.volatiles['mustrecharge'] && target.volatiles['mustrecharge'].duration! < 2) {
+			const rechargeDuration = target.volatiles.get('mustrecharge')?.duration;
+			if (rechargeDuration !== undefined && rechargeDuration < 2) {
 				// Duration may not be lower than 2 if Sucker Punch is used as a low-priority move
 				// i.e. if Sucker Punch is linked with a negative priority move
 				return false;
@@ -109,7 +112,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			noCopy: true, // doesn't get copied by Z-Baton Pass
 			onStart(target) {
 				let move: Move | ActiveMove | null = target.lastMove;
-				if (!move || target.volatiles['dynamax']) return false;
+				if (!move || target.volatiles.has('dynamax')) return false;
 				// Encore only works on Max Moves if the base move is not itself a Max Move
 				if (move.isMax && move.baseMove) move = this.dex.moves.get(move.baseMove);
 				// @ts-expect-error modded
@@ -118,7 +121,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				const isLinkedMove = linkedMoves.some(x => x.id === move.id);
 				if (isLinkedMove && linkedMoves.every(m => !!m.flags['failencore'])) {
 					// both moves cannot be encored
-					delete target.volatiles['encore'];
+					target.volatiles.delete('encore');
 					return false;
 				}
 				if (move.isZ || move.isMax || move.flags['failencore'] || !moveSlot || moveSlot.pp <= 0) {
@@ -202,8 +205,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		condition: {
 			noCopy: true,
 			onStart(pokemon, source, effect) {
-				if (pokemon.volatiles['dynamax']) {
-					delete pokemon.volatiles['torment'];
+				if (pokemon.volatiles.has('dynamax')) {
+					pokemon.volatiles.delete('torment');
 					return false;
 				}
 				if (effect?.id === 'gmaxmeltdown') this.effectState.duration = 3;
@@ -263,7 +266,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onFaint(target, source, effect) {
 				if (!source || !effect || target.isAlly(source)) return;
 				if (effect.effectType === 'Move' && !effect.flags['futuremove']) {
-					if (source.volatiles['dynamax']) {
+					if (source.volatiles.has('dynamax')) {
 						this.add('-hint', "Dynamaxed Pokémon are immune to Destiny Bond.");
 						return;
 					}

@@ -97,6 +97,9 @@ export const Scripts: ModdedBattleScriptsData = {
 		// returns whether or not we ended in a callback
 		switch (action.choice) {
 		case 'start': {
+			// Team Preview actions have finalized the rosters before the start action
+			this.eventHandlers.initializeIndex();
+
 			for (const side of this.sides) {
 				if (side.pokemonLeft) side.pokemonLeft = side.pokemon.length;
 				this.add('teamsize', side.id, side.pokemon.length);
@@ -323,7 +326,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			let reviveSwitch = false; // Used to ignore the fake switch for Revival Blessing
 			if (switches[i] && !this.canSwitch(this.sides[i])) {
 				for (const pokemon of this.sides[i].active) {
-					if (this.sides[i].slotConditions[pokemon.position]['revivalblessing']) {
+					if (this.sides[i].slotConditions[pokemon.position].has('revivalblessing')) {
 						reviveSwitch = true;
 						continue;
 					}

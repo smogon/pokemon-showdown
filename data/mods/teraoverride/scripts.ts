@@ -14,7 +14,7 @@ export const Scripts: ModdedBattleScriptsData = {
 						if (move.ohko === pokemon.teraType && this.battle.gen >= 7 && !pokemon.hasType(pokemon.teraType)) {
 							accuracy = 20;
 						}
-						if (!target.volatiles['dynamax'] && pokemon.level >= target.level &&
+						if (!target.volatiles.has('dynamax') && pokemon.level >= target.level &&
 							(move.ohko === true || !target.hasType(move.ohko))) {
 							accuracy += (pokemon.level - target.level);
 						} else {

@@ -6,7 +6,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				const pokemove = pokemon.m.pokemove;
 				if (pokemon && !pokemon.ignoringAbility() &&
 					(pokemon.getAbility().suppressWeather ||
-						(pokemove && pokemon.volatiles['ability:' + this.battle.toID(pokemove.abilities['0'])] &&
+						(pokemove && pokemon.volatiles.has('ability:' + this.battle.toID(pokemove.abilities['0'])) &&
 							this.battle.dex.abilities.get(pokemove.abilities['0']).suppressWeather))) {
 					return true;
 				}
@@ -19,7 +19,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (this.ignoringAbility()) return false;
 			if (Array.isArray(ability)) return ability.some(abil => this.hasAbility(abil));
 			const abilityid = this.battle.toID(ability);
-			return this.ability === abilityid || !!this.volatiles['ability:' + abilityid];
+			return this.ability === abilityid || this.volatiles.has('ability:' + abilityid);
 		},
 		ignoringAbility() {
 			// Check if any active pokemon have the ability Neutralizing Gas
@@ -27,8 +27,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			for (const pokemon of this.battle.getAllActive()) {
 				// can't use hasAbility because it would lead to infinite recursion
 				if (
-					(pokemon.ability === ('neutralizinggas' as ID) || pokemon.volatiles['ability:neutralizinggas']) &&
-					!pokemon.volatiles['gastroacid'] && !pokemon.abilityState.ending
+					(pokemon.ability === ('neutralizinggas' as ID) || pokemon.volatiles.has('ability:neutralizinggas')) &&
+					!pokemon.volatiles.has('gastroacid') && !pokemon.abilityState.ending
 				) {
 					neutralizinggas = true;
 					break;
@@ -37,9 +37,9 @@ export const Scripts: ModdedBattleScriptsData = {
 
 			return !!(
 				(this.battle.gen >= 5 && !this.isActive) ||
-				((this.volatiles['gastroacid'] ||
+				((this.volatiles.has('gastroacid') ||
 					(neutralizinggas && (this.ability !== ('neutralizinggas' as ID) ||
-						this.volatiles['ability:neutralizinggas'])
+						this.volatiles.has('ability:neutralizinggas'))
 					)) && !this.getAbility().flags['cantsuppress']
 				)
 			);

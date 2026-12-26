@@ -37,7 +37,7 @@ describe('Gravity', () => {
 			{ species: 'Aerodactyl', ability: 'pressure', moves: ['fly'] },
 		]]);
 		battle.makeChoices('move gravity', 'move fly');
-		assert(!battle.p2.active[0].volatiles['twoturnmove']);
+		assert(!battle.p2.active[0].volatiles.has('twoturnmove'));
 		assert.cantMove(() => battle.makeChoices('move gravity', 'move fly'), 'Aerodactyl', 'Fly');
 	});
 

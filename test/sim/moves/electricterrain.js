@@ -74,7 +74,7 @@ describe('Electric Terrain', () => {
 		battle.makeChoices('move electricterrain', 'move yawn');
 		battle.makeChoices('move yawn', 'move yawn');
 		assert.equal(battle.p1.active[0].status, '');
-		assert(!battle.p2.active[0].volatiles['yawn']);
+		assert(!battle.p2.active[0].volatiles.has('yawn'));
 	});
 
 	it('should cause Rest to fail on grounded Pokemon', () => {

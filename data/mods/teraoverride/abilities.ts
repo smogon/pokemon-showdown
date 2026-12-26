@@ -234,7 +234,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	liquidvoice: {
 		inherit: true,
 		onModifyType(move, pokemon) {
-			if (move.flags['sound'] && !pokemon.volatiles['dynamax']) { // hardcode
+			if (move.flags['sound'] && !pokemon.volatiles.has('dynamax')) { // hardcode
 				move.type = pokemon.teraType;
 			}
 		},

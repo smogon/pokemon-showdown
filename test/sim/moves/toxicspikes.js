@@ -20,11 +20,11 @@ describe('Toxic Spikes', () => {
 		]]);
 
 		battle.makeChoices();
-		assert(battle.p2.sideConditions.toxicspikes);
+		assert(battle.p2.sideConditions.has('toxicspikes'));
 		battle.makeChoices('move sleeptalk', 'switch 2');
-		assert(battle.p2.sideConditions.toxicspikes, 'Levitate Koffing should not have absorbed Toxic Spikes');
+		assert(battle.p2.sideConditions.has('toxicspikes'), 'Levitate Koffing should not have absorbed Toxic Spikes');
 		battle.makeChoices('move sleeptalk', 'switch 3');
-		assert.false(battle.p2.sideConditions.toxicspikes, 'Heavy Duty Boots Qwilfish should have absorbed Toxic Spikes');
+		assert.false(battle.p2.sideConditions.has('toxicspikes'), 'Heavy Duty Boots Qwilfish should have absorbed Toxic Spikes');
 	});
 
 	it('should be disabled immediately when absorbed', () => {
@@ -40,7 +40,7 @@ describe('Toxic Spikes', () => {
 
 		battle.makeChoices();
 		battle.makeChoices();
-		assert.false(battle.p2.sideConditions.toxicspikes);
+		assert.false(battle.p2.sideConditions.has('toxicspikes'));
 		assert.false(battle.p2.active[1].status, 'Bergmite should not have been poisoned');
 	});
 });

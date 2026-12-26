@@ -64,7 +64,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		inherit: true,
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Fire') {
-				if (move.id === 'willowisp' && (target.hasType('Fire') || target.status || target.volatiles['substitute'])) {
+				if (move.id === 'willowisp' && (target.hasType('Fire') || target.status || target.volatiles.has('substitute'))) {
 					return;
 				}
 				if (target.status === 'frz') {
@@ -101,7 +101,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onStart(pokemon) {
 			let activated = false;
 			for (const target of pokemon.adjacentFoes()) {
-				if (!target.volatiles['substitute']) {
+				if (!target.volatiles.has('substitute')) {
 					activated = true;
 					break;
 				}
@@ -114,7 +114,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			this.add('-ability', pokemon, 'Intimidate', 'boost');
 
 			for (const target of pokemon.adjacentFoes()) {
-				if (target.volatiles['substitute']) {
+				if (target.volatiles.has('substitute')) {
 					this.add('-immune', target);
 				} else {
 					this.boost({ atk: -1 }, target, pokemon, null, true);

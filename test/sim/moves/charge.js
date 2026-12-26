@@ -31,14 +31,14 @@ describe('Charge', () => {
 
 		battle.makeChoices();
 		battle.makeChoices('move agility', 'auto');
-		assert(battle.p1.active[0].volatiles['charge']);
+		assert(battle.p1.active[0].volatiles.has('charge'));
 		battle.makeChoices('move airslash', 'auto');
-		assert(battle.p1.active[0].volatiles['charge']);
+		assert(battle.p1.active[0].volatiles.has('charge'));
 		battle.makeChoices('move thunderbolt', 'auto');
-		assert.false(battle.p1.active[0].volatiles['charge']);
+		assert.false(battle.p1.active[0].volatiles.has('charge'));
 		battle.makeChoices('auto', 'move electricterrain');
 		battle.makeChoices('move naturepower', 'auto');
-		assert.false(battle.p1.active[0].volatiles['charge']);
+		assert.false(battle.p1.active[0].volatiles.has('charge'));
 	});
 
 	it('should wear off after an Electric-type status move that is not Charge is used', () => {
@@ -50,9 +50,9 @@ describe('Charge', () => {
 
 		battle.makeChoices();
 		battle.makeChoices();
-		assert(battle.p1.active[0].volatiles['charge']);
+		assert(battle.p1.active[0].volatiles.has('charge'));
 		battle.makeChoices('move thunderwave', 'auto');
-		assert.false(battle.p1.active[0].volatiles['charge']);
+		assert.false(battle.p1.active[0].volatiles.has('charge'));
 	});
 });
 
@@ -70,9 +70,9 @@ describe('Charge [Gen 8]', () => {
 
 		battle.makeChoices();
 		battle.makeChoices('move tackle', 'auto');
-		assert.false(battle.p1.active[0].volatiles['charge']);
+		assert.false(battle.p1.active[0].volatiles.has('charge'));
 		battle.makeChoices();
 		battle.makeChoices('move thundershock', 'auto');
-		assert.false(battle.p1.active[0].volatiles['charge']);
+		assert.false(battle.p1.active[0].volatiles.has('charge'));
 	});
 });

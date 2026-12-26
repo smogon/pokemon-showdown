@@ -3,7 +3,7 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		inherit: true,
 		onBeforeMove(pokemon, target, move) {
 			const choiceItem = pokemon.getItem().isChoice ||
-				Object.keys(pokemon.volatiles).some(v => (
+				[...pokemon.volatiles.keys()].some(v => (
 					v.startsWith('item:') && this.dex.items.get(v.split(':')[1]).isChoice
 				));
 			if (!choiceItem) {
@@ -11,7 +11,7 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 				return;
 			}
 			if (
-				!pokemon.ignoringItem() && !pokemon.volatiles['dynamax'] &&
+				!pokemon.ignoringItem() && !pokemon.volatiles.has('dynamax') &&
 				move.id !== this.effectState.move && move.id !== 'struggle'
 			) {
 				// Fails unless the Choice item is being ignored, and no PP is lost
@@ -24,14 +24,14 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		},
 		onDisableMove(pokemon) {
 			const choiceItem = pokemon.getItem().isChoice ||
-				Object.keys(pokemon.volatiles).some(v => (
+				[...pokemon.volatiles.keys()].some(v => (
 					v.startsWith('item:') && this.dex.items.get(v.split(':')[1]).isChoice
 				));
 			if (!choiceItem || !pokemon.hasMove(this.effectState.move)) {
 				pokemon.removeVolatile('choicelock');
 				return;
 			}
-			if (pokemon.ignoringItem() || pokemon.volatiles['dynamax']) {
+			if (pokemon.ignoringItem() || pokemon.volatiles.has('dynamax')) {
 				return;
 			}
 			for (const moveSlot of pokemon.moveSlots) {

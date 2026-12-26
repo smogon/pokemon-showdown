@@ -5,9 +5,12 @@
  * @license MIT license
  */
 
+import type { ConditionMap, EffectState } from './condition-map';
 import { State } from './state';
 import { toID } from './dex';
 import type { DynamaxOptions, MoveRequestData, PokemonMoveRequestData, PokemonSwitchRequestData } from './side';
+
+export type { EffectState } from './condition-map';
 
 /** A Pokemon's move slot. */
 interface MoveSlot {
@@ -29,13 +32,6 @@ interface Attacker {
 	move?: ID;
 	slot: PokemonSlot;
 	damageValue?: (number | boolean | undefined);
-}
-
-export interface EffectState {
-	id: string;
-	effectOrder: number;
-	duration?: number;
-	[k: string]: any;
 }
 
 // Berries which restore PP/HP and thus inflict external staleness when given to an opponent as
@@ -84,13 +80,13 @@ export class Pokemon {
 	 */
 	details: string;
 
-	baseSpecies: Species;
+	#baseSpecies!: Species;
 	species: Species;
 	speciesState: EffectState;
 
-	status: ID;
+	#status!: ID;
 	statusState: EffectState;
-	volatiles: { [id: string]: EffectState };
+	#volatiles: ConditionMap;
 	showCure?: boolean;
 
 	/**
@@ -117,10 +113,10 @@ export class Pokemon {
 	boosts: BoostsTable;
 
 	baseAbility: ID;
-	ability: ID;
+	#ability!: ID;
 	abilityState: EffectState;
 
-	item: ID;
+	#item!: ID;
 	itemState: EffectState;
 	lastItem: ID;
 	usedItemThisTurn: boolean;
@@ -399,7 +395,7 @@ export class Pokemon {
 
 		this.status = '';
 		this.statusState = this.battle.initEffectState({});
-		this.volatiles = {};
+		this.#volatiles = this.battle.initConditionMap(this);
 		this.showCure = undefined;
 
 		if (!this.set.evs) {
@@ -526,6 +522,50 @@ export class Pokemon {
 		this.hp = this.maxhp;
 	}
 
+	get baseSpecies() {
+		return this.#baseSpecies;
+	}
+	set baseSpecies(value: Species) {
+		if (this.#baseSpecies === value) return;
+		this.#baseSpecies = value;
+		this.battle.eventHandlers.updatePokemon(this, 'species');
+	}
+
+	get status() {
+		return this.#status;
+	}
+	set status(value: ID) {
+		if (this.#status === value) return;
+		this.#status = value;
+		this.battle.eventHandlers.updatePokemon(this, 'status');
+	}
+
+	get ability() {
+		return this.#ability;
+	}
+	set ability(value: ID) {
+		if (this.#ability === value) return;
+		this.#ability = value;
+		this.battle.eventHandlers.updatePokemon(this, 'ability');
+	}
+
+	get item() {
+		return this.#item;
+	}
+	set item(value: ID) {
+		if (this.#item === value) return;
+		this.#item = value;
+		this.battle.eventHandlers.updatePokemon(this, 'item');
+	}
+
+	get volatiles(): ConditionMap {
+		return this.#volatiles;
+	}
+	set volatiles(states: ConditionMap | Readonly<Record<string, EffectState>>) {
+		this.#volatiles = this.battle.initConditionMap(this, states);
+		this.battle.eventHandlers.reindexConditions(this);
+	}
+
 	toJSON(): AnyObject {
 		return State.serializePokemon(this);
 	}
@@ -587,7 +627,7 @@ export class Pokemon {
 		let stat = this.storedStats[statName];
 
 		// Wonder Room swaps defenses before calculating anything else
-		if ('wonderroom' in this.battle.field.pseudoWeather) {
+		if (this.battle.field.pseudoWeather.has('wonderroom')) {
 			if (statName === 'def') {
 				stat = this.storedStats['spd'];
 			} else if (statName === 'spd') {
@@ -624,7 +664,7 @@ export class Pokemon {
 
 		// Download ignores Wonder Room's effect, but this results in
 		// stat stages being calculated on the opposite defensive stat
-		if (unmodified && 'wonderroom' in this.battle.field.pseudoWeather) {
+		if (unmodified && this.battle.field.pseudoWeather.has('wonderroom')) {
 			if (statName === 'def') {
 				statName = 'spd';
 			} else if (statName === 'spd') {
@@ -768,7 +808,7 @@ export class Pokemon {
 
 	getUndynamaxedHP(amount?: number) {
 		const hp = amount || this.hp;
-		if (this.volatiles['dynamax']) {
+		if (this.volatiles.has('dynamax')) {
 			return Math.ceil(hp * this.baseMaxhp / this.maxhp);
 		}
 		return hp;
@@ -882,14 +922,14 @@ export class Pokemon {
 		// Certain Abilities won't activate while Transformed, even if they ordinarily couldn't be suppressed (e.g. Disguise)
 		if (this.getAbility().flags['notransform'] && this.transformed) return true;
 		if (this.getAbility().flags['cantsuppress']) return false;
-		if (this.volatiles['gastroacid']) return true;
+		if (this.volatiles.has('gastroacid')) return true;
 
 		// Check if any active pokemon have the ability Neutralizing Gas
 		if (this.hasItem('Ability Shield') || this.ability === ('neutralizinggas' as ID)) return false;
 		for (const pokemon of this.battle.getAllActive()) {
 			// can't use hasAbility because it would lead to infinite recursion
-			if (pokemon.ability === ('neutralizinggas' as ID) && !pokemon.volatiles['gastroacid'] &&
-				!pokemon.transformed && !pokemon.abilityState.ending && !this.volatiles['commanding']) {
+			if (pokemon.ability === ('neutralizinggas' as ID) && !pokemon.volatiles.has('gastroacid') &&
+				!pokemon.transformed && !pokemon.abilityState.ending && !this.volatiles.has('commanding')) {
 				return true;
 			}
 		}
@@ -900,7 +940,7 @@ export class Pokemon {
 	ignoringItem(isFling = false) {
 		if (this.getItem().isPrimalOrb) return false;
 		if (this.battle.gen >= 5 && !this.isActive) return true;
-		if (this.volatiles['embargo'] || this.battle.field.pseudoWeather['magicroom']) return true;
+		if (this.volatiles.has('embargo') || this.battle.field.pseudoWeather.has('magicroom')) return true;
 		// check Fling first to avoid infinite recursion
 		if (isFling) return this.battle.gen >= 5 && this.hasAbility('klutz');
 		return !this.getItem().ignoreKlutz && this.hasAbility('klutz');
@@ -1024,7 +1064,7 @@ export class Pokemon {
 				break;
 			case 'pollenpuff':
 				// Heal Block only prevents Pollen Puff from targeting an ally when the user has Heal Block
-				if (this.volatiles['healblock']) {
+				if (this.volatiles.has('healblock')) {
 					target = 'adjacentFoe';
 				}
 				break;
@@ -1035,7 +1075,7 @@ export class Pokemon {
 				break;
 			}
 			let disabled = moveSlot.disabled;
-			if (this.volatiles['dynamax']) {
+			if (this.volatiles.has('dynamax')) {
 				// if each of a Pokemon's base moves are disabled by one of these effects, it will Struggle
 				const canCauseStruggle = ['Encore', 'Disable', 'Taunt', 'Assault Vest', 'Belch', 'Stuff Cheeks'];
 				disabled = this.maxMoveDisabled(moveSlot.id) || disabled && canCauseStruggle.includes(moveSlot.disabledSource!);
@@ -1066,7 +1106,7 @@ export class Pokemon {
 	maxMoveDisabled(baseMove: Move | string) {
 		baseMove = this.battle.dex.moves.get(baseMove);
 		if (!this.getMoveData(baseMove.id)?.pp) return true;
-		return !!(baseMove.category === 'Status' && (this.hasItem('assaultvest') || this.volatiles['taunt']));
+		return !!(baseMove.category === 'Status' && (this.hasItem('assaultvest') || this.volatiles.has('taunt')));
 	}
 
 	getDynamaxRequest(skipChecks?: boolean) {
@@ -1118,7 +1158,7 @@ export class Pokemon {
 		// actions that don't hard lock out of switching, but can't bypass the Fight button
 		// partially trapped causes maybeLocked, so it shouldn't be revealed
 		if (this.battle.gen === 1 && !lockedMove && (['frz', 'slp'].includes(this.status) ||
-			(this.volatiles['partiallytrapped'] && !this.maybeLocked))) {
+			(this.volatiles.has('partiallytrapped') && !this.maybeLocked))) {
 			moves = [{ move: 'Fight', id: 'fight' as ID }];
 			lockedMove = 'fight' as ID;
 		} else if (!moves.length) {
@@ -1164,7 +1204,7 @@ export class Pokemon {
 			if (canZMove) data.canZMove = canZMove;
 
 			if (this.getDynamaxRequest()) data.canDynamax = true;
-			if (data.canDynamax || this.volatiles['dynamax']) data.maxMoves = this.getDynamaxRequest(true);
+			if (data.canDynamax || this.volatiles.has('dynamax')) data.maxMoves = this.getDynamaxRequest(true);
 			if (this.canTerastallize) data.canTerastallize = this.canTerastallize;
 		}
 
@@ -1200,8 +1240,8 @@ export class Pokemon {
 		};
 		if (this.battle.gen > 6) entry.ability = this.ability;
 		if (this.battle.gen >= 9) {
-			entry.commanding = !!this.volatiles['commanding'] && !this.fainted;
-			entry.reviving = this.isActive && !!this.side.slotConditions[this.position]['revivalblessing'];
+			entry.commanding = this.volatiles.has('commanding') && !this.fainted;
+			entry.reviving = this.isActive && this.side.slotConditions[this.position].has('revivalblessing');
 		}
 		if (this.battle.gen === 9 && !this.battle.dex.currentMod.startsWith('champions')) {
 			entry.teraType = this.teraType;
@@ -1267,31 +1307,33 @@ export class Pokemon {
 	copyVolatileFrom(pokemon: Pokemon, switchCause?: string | boolean) {
 		this.clearVolatile();
 		if (switchCause !== 'shedtail') this.boosts = pokemon.boosts;
-		for (const i in pokemon.volatiles) {
+		for (const [i, oldState] of pokemon.volatiles) {
 			if (switchCause === 'shedtail' && i !== 'substitute') continue;
 			if (this.battle.dex.conditions.getByID(i as ID).noCopy) continue;
 			// shallow clones
-			this.volatiles[i] = this.battle.initEffectState({ ...pokemon.volatiles[i], target: this });
-			if (this.volatiles[i].linkedPokemon) {
-				delete pokemon.volatiles[i].linkedPokemon;
-				delete pokemon.volatiles[i].linkedStatus;
-				for (const linkedPoke of this.volatiles[i].linkedPokemon) {
-					const linkedPokeLinks = linkedPoke.volatiles[this.volatiles[i].linkedStatus].linkedPokemon;
+			const state = this.battle.initEffectState({ ...oldState, target: this });
+			this.volatiles.set(i, state);
+			if (state.linkedPokemon) {
+				delete oldState.linkedPokemon;
+				delete oldState.linkedStatus;
+				for (const linkedPoke of state.linkedPokemon) {
+					const linkedPokeLinks = linkedPoke.volatiles.get(String(state.linkedStatus))!.linkedPokemon;
 					linkedPokeLinks[linkedPokeLinks.indexOf(pokemon)] = this;
 				}
 			}
 		}
 		pokemon.clearVolatile();
-		for (const i in this.volatiles) {
-			const volatile = this.getVolatile(i) as Condition;
-			this.battle.singleEvent('Copy', volatile, this.volatiles[i], this);
+		for (const id of [...this.volatiles.keys()]) {
+			const state = this.volatiles.get(id);
+			if (!state) continue;
+			this.battle.singleEvent('Copy', this.getVolatile(id) as Condition, state, this);
 		}
 	}
 
 	transformInto(pokemon: Pokemon, effect?: Effect) {
 		const species = pokemon.species;
 		if (
-			pokemon.fainted || this.illusion || pokemon.illusion || (pokemon.volatiles['substitute'] && this.battle.gen >= 5) ||
+			pokemon.fainted || this.illusion || pokemon.illusion || (pokemon.volatiles.has('substitute') && this.battle.gen >= 5) ||
 			(pokemon.transformed && this.battle.gen >= 2) || (this.transformed && this.battle.gen >= 5) ||
 			species.name === 'Eternatus-Eternamax' ||
 			(['Ogerpon', 'Terapagos'].includes(species.baseSpecies) && (this.terastallized || pokemon.terastallized)) ||
@@ -1313,7 +1355,8 @@ export class Pokemon {
 		this.weighthg = pokemon.weighthg;
 
 		const types = pokemon.getTypes(true, true);
-		this.setType(pokemon.volatiles['roost'] ? pokemon.volatiles['roost'].typeWas : types, true);
+		const roost = pokemon.volatiles.get('roost');
+		this.setType(roost ? roost.typeWas : types, true);
 		this.addedType = pokemon.addedType;
 		this.knownType = this.isAlly(pokemon) && pokemon.knownType;
 		this.apparentType = pokemon.apparentType;
@@ -1354,10 +1397,12 @@ export class Pokemon {
 			const volatilesToCopy = ['dragoncheer', 'focusenergy', 'gmaxchistrike', 'laserfocus'];
 			for (const volatile of volatilesToCopy) this.removeVolatile(volatile);
 			for (const volatile of volatilesToCopy) {
-				if (pokemon.volatiles[volatile]) {
+				if (pokemon.volatiles.has(volatile)) {
 					this.addVolatile(volatile);
-					if (volatile === 'gmaxchistrike') this.volatiles[volatile].layers = pokemon.volatiles[volatile].layers;
-					if (volatile === 'dragoncheer') this.volatiles[volatile].hasDragonType = pokemon.volatiles[volatile].hasDragonType;
+					if (volatile === 'gmaxchistrike') this.volatiles.get(volatile)!.layers = pokemon.volatiles.get(volatile)!.layers;
+					if (volatile === 'dragoncheer') {
+						this.volatiles.get(volatile)!.hasDragonType = pokemon.volatiles.get(volatile)!.hasDragonType;
+					}
 				}
 			}
 		}
@@ -1521,7 +1566,7 @@ export class Pokemon {
 		const newBaseMaxHp = this.battle.statModify(this.species.baseStats, this.set, 'hp');
 		if (newBaseMaxHp === this.baseMaxhp) return;
 		this.baseMaxhp = newBaseMaxHp;
-		const newMaxHP = this.volatiles['dynamax'] ? (2 * this.baseMaxhp) : this.baseMaxhp;
+		const newMaxHP = this.volatiles.has('dynamax') ? (2 * this.baseMaxhp) : this.baseMaxhp;
 		this.hp = this.hp <= 0 ? 0 : Math.max(1, newMaxHP - (this.maxhp - this.hp));
 		this.maxhp = newMaxHP;
 		if (this.hp) this.battle.add('-heal', this, this.getHealth, '[silent]');
@@ -1546,13 +1591,12 @@ export class Pokemon {
 		this.hpType = this.baseHpType;
 		this.hpPower = this.baseHpPower;
 		if (this.canTerastallize === false) this.canTerastallize = this.teraType;
-		for (const i in this.volatiles) {
-			if (this.volatiles[i].linkedStatus) {
-				this.removeLinkedVolatiles(this.volatiles[i].linkedStatus, this.volatiles[i].linkedPokemon);
-			}
+		for (const state of this.volatiles.values()) {
+			if (state.linkedStatus) this.removeLinkedVolatiles(state.linkedStatus, state.linkedPokemon);
 		}
-		if (this.species.name === 'Eternatus-Eternamax' && this.volatiles['dynamax']) {
-			this.volatiles = { dynamax: this.volatiles['dynamax'] };
+		const dynamax = this.volatiles.get('dynamax');
+		if (this.species.name === 'Eternatus-Eternamax' && dynamax) {
+			this.volatiles = { dynamax };
 		} else {
 			this.volatiles = {};
 		}
@@ -2003,9 +2047,10 @@ export class Pokemon {
 		}
 		if (!source) source = this;
 
-		if (this.volatiles[status.id]) {
+		const previous = this.volatiles.get(status.id);
+		if (previous) {
 			if (!status.onRestart) return false;
-			return this.battle.singleEvent('Restart', status, this.volatiles[status.id], this, source, sourceEffect);
+			return this.battle.singleEvent('Restart', status, previous, this, source, sourceEffect);
 		}
 		if (!this.runStatusImmunity(status.id)) {
 			this.battle.debug('immune to volatile status');
@@ -2019,49 +2064,55 @@ export class Pokemon {
 			this.battle.debug('add volatile [' + status.id + '] interrupted');
 			return result;
 		}
-		this.volatiles[status.id] = this.battle.initEffectState({ id: status.id, name: status.name, target: this });
+		const effectState = this.battle.initEffectState({ id: status.id, name: status.name, target: this });
+		this.volatiles.set(status.id, effectState);
 		if (source) {
-			this.volatiles[status.id].source = source;
-			this.volatiles[status.id].sourceSlot = source.getSlot();
+			effectState.source = source;
+			effectState.sourceSlot = source.getSlot();
 		}
-		if (sourceEffect) this.volatiles[status.id].sourceEffect = sourceEffect;
-		if (status.duration) this.volatiles[status.id].duration = status.duration;
+		if (sourceEffect) effectState.sourceEffect = sourceEffect;
+		if (status.duration) effectState.duration = status.duration;
 		if (status.durationCallback) {
-			this.volatiles[status.id].duration = status.durationCallback.call(this.battle, this, source, sourceEffect);
+			effectState.duration = status.durationCallback.call(this.battle, this, source, sourceEffect);
 		}
-		result = this.battle.singleEvent('Start', status, this.volatiles[status.id], this, source, sourceEffect);
+		result = this.battle.singleEvent('Start', status, effectState, this, source, sourceEffect);
 		if (!result) {
 			// cancel
-			delete this.volatiles[status.id];
+			this.volatiles.delete(status.id);
 			return result;
 		}
 		if (linkedStatus && source) {
-			if (!source.volatiles[linkedStatus.toString()]) {
-				source.addVolatile(linkedStatus, this, sourceEffect);
-				source.volatiles[linkedStatus.toString()].linkedPokemon = [this];
-				source.volatiles[linkedStatus.toString()].linkedStatus = status;
+			const linkedStatusID = linkedStatus.toString();
+			const linkedState = source.volatiles.get(linkedStatusID);
+			if (linkedState) {
+				linkedState.linkedPokemon.push(this);
 			} else {
-				source.volatiles[linkedStatus.toString()].linkedPokemon.push(this);
+				source.addVolatile(linkedStatus, this, sourceEffect);
+				const newLinkedState = source.volatiles.get(linkedStatusID)!;
+				newLinkedState.linkedPokemon = [this];
+				newLinkedState.linkedStatus = status;
 			}
-			this.volatiles[status.toString()].linkedPokemon = [source];
-			this.volatiles[status.toString()].linkedStatus = linkedStatus;
+			const state = this.volatiles.get(status.toString())!;
+			state.linkedPokemon = [source];
+			state.linkedStatus = linkedStatus;
 		}
 		return true;
 	}
 
 	getVolatile(status: string | Effect) {
 		status = this.battle.dex.conditions.get(status) as Effect;
-		if (!this.volatiles[status.id]) return null;
+		if (!this.volatiles.has(status.id)) return null;
 		return status;
 	}
 
 	removeVolatile(status: string | Effect) {
 		if (!this.hp) return false;
 		status = this.battle.dex.conditions.get(status) as Effect;
-		if (!this.volatiles[status.id]) return false;
-		const { linkedPokemon, linkedStatus } = this.volatiles[status.id];
-		this.battle.singleEvent('End', status, this.volatiles[status.id], this);
-		delete this.volatiles[status.id];
+		const state = this.volatiles.get(status.id);
+		if (!state) return false;
+		const { linkedPokemon, linkedStatus } = state;
+		this.battle.singleEvent('End', status, state, this);
+		this.volatiles.delete(status.id);
 		if (linkedPokemon) {
 			this.removeLinkedVolatiles(linkedStatus, linkedPokemon);
 		}
@@ -2071,7 +2122,7 @@ export class Pokemon {
 	removeLinkedVolatiles(linkedStatus: string | Effect, linkedPokemon: Pokemon[]) {
 		linkedStatus = linkedStatus.toString();
 		for (const linkedPoke of linkedPokemon) {
-			const volatileData = linkedPoke.volatiles[linkedStatus];
+			const volatileData = linkedPoke.volatiles.get(linkedStatus);
 			if (!volatileData) continue;
 			volatileData.linkedPokemon.splice(volatileData.linkedPokemon.indexOf(this), 1);
 			if (volatileData.linkedPokemon.length === 0) {
@@ -2169,28 +2220,31 @@ export class Pokemon {
 	}
 
 	isGrounded(negateImmunity = false) {
-		if ('gravity' in this.battle.field.pseudoWeather) return true;
-		if ('ingrain' in this.volatiles && this.battle.gen >= 4) return true;
-		if ('smackdown' in this.volatiles) return true;
+		if (this.battle.field.pseudoWeather.has('gravity')) return true;
+		if (this.volatiles.has('ingrain') && this.battle.gen >= 4) return true;
+		if (this.volatiles.has('smackdown')) return true;
 		const item = (this.ignoringItem() ? '' : this.item);
 		if (item === 'ironball') return true;
 		// If a Fire/Flying type uses Burn Up and Roost, it becomes ???/Flying-type, but it's still grounded.
-		if (!negateImmunity && this.hasType('Flying') && !(this.hasType('???') && 'roost' in this.volatiles)) return false;
+		if (!negateImmunity && this.hasType('Flying') && !(this.hasType('???') && this.volatiles.has('roost'))) return false;
 		if (this.hasAbility(['levitate', 'eelevate']) && !this.battle.suppressingAbility(this)) return null;
-		if ('magnetrise' in this.volatiles) return false;
-		if ('telekinesis' in this.volatiles) return false;
+		if (this.volatiles.has('magnetrise')) return false;
+		if (this.volatiles.has('telekinesis')) return false;
 		return item !== 'airballoon';
 	}
 
 	isSemiInvulnerable() {
-		return (this.volatiles['fly'] || this.volatiles['bounce'] || this.volatiles['dive'] || this.volatiles['dig'] ||
-			this.volatiles['phantomforce'] || this.volatiles['shadowforce'] || this.isSkyDropped());
+		return (
+			this.volatiles.has('fly') || this.volatiles.has('bounce') || this.volatiles.has('dive') ||
+			this.volatiles.has('dig') || this.volatiles.has('phantomforce') || this.volatiles.has('shadowforce') ||
+			this.isSkyDropped()
+		);
 	}
 
 	isSkyDropped() {
-		if (this.volatiles['skydrop']) return true;
+		if (this.volatiles.has('skydrop')) return true;
 		for (const foeActive of this.side.foe.active) {
-			if (foeActive.volatiles['skydrop']?.source === this) {
+			if (foeActive.volatiles.get('skydrop')?.source === this) {
 				return true;
 			}
 		}
@@ -2199,10 +2253,10 @@ export class Pokemon {
 
 	/** Specifically: is protected against a single-target damaging move */
 	isProtected() {
-		return !!(
-			this.volatiles['protect'] || this.volatiles['detect'] || this.volatiles['maxguard'] ||
-			this.volatiles['kingsshield'] || this.volatiles['spikyshield'] || this.volatiles['banefulbunker'] ||
-			this.volatiles['obstruct'] || this.volatiles['silktrap'] || this.volatiles['burningbulwark']
+		return (
+			this.volatiles.has('protect') || this.volatiles.has('detect') || this.volatiles.has('maxguard') ||
+			this.volatiles.has('kingsshield') || this.volatiles.has('spikyshield') || this.volatiles.has('banefulbunker') ||
+			this.volatiles.has('obstruct') || this.volatiles.has('silktrap') || this.volatiles.has('burningbulwark')
 		);
 	}
 

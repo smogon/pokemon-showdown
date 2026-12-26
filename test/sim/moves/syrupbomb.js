@@ -20,11 +20,11 @@ describe('Syrup Bomb', () => {
 		for (let i = 0; i < 3; i++) battle.makeChoices();
 		const applin = battle.p2.active[0];
 		assert.statStage(applin, 'spe', -3);
-		assert(applin.volatiles['syrupbomb'], `Applin should have the Syrup Bomb volatile for another turn`);
+		assert(applin.volatiles.has('syrupbomb'), `Applin should have the Syrup Bomb volatile for another turn`);
 
 		battle.makeChoices();
 		assert.statStage(applin, 'spe', -3);
-		assert.false(applin.volatiles['syrupbomb'], `Applin should no longer have the Syrup Bomb volatile`);
+		assert.false(applin.volatiles.has('syrupbomb'), `Applin should no longer have the Syrup Bomb volatile`);
 	});
 
 	it(`should end if the source leaves the field`, () => {

@@ -2,7 +2,7 @@ export const Scripts: ModdedBattleScriptsData = {
 	field: {
 		suppressingWeather() {
 			for (const pokemon of this.battle.getAllActive()) {
-				const innates = Object.keys(pokemon.volatiles).filter(x => x.startsWith('ability:'));
+				const innates = [...pokemon.volatiles.keys()].filter(x => x.startsWith('ability:'));
 				if (pokemon && !pokemon.ignoringAbility() &&
 					(pokemon.getAbility().suppressWeather || innates.some(x => (
 						this.battle.dex.abilities.get(x.replace('ability:', '')).suppressWeather
@@ -18,7 +18,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (this.ignoringAbility()) return false;
 			if (Array.isArray(ability)) return ability.some(abil => this.hasAbility(abil));
 			const abilityid = this.battle.toID(ability);
-			return this.ability === abilityid || !!this.volatiles['ability:' + abilityid];
+			return this.ability === abilityid || this.volatiles.has('ability:' + abilityid);
 		},
 		ignoringAbility() {
 			// Check if any active pokemon have the ability Neutralizing Gas
@@ -27,7 +27,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				// can't use hasAbility because it would lead to infinite recursion
 				if (
 					(pokemon.ability === ('neutralizinggas' as ID) || pokemon.m.abils?.includes('ability:neutralizinggas')) &&
-					!pokemon.volatiles['gastroacid'] && !pokemon.abilityState.ending
+					!pokemon.volatiles.has('gastroacid') && !pokemon.abilityState.ending
 				) {
 					neutralizinggas = true;
 					break;
@@ -36,7 +36,7 @@ export const Scripts: ModdedBattleScriptsData = {
 
 			return !!(
 				(this.battle.gen >= 5 && !this.isActive) ||
-				((this.volatiles['gastroacid'] ||
+				((this.volatiles.has('gastroacid') ||
 					(neutralizinggas && (this.ability !== ('neutralizinggas' as ID) ||
 						this.m.abils?.includes('ability:neutralizinggas'))
 					)) && !this.getAbility().flags['cantsuppress']

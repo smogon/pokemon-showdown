@@ -357,6 +357,9 @@ export const Scripts: ModdedBattleScriptsData = {
 		// returns whether or not we ended in a callback
 		switch (action.choice) {
 		case 'start': {
+			// Team Preview actions have finalized the rosters before the start action
+			this.eventHandlers.initializeIndex();
+
 			for (const side of this.sides) {
 				if (side.pokemonLeft) side.pokemonLeft = side.pokemon.length;
 				this.add('teamsize', side.id, side.pokemon.length);
@@ -566,8 +569,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (switches[i] && !this.canSwitch(this.sides[i])) {
 				for (const pokemon of this.sides[i].active) {
 					if (
-						this.sides[i].slotConditions[pokemon.position]['revivalblessing'] ||
-						this.sides[i].slotConditions[pokemon.position]['scapegoat']
+						this.sides[i].slotConditions[pokemon.position].has('revivalblessing') ||
+						this.sides[i].slotConditions[pokemon.position].has('scapegoat')
 					) {
 						reviveSwitch = true;
 						continue;
@@ -977,7 +980,7 @@ export const Scripts: ModdedBattleScriptsData = {
 						if (move.ohko === 'Ice' && this.battle.gen >= 7 && !pokemon.hasType('Ice')) {
 							accuracy = 20;
 						}
-						if (!target.volatiles['dynamax'] && pokemon.level >= target.level &&
+						if (!target.volatiles.has('dynamax') && pokemon.level >= target.level &&
 							(move.ohko === true || !target.hasType(move.ohko))) {
 							accuracy += (pokemon.level - target.level);
 						} else {
@@ -1119,7 +1122,7 @@ export const Scripts: ModdedBattleScriptsData = {
 
 			// Dancer Petal Dance hack
 			// TODO: implement properly
-			const noLock = externalMove && !pokemon.volatiles['lockedmove'];
+			const noLock = externalMove && !pokemon.volatiles.has('lockedmove');
 
 			if (zMove) {
 				if (pokemon.illusion) {
@@ -1166,7 +1169,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					this.runMove(move.id, dancer, dancersTargetLoc, { sourceEffect: dancer.getAbility(), externalMove: true });
 				}
 			}
-			if (noLock && pokemon.volatiles['lockedmove']) delete pokemon.volatiles['lockedmove'];
+			if (noLock && pokemon.volatiles.has('lockedmove')) pokemon.volatiles.delete('lockedmove');
 			this.battle.resolveFaints();
 			this.battle.checkWin();
 
@@ -1352,7 +1355,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					this.battle.gen >= 7 && move.pranksterBoosted &&
 					// Prankster Clone immunity
 					(pokemon.hasAbility('prankster') || pokemon.hasAbility('youkaiofthedusk') ||
-						pokemon.volatiles['irpachuza'] || pokemon.hasAbility('neverendingfhunt')) &&
+						pokemon.volatiles.has('irpachuza') || pokemon.hasAbility('neverendingfhunt')) &&
 						!targets[i].isAlly(pokemon) && !this.dex.getImmunity('prankster', target)
 				) {
 					this.battle.debug('natural prankster immunity');
@@ -1472,17 +1475,17 @@ export const Scripts: ModdedBattleScriptsData = {
 	},
 	pokemon: {
 		isGrounded(negateImmunity) {
-			if ('gravity' in this.battle.field.pseudoWeather) return true;
-			if ('ingrain' in this.volatiles && this.battle.gen >= 4) return true;
-			if ('smackdown' in this.volatiles) return true;
+			if (this.battle.field.pseudoWeather.has('gravity')) return true;
+			if (this.volatiles.has('ingrain') && this.battle.gen >= 4) return true;
+			if (this.volatiles.has('smackdown')) return true;
 			const item = (this.ignoringItem() ? '' : this.item);
 			if (item === 'ironball') return true;
 			// If a Fire/Flying type uses Burn Up and Roost, it becomes ???/Flying-type, but it's still grounded.
-			if (!negateImmunity && this.hasType('Flying') && !(this.hasType('???') && 'roost' in this.volatiles)) return false;
+			if (!negateImmunity && this.hasType('Flying') && !(this.hasType('???') && this.volatiles.has('roost'))) return false;
 			if (this.hasAbility(['levitate', 'eelevate']) && !this.battle.suppressingAbility(this)) return null;
-			if ('magnetrise' in this.volatiles) return false;
-			if ('riseabove' in this.volatiles) return false;
-			if ('telekinesis' in this.volatiles) return false;
+			if (this.volatiles.has('magnetrise')) return false;
+			if (this.volatiles.has('riseabove')) return false;
+			if (this.volatiles.has('telekinesis')) return false;
 			return item !== 'airballoon';
 		},
 		effectiveWeather() {
@@ -1536,7 +1539,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					target = possibleTarget;
 				}
 				if (this.battle.activePerHalf > 1 && !move.tracksTarget) {
-					const isCharging = move.flags['charge'] && !this.volatiles['twoturnmove'] &&
+					const isCharging = move.flags['charge'] && !this.volatiles.has('twoturnmove') &&
 						!(move.id.startsWith('solarb') && ['sunnyday', 'desolateland'].includes(this.effectiveWeather(move))) &&
 						!(move.id === 'fruitfullongbow' && ['sunnyday', 'desolateland'].includes(this.effectiveWeather(move))) &&
 						!(move.id === 'praisethemoon' && this.battle.field.getPseudoWeather('gravity')) &&
@@ -1620,7 +1623,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				if (this.requestState !== 'switch') {
 					return this.emitChoiceError(`Can't switch: You need to select a Pokémon to switch in`);
 				}
-				if (this.slotConditions[pokemon.position]['revivalblessing']) {
+				if (this.slotConditions[pokemon.position].has('revivalblessing')) {
 					slot = 0;
 					while (!this.pokemon[slot].fainted) slot++;
 				} else {
@@ -1646,14 +1649,14 @@ export const Scripts: ModdedBattleScriptsData = {
 			}
 			if (slot >= this.pokemon.length) {
 				return this.emitChoiceError(`Can't switch: You do not have a Pokémon in slot ${slot + 1} to switch to`);
-			} else if (slot < this.active.length && !this.slotConditions[pokemon.position]['revivalblessing']) {
+			} else if (slot < this.active.length && !this.slotConditions[pokemon.position].has('revivalblessing')) {
 				return this.emitChoiceError(`Can't switch: You can't switch to an active Pokémon`);
 			} else if (this.choice.switchIns.has(slot)) {
 				return this.emitChoiceError(`Can't switch: The Pokémon in slot ${slot + 1} can only switch in once`);
 			}
 			const targetPokemon = this.pokemon[slot];
 
-			if (this.slotConditions[pokemon.position]['revivalblessing']) {
+			if (this.slotConditions[pokemon.position].has('revivalblessing')) {
 				if (!targetPokemon.fainted) {
 					return this.emitChoiceError(`Can't switch: You have to pass to a fainted Pokémon`);
 				}
@@ -1672,7 +1675,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				return this.emitChoiceError(`Can't switch: You can't switch to a fainted Pokémon`);
 			}
 
-			if (this.slotConditions[pokemon.position]['scapegoat']) {
+			if (this.slotConditions[pokemon.position].has('scapegoat')) {
 				// Should always subtract, but stop at 0 to prevent errors.
 				this.choice.forcedSwitchesLeft = this.battle.clampIntRange(this.choice.forcedSwitchesLeft - 1, 0);
 				pokemon.switchFlag = false;
@@ -1780,7 +1783,7 @@ export const Scripts: ModdedBattleScriptsData = {
 							pokemon: action.pokemon,
 						}));
 					}
-					if (action.maxMove && !action.pokemon.volatiles['dynamax']) {
+					if (action.maxMove && !action.pokemon.volatiles.has('dynamax')) {
 						actions.unshift(...this.resolveAction({
 							choice: 'runDynamax',
 							pokemon: action.pokemon,
