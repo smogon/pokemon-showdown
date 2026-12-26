@@ -594,6 +594,8 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			this.debug('Wonder Guard immunity: ' + move.id);
 			if (target.runEffectiveness(move) <= 0 || !target.runImmunity(move)) {
 				this.add('-immune', target, '[from] ability: Wonder Guard');
+				move.failureReason = "Wonder Guard Immunity";
+				console.log("DEBUG: Assigned reason:", move.failureReason);
 				return null;
 			}
 		},
