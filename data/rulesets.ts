@@ -445,7 +445,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 		name: 'Kitakami Pokedex',
 		desc: "Only allows Pokemon native to the land of Kitakami (Scarlet/Violet DLC1)",
 		banlist: [
-			'Wooper-Paldea', 'Raichu-Alola', 'Vulpix-Alola', 'Ninetales-Alola', 'Growlithe-Hisui', 'Arcanine-Hisui',
+			'Wooper-Paldea', 'Raichu-Alola', 'Vulpix-Alola', 'Ninetales-Alola', 'Lilligant-Hisui', 'Growlithe-Hisui', 'Arcanine-Hisui',
 			'Geodude-Alola', 'Graveler-Alola', 'Golem-Alola', 'Sandshrew-Alola', 'Sandslash-Alola', 'Weezing-Galar',
 			'Sneasel-Hisui', 'Sliggoo-Hisui', 'Goodra-Hisui', 'Basculin-Red-Striped', 'Basculin-Blue-Striped', 'Ursaluna-Base',
 		],
@@ -465,6 +465,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 		name: 'Blueberry Pokedex',
 		desc: "Only allows Pokemon native to the Blueberry Academy (Scarlet/Violet DLC2)",
 		banlist: [
+			'Tauros-Paldea-Combat', 'Tauros-Paldea-Blaze', 'Tauros-Paldea-Aqua', 'Braviary-Hisui',
 			'Diglett-Base', 'Dugtrio-Base', 'Grimer-Base', 'Muk-Base', 'Slowpoke-Base', 'Slowbro-Base', 'Slowking-Base',
 			'Geodude-Base', 'Graveler-Base', 'Golem-Base', 'Qwilfish-Base', 'Sandshrew-Base', 'Sandslash-Base',
 			'Vulpix-Base', 'Ninetales-Base', 'Typhlosion-Hisui', 'Samurott-Hisui', 'Greninja-Bond', 'Decidueye-Hisui',
