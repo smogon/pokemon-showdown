@@ -893,7 +893,24 @@ describe('Champions moves', () => {
 	});
 
 	describe('Order Up', () => {
-		it(`should not boost the user's stats if the commanding Pokémon has fainted`, () => {
+		it(`should not boost Dondozo's stat if Sheer Force-boosted`, () => {
+			battle = createChampionsBattle({ gameType: 'doubles' }, [[
+				{ species: 'wynaut', moves: ['sleeptalk'] },
+				{ species: 'mew', ability: 'shellarmor', moves: ['sleeptalk'] },
+			], [
+				{ species: 'tatsugiristretchy', ability: 'commander', moves: ['sleeptalk'] },
+				{ species: 'dondozo', ability: 'sheerforce', item: 'lifeorb', moves: ['orderup'] },
+			]]);
+			battle.makeChoices('auto', 'move orderup 2');
+			const mew = battle.p1.active[1];
+			const dondozo = battle.p2.active[1];
+			const damage = mew.maxhp - mew.hp;
+			assert.bounded(damage, [103, 121], `Order Up's base power should be increased by Sheer Force`);
+			assert.statStage(dondozo, 'spe', 2);
+			assert.fullHP(dondozo, `Life Orb recoil should not affect Dondozo`);
+		});
+
+		it(`should not boost Dondozo's stats if the commanding Pokémon has fainted`, () => {
 			battle = createChampionsBattle({ gameType: 'doubles' }, [[
 				{ species: 'Dondozo', moves: ['orderup', 'sleeptalk'] },
 				{ species: 'Tatsugiri', ability: 'commander', item: 'toxicorb', moves: ['sleeptalk'] },
