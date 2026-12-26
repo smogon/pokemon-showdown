@@ -1665,6 +1665,11 @@ export class Pokemon {
 		d = this.battle.trunc(d);
 		if (isNaN(d)) return false;
 		if (d <= 0) return false;
+		if (this.volatiles['zerohp']) {
+			// Gen 2: a Pokemon with 0 HP that heals before it's checked for fainting doesn't faint
+			delete this.volatiles['zerohp'];
+			this.hp = 0;
+		}
 		if (this.hp >= this.maxhp) return false;
 		this.hp += d;
 		if (this.hp > this.maxhp) {
@@ -1680,6 +1685,7 @@ export class Pokemon {
 		d = this.battle.trunc(d);
 		if (isNaN(d)) return;
 		if (d < 1) d = 1;
+		delete this.volatiles['zerohp'];
 		d -= this.hp;
 		this.hp += d;
 		if (this.hp > this.maxhp) {
@@ -2081,10 +2087,15 @@ export class Pokemon {
 	}
 
 	getHealth = () => {
-		if (!this.hp) return { side: this.side.id, secret: '0 fnt', shared: '0 fnt' };
+		// Gen 2: a Pokemon that can still act or be healed isn't `0 fnt`, see `Battle#checkGen2ZeroHP`
+		const zeroHP = this.volatiles['zerohp'] || (!this.hp && !this.fainted && this.battle.perishSongFaints);
+		if (!this.hp && !zeroHP) return { side: this.side.id, secret: '0 fnt', shared: '0 fnt' };
 		let secret = `${this.hp}/${this.maxhp}`;
 		let shared;
-		if (this.battle.reportExactHP) {
+		if (zeroHP) {
+			secret = `0/${this.maxhp}`;
+			shared = this.battle.reportExactHP ? secret : `0/${this.battle.reportPercentages ? 100 : 48}`;
+		} else if (this.battle.reportExactHP) {
 			shared = secret;
 		} else if (this.battle.dex.currentMod.startsWith('champions')) {
 			// Pokemon Champions mechanics

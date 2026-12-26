@@ -143,7 +143,10 @@ export class BattleActions {
 			oldActive.pursuitActivated = false;
 			oldActive.skipPursuit = false;
 			oldActive.position = pokemon.position;
-			if (oldActive.fainted) oldActive.status = '';
+			if (oldActive.fainted) {
+				oldActive.hp = 0;
+				oldActive.status = '';
+			}
 			if (this.battle.gen <= 4) {
 				pokemon.lastItem = oldActive.lastItem;
 				oldActive.lastItem = '';

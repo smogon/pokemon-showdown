@@ -229,6 +229,24 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 			this.effectState.duration = 2;
 		},
 	},
+	zerohp: {
+		// A Pokemon that has 0 HP, but hasn't been checked for fainting. See `Battle#checkGen2ZeroHP`
+		name: 'zerohp',
+		noCopy: true,
+		onStart(pokemon) {
+			this.singleEvent('Residual', pokemon.getItem(), pokemon.itemState, pokemon);
+			// healed by Leftovers or a Berry
+			if (!pokemon.volatiles['zerohp']) return;
+			this.hint("In Gen 2, a Pokemon that faints to Spikes after replacing a Pokemon that fainted to Perish Song stays in battle until the first move or switch of the next turn.");
+		},
+		onSwitchOut(pokemon) {
+			// Never checked for fainting, but its HP is still 0. Doesn't use `faint`, because that would cancel other moves
+			this.add('faint', pokemon);
+			pokemon.fainted = true;
+			pokemon.side.pokemonLeft--;
+			pokemon.side.totalFainted++;
+		},
+	},
 	residualdmg: {
 		name: 'residualdmg',
 		onStart(target) {
