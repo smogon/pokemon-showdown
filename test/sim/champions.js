@@ -377,6 +377,26 @@ describe('Champions items', () => {
 		battle.destroy();
 	});
 
+	describe('Adrenaline Orb', () => {
+		it(`should not activate even if an Ability stopped Intimidate`, () => {
+			battle = createChampionsBattle({ gameType: 'doubles' }, [[
+				{ species: 'Corviknight', ability: 'mirrorarmor', item: 'adrenalineorb', moves: ['sleeptalk'] },
+				{ species: 'Mamoswine', item: 'adrenalineorb', moves: ['sleeptalk'] },
+			], [
+				{ species: 'Incineroar', ability: 'intimidate', moves: ['sleeptalk'] },
+				{ species: 'Magikarp', moves: ['splash'] },
+			]]);
+
+			const [corviknight, mamoswine] = battle.p1.active;
+			assert.statStage(corviknight, 'atk', 0);
+			assert.statStage(corviknight, 'spe', 0);
+			assert.holdsItem(corviknight, 'adrenalineorb');
+			assert.statStage(mamoswine, 'atk', -1);
+			assert.statStage(mamoswine, 'spe', 1);
+			assert.false.holdsItem(mamoswine);
+		});
+	});
+
 	describe('Eject Button', () => {
 		it(`should not be suppressed by Sheer Force`, () => {
 			battle = createChampionsBattle([[
