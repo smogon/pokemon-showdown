@@ -513,6 +513,12 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		isNonstandard: "Past",
 	},
+	icespinner: {
+		inherit: true,
+		onAfterMoveSecondaryLast() {
+			this.field.clearTerrain();
+		},
+	},
 	incinerate: {
 		inherit: true,
 		isNonstandard: "Past",
@@ -707,8 +713,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	orderup: {
 		inherit: true,
-		onAfterMoveSecondarySelf(pokemon, target, move) {
-			if (!pokemon.volatiles['commanded']) return;
+		onAfterMoveSecondaryLast(target, pokemon) {
+			if (!pokemon.volatiles['commanded'] || this.suppressingSecondaries()) return;
 			const tatsugiri = pokemon.volatiles['commanded'].source;
 			if (!tatsugiri.isActive || tatsugiri.baseSpecies.baseSpecies !== 'Tatsugiri') return;
 			switch (tatsugiri.baseSpecies.forme) {
