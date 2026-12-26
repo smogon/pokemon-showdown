@@ -4265,27 +4265,27 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	genesect: {
 		isNonstandard: "Past",
 		tier: "Illegal",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	genesectburn: {
 		isNonstandard: "Past",
 		tier: "Illegal",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	genesectchill: {
 		isNonstandard: "Past",
 		tier: "Illegal",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	genesectdouse: {
 		isNonstandard: "Past",
 		tier: "Illegal",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	genesectshock: {
 		isNonstandard: "Past",
 		tier: "Illegal",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	chespin: {
 		isNonstandard: "Past",
@@ -6221,7 +6221,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	baxcalibur: {
 		tier: "Uber",
 		doublesTier: "DOU",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	baxcaliburmega: {
 		tier: "Uber",
@@ -6620,7 +6620,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 	gougingfire: {
 		isNonstandard: "Past",
 		tier: "Illegal",
-		natDexTier: "OU",
+		natDexTier: "Uber",
 	},
 	ragingbolt: {
 		isNonstandard: "Past",
