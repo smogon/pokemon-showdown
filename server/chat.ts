@@ -109,6 +109,7 @@ export interface ChatPlugin {
 	pages?: PageTable;
 	destroy?: () => void;
 	roomSettings?: SettingsHandler | SettingsHandler[];
+	asyncChatfilter?: AsyncChatFilter;
 	[k: string]: any;
 }
 export type SettingsHandler = (
@@ -141,6 +142,17 @@ export type ChatFilter = ((
 	targetUser: User | null,
 	originalMessage: string
 ) => string | false | null | undefined | void) & { priority?: number };
+
+/**
+ * Blocks user input based on an async check. Return undefined to leave input
+ * alone (it runs immediately, as usual), or a promise of false to block it.
+ * Checked input runs in the order it was sent. Sees the raw input, including commands.
+ */
+export type AsyncChatFilter = (
+	message: string, user: User, room: Room | null, connection: Connection
+) => Promise<boolean> | undefined;
+
+const ASYNC_FILTER_TIMEOUT = 3000;
 
 export type NameFilter = (name: string, user: User) => string;
 export type NicknameFilter = (name: string, user: User) => string | false;
@@ -1619,6 +1631,53 @@ export const Chat = new class {
 		return message;
 	}
 
+	readonly asyncFilters: AsyncChatFilter[] = [];
+	/** the last checked input still pending for each connection */
+	readonly pendingInput = new WeakMap<Connection, Promise<void>>();
+
+	parseUserInput(message: string, room: Room | null | undefined, user: User, connection: Connection) {
+		Chat.loadPlugins();
+		const checks = [];
+		for (const filter of Chat.asyncFilters) {
+			const check = filter(message, user, room || null, connection);
+			if (check) checks.push(Chat.failOpen(check));
+		}
+		if (!checks.length) return Chat.dispatchUserInput(message, room, connection);
+
+		const next: Promise<void> = Promise.all([Promise.all(checks), Chat.pendingInput.get(connection)])
+			.then(([results]) => {
+				// the room may have been destroyed while we were waiting, drop
+				if (results.includes(false) || (room && Rooms.get(room.roomid) !== room)) return;
+				Chat.dispatchUserInput(message, room, connection);
+			})
+			.catch(err => Monitor.crashlog(err, 'A checked chat message', { user: user.name, message }))
+			.finally(() => {
+				if (Chat.pendingInput.get(connection) === next) Chat.pendingInput.delete(connection);
+			});
+		Chat.pendingInput.set(connection, next);
+	}
+	// if a check errors or takes too long, sends the message through
+	failOpen(check: Promise<boolean>) {
+		return new Promise<boolean>(resolve => {
+			const timeout = setTimeout(() => resolve(true), ASYNC_FILTER_TIMEOUT);
+			void check.catch(err => {
+				Monitor.crashlog(err, 'An async chat filter');
+				return true;
+			}).then(allowed => {
+				clearTimeout(timeout);
+				resolve(allowed);
+			});
+		});
+	}
+	dispatchUserInput(message: string, room: Room | null | undefined, connection: Connection) {
+		// the user may have disconnected or changed name while we were waiting, drop
+		const user = connection.user;
+		if (!user) return;
+		Monitor.activeIp = connection.ip;
+		Chat.parse(message, room, user, connection);
+		Monitor.activeIp = null;
+	}
+
 	readonly namefilters: NameFilter[] = [];
 	namefilter(name: string, user: User) {
 		if (!Config.disablebasicnamefilter) {
@@ -2006,6 +2065,7 @@ export const Chat = new class {
 			Chat.roomSettings = Chat.roomSettings.concat(plugin.roomSettings);
 		}
 		if (plugin.chatfilter) Chat.filters.push(plugin.chatfilter);
+		if (plugin.asyncChatfilter) Chat.asyncFilters.push(plugin.asyncChatfilter);
 		if (plugin.namefilter) Chat.namefilters.push(plugin.namefilter);
 		if (plugin.hostfilter) Chat.hostfilters.push(plugin.hostfilter);
 		if (plugin.loginfilter) Chat.loginfilters.push(plugin.loginfilter);
