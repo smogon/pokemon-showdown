@@ -5,12 +5,12 @@
  * @license MIT license
  */
 
-import type { EffectState, EffectStateMap } from './effect-state';
+import type { ConditionMap, EffectState } from './condition-map';
 import { State } from './state';
 import { toID } from './dex';
 import type { DynamaxOptions, MoveRequestData, PokemonMoveRequestData, PokemonSwitchRequestData } from './side';
 
-export type { EffectState } from './effect-state';
+export type { EffectState } from './condition-map';
 
 /** A Pokemon's move slot. */
 interface MoveSlot {
@@ -86,7 +86,7 @@ export class Pokemon {
 
 	#status!: ID;
 	statusState: EffectState;
-	#volatiles: EffectStateMap;
+	#volatiles: ConditionMap;
 	showCure?: boolean;
 
 	/**
@@ -395,7 +395,7 @@ export class Pokemon {
 
 		this.status = '';
 		this.statusState = this.battle.initEffectState({});
-		this.#volatiles = this.battle.initEffectStateMap(this);
+		this.#volatiles = this.battle.initConditionMap(this);
 		this.showCure = undefined;
 
 		if (!this.set.evs) {
@@ -558,11 +558,11 @@ export class Pokemon {
 		this.battle.eventHandlers.updatePokemon(this, 'item');
 	}
 
-	get volatiles(): EffectStateMap {
+	get volatiles(): ConditionMap {
 		return this.#volatiles;
 	}
-	set volatiles(states: EffectStateMap | Readonly<Record<string, EffectState>>) {
-		this.#volatiles = this.battle.initEffectStateMap(this, states);
+	set volatiles(states: ConditionMap | Readonly<Record<string, EffectState>>) {
+		this.#volatiles = this.battle.initConditionMap(this, states);
 		this.battle.eventHandlers.reindexConditions(this);
 	}
 

@@ -26,7 +26,7 @@ import { BattleActions } from './battle-actions';
 import {
 	BattleEventHandlers, type CustomEventHandler, type EventCallback, type EventListener, type EventListenerWithoutPriority,
 } from './battle-event-handlers';
-import { EffectStateMap, type EffectState } from './effect-state';
+import { ConditionMap, type EffectState } from './condition-map';
 import { Utils } from '../lib/utils';
 declare const __version: any;
 
@@ -3168,15 +3168,15 @@ export class Battle {
 		return obj as EffectState;
 	}
 
-	initEffectStateMap(
-		owner: Pokemon | Field | null = null, states?: EffectStateMap | Readonly<Record<string, EffectState>>
-	): EffectStateMap {
+	initConditionMap(
+		owner: Pokemon | Field | null = null, states?: ConditionMap | Readonly<Record<string, EffectState>>
+	): ConditionMap {
 		// Multi Battle allies share the same side condition map
-		if (states instanceof EffectStateMap && states.battle === this && states.owner === (owner ?? states)) {
+		if (states instanceof ConditionMap && states.battle === this && states.owner === (owner ?? states)) {
 			return states;
 		}
-		const entries = states && (states instanceof EffectStateMap ? states : Object.entries(states));
-		return new EffectStateMap(this, entries, owner);
+		const entries = states && (states instanceof ConditionMap ? states : Object.entries(states));
+		return new ConditionMap(this, entries, owner);
 	}
 
 	clearEffectState(state: EffectState) {

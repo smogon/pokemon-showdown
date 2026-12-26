@@ -19,7 +19,7 @@
  * @license MIT
  */
 
-import type { EffectState, EffectStateMap } from './effect-state';
+import type { ConditionMap, EffectState } from './condition-map';
 import { Utils } from '../lib/utils';
 import type { RequestState } from './battle';
 import { Pokemon } from './pokemon';
@@ -195,8 +195,8 @@ export class Side {
 	totalFainted: number;
 
 	/** these point to the same object as the ally's, in multi battles */
-	#sideConditions: EffectStateMap;
-	#slotConditions: readonly EffectStateMap[];
+	#sideConditions: ConditionMap;
+	#slotConditions: readonly ConditionMap[];
 
 	activeRequest: ChoiceRequest | null;
 	choice: Choice;
@@ -256,8 +256,8 @@ export class Side {
 		this.zMoveUsed = false;
 		this.dynamaxUsed = this.battle.gen !== 8;
 
-		this.#sideConditions = battle.initEffectStateMap();
-		this.#slotConditions = Array.from({ length: this.active.length }, () => battle.initEffectStateMap());
+		this.#sideConditions = battle.initConditionMap();
+		this.#slotConditions = Array.from({ length: this.active.length }, () => battle.initConditionMap());
 
 		this.activeRequest = null;
 		this.choice = {
@@ -403,22 +403,22 @@ export class Side {
 		return pokemon.side === this || pokemon.side === this.allySide;
 	}
 
-	get sideConditions(): EffectStateMap {
+	get sideConditions(): ConditionMap {
 		return this.#sideConditions;
 	}
-	set sideConditions(states: EffectStateMap | Readonly<Record<string, EffectState>>) {
-		const conditions = this.battle.initEffectStateMap(null, states);
+	set sideConditions(states: ConditionMap | Readonly<Record<string, EffectState>>) {
+		const conditions = this.battle.initConditionMap(null, states);
 		if (this.#sideConditions && this.#sideConditions !== conditions) this.battle.eventHandlers.reset();
 		this.#sideConditions = conditions;
 	}
 
-	get slotConditions(): readonly EffectStateMap[] {
+	get slotConditions(): readonly ConditionMap[] {
 		return this.#slotConditions;
 	}
-	set slotConditions(states: readonly (EffectStateMap | Readonly<Record<string, EffectState>>)[]) {
+	set slotConditions(states: readonly (ConditionMap | Readonly<Record<string, EffectState>>)[]) {
 		if (this.#slotConditions === states) return;
 		if (this.#slotConditions) this.battle.eventHandlers.reset();
-		this.#slotConditions = states.map(conditions => this.battle.initEffectStateMap(null, conditions));
+		this.#slotConditions = states.map(conditions => this.battle.initConditionMap(null, conditions));
 	}
 
 	addSideCondition(

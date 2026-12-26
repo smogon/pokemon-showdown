@@ -9,7 +9,7 @@
  * @license MIT
  */
 
-import { EffectStateMap } from './effect-state';
+import { ConditionMap } from './condition-map';
 import { Battle } from './battle';
 import { Dex } from './dex';
 import { Field } from './field';
@@ -333,7 +333,7 @@ export const State = new class {
 
 			if (this.isActiveMove(obj)) return this.serializeActiveMove(obj, battle);
 			if (this.isReferable(obj)) return this.toRef(obj);
-			if (obj instanceof EffectStateMap) return this.serializeWithRefs(Object.fromEntries(obj), battle);
+			if (obj instanceof ConditionMap) return this.serializeWithRefs(Object.fromEntries(obj), battle);
 			if (obj.constructor !== Object) {
 				// If we're getting this error, some 'special' field has been added to
 				// an object and we need to update the logic in this file to handle it.

@@ -6,13 +6,13 @@
  */
 
 import type { Battle } from './battle';
-import { EffectStateMap, type EffectState } from './effect-state';
+import { ConditionMap, type EffectState } from './condition-map';
 import { Field } from './field';
 import { Pokemon } from './pokemon';
 import { Side } from './side';
 
 type EffectHolder = Pokemon | Side | Field | Battle;
-type IndexOwner = Pokemon | Field | Battle | EffectStateMap;
+type IndexOwner = Pokemon | Field | Battle | ConditionMap;
 export type EventCallback = object | boolean | string | number | null;
 
 export interface EventListenerWithoutPriority {
@@ -124,7 +124,7 @@ export class BattleEventHandlers {
 		if (effects) this.updateEffect(field, effects, key, this.fieldEffect(field, key));
 	}
 
-	updateCondition(conditions: EffectStateMap, id?: string) {
+	updateCondition(conditions: ConditionMap, id?: string) {
 		const owner = conditions.owner;
 		const effects = this.indexes.get(owner);
 		if (!effects) return;
@@ -396,7 +396,7 @@ export class BattleEventHandlers {
 		]);
 	}
 
-	private registerConditions(conditions: EffectStateMap) {
+	private registerConditions(conditions: ConditionMap) {
 		this.register(conditions, this.conditionEffects(conditions, null));
 	}
 
@@ -452,7 +452,7 @@ export class BattleEventHandlers {
 		}
 	}
 
-	private conditionEffects(conditions: EffectStateMap, end: Function | null) {
+	private conditionEffects(conditions: ConditionMap, end: Function | null) {
 		const effects: [EffectKey, RegisteredEffect][] = [];
 		for (const [id, state] of conditions) {
 			effects.push([`condition:${id}`, this.conditionEffect(id, state, end)]);
@@ -603,7 +603,7 @@ export class BattleEventHandlers {
 			const bucket = this.initialized && name.startsWith('on') ? this.getCallbackBucket(name) : undefined;
 			for (const [owner, entries] of bucket ?? []) {
 				let holder: string;
-				if (owner instanceof EffectStateMap) {
+				if (owner instanceof ConditionMap) {
 					const side = this.battle.sides.find(s => s?.sideConditions === owner || s?.slotConditions.includes(owner));
 					const position = side?.slotConditions.indexOf(owner) ?? -1;
 					holder = side ? `${side.id} ${position >= 0 ? `slot ${position + 1}` : 'side conditions'}` : 'side conditions';

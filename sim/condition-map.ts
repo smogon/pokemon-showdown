@@ -1,5 +1,5 @@
 /**
- * Simulator Effect State
+ * Simulator Condition Map
  * Pokemon Showdown - http://pokemonshowdown.com/
  *
  * @license MIT
@@ -18,9 +18,9 @@ export interface EffectState {
 }
 
 /** Effect states keyed by condition ID. Entry changes notify the battle's event handler index */
-export class EffectStateMap {
+export class ConditionMap {
 	readonly battle: Battle;
-	readonly owner: Pokemon | Field | EffectStateMap;
+	readonly owner: Pokemon | Field | ConditionMap;
 	private readonly states: Map<string, EffectState>;
 
 	constructor(

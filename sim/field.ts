@@ -5,7 +5,7 @@
  * @license MIT
  */
 
-import type { EffectState, EffectStateMap } from './effect-state';
+import type { ConditionMap, EffectState } from './condition-map';
 import { State } from './state';
 import { toID } from './dex';
 
@@ -17,7 +17,7 @@ export class Field {
 	weatherState: EffectState;
 	#terrain!: ID;
 	terrainState: EffectState;
-	#pseudoWeather: EffectStateMap;
+	#pseudoWeather: ConditionMap;
 
 	constructor(battle: Battle) {
 		this.battle = battle;
@@ -29,7 +29,7 @@ export class Field {
 		this.weatherState = this.battle.initEffectState({ id: '' });
 		this.terrain = '';
 		this.terrainState = this.battle.initEffectState({ id: '' });
-		this.#pseudoWeather = battle.initEffectStateMap(this);
+		this.#pseudoWeather = battle.initConditionMap(this);
 	}
 
 	get weather() {
@@ -50,11 +50,11 @@ export class Field {
 		this.battle.eventHandlers.updateField(this, 'terrain');
 	}
 
-	get pseudoWeather(): EffectStateMap {
+	get pseudoWeather(): ConditionMap {
 		return this.#pseudoWeather;
 	}
-	set pseudoWeather(states: EffectStateMap | Readonly<Record<string, EffectState>>) {
-		this.#pseudoWeather = this.battle.initEffectStateMap(this, states);
+	set pseudoWeather(states: ConditionMap | Readonly<Record<string, EffectState>>) {
+		this.#pseudoWeather = this.battle.initConditionMap(this, states);
 		this.battle.eventHandlers.reindexConditions(this);
 	}
 
