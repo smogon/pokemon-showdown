@@ -15,7 +15,7 @@ import { Teams } from './teams';
 import { PRNG } from './prng';
 import { type RuleTable } from './dex-formats';
 
-const EXISTENCE_TAGS = ['past', 'future', 'lgpe', 'unobtainable', 'cap', 'custom', 'nonexistent'];
+const EXISTENCE_TAGS = ['past', 'future', 'lgpe', 'legends', 'unobtainable', 'cap', 'custom', 'nonexistent'];
 
 /**
  * Describes a possible way to get a pokemon. Is not exhaustive!
@@ -353,6 +353,24 @@ export class TeamValidator {
 		this.toID = toID;
 	}
 
+	/** Minimal validation, just makes sure the team won't crash the sim; doesn't check anything else. */
+	static validateTeamMinimal(team: PlayerOptions['team'], format: Format): string | null {
+		if (typeof team === 'string') team = Teams.unpack(team);
+		if (!team) return null; // Battle.getTeam will generate a team.
+		if (!Array.isArray(team)) return 'Invalid team data.';
+		if (team.length < format.activePerSide) {
+			return `A ${format.gameType} battle needs at least ${format.activePerSide} Pokémon per player.`;
+		}
+		const dex = Dex.forFormat(format);
+		for (const [i, set] of team.entries()) {
+			const species = set?.species || set?.name;
+			if (typeof species !== 'string') return `Pokémon #${i + 1} has no species.`;
+			if (!dex.species.get(species).exists) return `Unknown species "${species}" for Pokémon #${i + 1}.`;
+			if (!Array.isArray(set.moves) || !set.moves.length) return `Pokémon #${i + 1} has no moves.`;
+		}
+		return null;
+	}
+
 	validateTeam(
 		team: PokemonSet[] | null,
 		options: {
@@ -425,6 +443,8 @@ export class TeamValidator {
 		const teamHas: { [k: string]: number } = {};
 		let lgpeStarterCount = 0;
 		let deoxysType;
+		const eReaderBerries = ['drashberry', 'eggantberry', 'ginemaberry', 'pumkinberry', 'tougaberry', 'yagoberry'];
+		let enigmaBerryType;
 		for (const set of team) {
 			if (!set) return [`You sent invalid team data. If you're not using a custom client, please report this as a bug.`];
 
@@ -453,6 +473,17 @@ export class TeamValidator {
 					];
 				}
 			}
+			if (dex.gen === 3 && eReaderBerries.includes(toID(set.item))) {
+				const item = toID(set.item);
+				if (!enigmaBerryType) {
+					enigmaBerryType = item;
+				} else if (enigmaBerryType !== item && ruleTable.isBanned('nonexistent')) {
+					return [
+						`You cannot have more than one type of e-Reader Berry.`,
+						`(Gen 3 supports only one type of e-Reader Berry at a time.)`,
+					];
+				}
+			}
 			if (setProblems) {
 				problems = problems.concat(setProblems);
 			}
@@ -468,8 +499,14 @@ export class TeamValidator {
 				}
 			}
 		}
+		if (enigmaBerryType && deoxysType && deoxysType !== 'Deoxys' && ruleTable.has('obtainablemisc')) {
+			return [
+				`You cannot have a non-Normal Deoxys forme and an e-Reader Berry on the same team.`,
+				`(e-Reader Berries are only available in Ruby and Sapphire.)`,
+			];
+		}
 
-		for (const [rule, source, limit, bans] of ruleTable.complexTeamBans) {
+		for (const [rule, source, limit, bans] of ruleTable.complexTeamBans.values()) {
 			let count = 0;
 			for (const ban of bans) {
 				if (teamHas[ban] > 0) {
@@ -712,9 +749,10 @@ export class TeamValidator {
 		}
 		if ((this.gen === 9 && !dex.currentMod.startsWith('champions') && !ruleTable.has('terastalclause')) ||
 			ruleTable.has('bonustypemod')) {
-			const type = dex.types.get(set.teraType || species.requiredTeraType || species.types[0]);
+			const teraType = set.teraType || species.requiredTeraType || species.types[0];
+			const type = dex.types.get(teraType);
 			if (!type.exists || type.isNonstandard) {
-				problems.push(`${name}'s Terastal type (${set.teraType}) is invalid.`);
+				problems.push(`${name}'s Terastal type (${teraType}) is invalid.`);
 			} else if (species.requiredTeraType && species.requiredTeraType !== type.name && ruleTable.has('obtainablemisc')) {
 				problems.push(`${species.name}'s Terastal type needs to be ${species.requiredTeraType}.`);
 			}
@@ -882,7 +920,7 @@ export class TeamValidator {
 			// FIXME: Event pokemon given at a level under what it normally can be attained at gives a false positive
 			let evoSpecies = species;
 			while (evoSpecies.prevo) {
-				if (set.level < (evoSpecies.evoLevel || 0)) {
+				if (evoSpecies.evoLevel && set.level < evoSpecies.evoLevel) {
 					isUnderleveled = evoSpecies.name;
 					requiredLevel = evoSpecies.evoLevel;
 					break;
@@ -955,7 +993,7 @@ export class TeamValidator {
 			if (legalSources.length) {
 				setSources.sources = legalSources;
 			} else if (isUnderleveled) {
-				problems.push(`${name} must be at least level ${requiredLevel} to be evolved.`);
+				problems.push(`${name} must be at least level ${requiredLevel!} to be evolved.`);
 				const firstEventSource = setSources.sources.find(source => source.charAt(1) === 'S');
 				if (firstEventSource) {
 					const eventProblems = this.validateSource(
@@ -1094,7 +1132,7 @@ export class TeamValidator {
 				}
 			}
 		}
-		for (const [rule, source, limit, bans] of ruleTable.complexBans) {
+		for (const [rule, source, limit, bans] of ruleTable.complexBans.values()) {
 			let count = 0;
 			for (const ban of bans) {
 				if (setHas[ban]) count++;
@@ -1279,8 +1317,8 @@ export class TeamValidator {
 			) {
 				// Marowak hack
 				set.ivs.atk = Math.floor(set.ivs.atk / 2) * 2;
-				while (set.evs.atk > 0 && 2 * 80 + set.ivs.atk + Math.floor(set.evs.atk / 4) + 5 > 255) {
-					set.evs.atk -= 4;
+				if (set.evs.atk > 0 && set.evs.atk <= 255) {
+					set.evs.atk = Math.min(set.evs.atk, 4 * (90 - set.ivs.atk) + set.evs.atk % 4);
 				}
 			}
 			if (dex.gen > 1) {
@@ -1662,7 +1700,7 @@ export class TeamValidator {
 			if (species.requiredItems) {
 				if (!species.requiredItems.includes(item.name)) {
 					// Mega or Primal
-					problems.push(`${species.name} transforms in-battle with ${species.requiredItem}, please fix its item.`);
+					problems.push(`${species.name} transforms in-battle with ${species.requiredItems.join(' or ')}, please fix its item.`);
 				}
 			}
 			if (species.requiredMove && !set.moves.map(toID).includes(toID(species.requiredMove))) {
@@ -1934,7 +1972,7 @@ export class TeamValidator {
 				return `${displayName} is a placeholder for a Gigantamax sprite, not a real Pokémon. (This message is likely a validator bug.)`;
 			}
 			if (thing.effectType === 'Move' && thing.isNonstandard === 'Gmax') {
-				return `${displayName} is a placeholder for the Gigantamax version of ${thing.isMax}. It can't actually exist on a normal moveset.`;
+				return `${displayName} is a placeholder for the Gigantamax version of ${thing.isMax as string}. It can't actually exist on a normal moveset.`;
 			}
 			if (thing.isNonstandard === 'Past' || thing.isNonstandard === 'Future') {
 				return `${displayName} does not exist in Gen ${dex.gen}.`;
@@ -1944,6 +1982,9 @@ export class TeamValidator {
 			}
 			if (thing.isNonstandard === 'LGPE') {
 				return `${displayName} does not exist in this game, only in Let's Go Pikachu/Eevee.`;
+			}
+			if (thing.isNonstandard === 'Legends') {
+				return `${displayName} does not exist in this game, only in Pokémon Legends: Arceus/Z-A.`;
 			}
 			return `${displayName} does not exist in this game.`;
 		}
@@ -2034,7 +2075,7 @@ export class TeamValidator {
 
 		setHas['ability:' + ability.id] = true;
 
-		if (this.format.id.startsWith('gen9pokebilities')) {
+		if (this.format.id.includes('pokebilities')) {
 			const species = dex.species.get(set.species);
 			const unSeenAbilities = Object.keys(species.abilities)
 				.filter(key => key !== 'S' && (key !== 'H' || !species.unreleasedHidden))
@@ -2209,7 +2250,7 @@ export class TeamValidator {
 				if (canBottleCap && set.ivs[statName] === 31) continue;
 				if (set.ivs[statName] !== eventData.ivs[statName]) {
 					if (fastReturn) return true;
-					problems.push(`${name} must have ${eventData.ivs[statName]} ${Dex.stats.names[statName]} IVs${etc}.`);
+					problems.push(`${name} must have ${eventData.ivs[statName]!} ${Dex.stats.names[statName]} IVs${etc}.`);
 				}
 			}
 
@@ -2267,7 +2308,7 @@ export class TeamValidator {
 			}
 		}
 		if (ruleTable.has('obtainableabilities')) {
-			if (dex.gen <= 5 && eventData.abilities && eventData.abilities.length === 1 && !eventData.isHidden) {
+			if (dex.gen <= 5 && eventData.abilities?.length === 1 && !eventData.isHidden) {
 				if (species.name === eventSpecies.name) {
 					// has not evolved, abilities must match
 					const requiredAbility = dex.abilities.get(eventData.abilities[0]).name;
@@ -2751,7 +2792,17 @@ export class TeamValidator {
 					}
 					// past-gen level-up, TM, or tutor moves:
 					//   available as long as the source gen was or was before this gen
-					if (learned.charAt(1) === 'R') {
+					if (learned.charAt(1) === 'R' && !moveSources.sourcesBefore) {
+						if (species.id === 'shedinja') {
+							// Special case for Shedinja, which inherits moves learned by Ninjask upon evolution in Gens 3 and 4
+							// Shedinja inherits the level of Ninjask so it should not have moves incompatible with its level
+							const ninjaskLearnset = dex.species.getLearnsetData('ninjask' as ID).learnset;
+							const ninjaskSource = ninjaskLearnset![move.id].find(s => s.startsWith(`${learnedGen}L`));
+							if (parseInt(ninjaskSource!.substr(2)) > (set.level || 100)) {
+								cantLearnReason = `is learned at level ${parseInt(ninjaskSource!.substr(2))}.`;
+								continue;
+							}
+						}
 						moveSources.restrictedMove = moveid;
 					}
 					limit1 = false;

@@ -138,14 +138,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		isNonstandard: "Past",
 	},
-	conversion: {
-		inherit: true,
-		isNonstandard: "Past",
-	},
-	conversion2: {
-		inherit: true,
-		isNonstandard: "Past",
-	},
 	corrosivegas: {
 		inherit: true,
 		isNonstandard: null,
@@ -157,10 +149,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	crushclaw: {
 		inherit: true,
 		flags: { contact: 1, protect: 1, mirror: 1, metronome: 1, slicing: 1 },
-	},
-	crushgrip: {
-		inherit: true,
-		isNonstandard: "Past",
 	},
 	curse: {
 		inherit: true,
@@ -241,10 +229,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		isNonstandard: "Past",
 	},
-	doodle: {
-		inherit: true,
-		isNonstandard: "Past",
-	},
 	doomdesire: {
 		inherit: true,
 		isNonstandard: "Past",
@@ -272,10 +256,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	dragonclaw: {
 		inherit: true,
 		flags: { contact: 1, protect: 1, mirror: 1, metronome: 1, slicing: 1 },
-	},
-	dragonenergy: {
-		inherit: true,
-		isNonstandard: "Past",
 	},
 	dragonhammer: {
 		inherit: true,
@@ -418,6 +398,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	freezingglare: {
 		inherit: true,
 		isNonstandard: "Past",
+	},
+	frostbreath: {
+		inherit: true,
+		accuracy: 100,
 	},
 	furyattack: {
 		inherit: true,
@@ -567,6 +551,25 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		isNonstandard: null,
 		pp: 5,
 	},
+	lastresort: {
+		inherit: true,
+		onDisableMove(pokemon) {
+			let disable = false;
+			if (pokemon.moveSlots.length < 2) {
+				disable = true;
+			} else {
+				for (const moveSlot of pokemon.moveSlots) {
+					if (!moveSlot.used && moveSlot.id !== 'lastresort') {
+						disable = true;
+						break;
+					}
+				}
+			}
+			if (disable) {
+				pokemon.disableMove('lastresort');
+			}
+		},
+	},
 	leafage: {
 		inherit: true,
 		isNonstandard: "Past",
@@ -591,19 +594,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		isNonstandard: "Past",
 	},
-	lusterpurge: {
-		inherit: true,
-		isNonstandard: "Past",
-	},
 	magicalleaf: {
 		inherit: true,
 		isNonstandard: "Past",
 	},
 	magicaltorque: {
-		inherit: true,
-		isNonstandard: "Past",
-	},
-	magmastorm: {
 		inherit: true,
 		isNonstandard: "Past",
 	},
@@ -633,10 +628,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		isNonstandard: "Past",
 		flags: { contact: 1, protect: 1, mirror: 1, metronome: 1, slicing: 1 },
 	},
+	metalsound: {
+		inherit: true,
+		accuracy: 100,
+	},
 	meteorassault: {
 		inherit: true,
-		basePower: 170,
 		isNonstandard: null,
+		basePower: 170,
 	},
 	metronome: {
 		inherit: true,
@@ -655,10 +654,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		isNonstandard: "Past",
 	},
 	mist: {
-		inherit: true,
-		isNonstandard: "Past",
-	},
-	mistball: {
 		inherit: true,
 		isNonstandard: "Past",
 	},
@@ -695,6 +690,15 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		pp: 5,
 	},
+	noretreat: {
+		inherit: true,
+		condition: {
+			onStart(pokemon) {
+				if (!pokemon.addVolatile('trapped')) return;
+				this.add('-start', pokemon, 'move: No Retreat');
+			},
+		},
+	},
 	noxioustorque: {
 		inherit: true,
 		isNonstandard: "Past",
@@ -709,7 +713,22 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	},
 	orderup: {
 		inherit: true,
-		isNonstandard: "Past",
+		onAfterMoveSecondarySelf(pokemon, target, move) {
+			if (!pokemon.volatiles['commanded']) return;
+			const tatsugiri = pokemon.volatiles['commanded'].source;
+			if (!tatsugiri.isActive || tatsugiri.baseSpecies.baseSpecies !== 'Tatsugiri') return;
+			switch (tatsugiri.baseSpecies.forme) {
+			case 'Droopy':
+				this.boost({ def: 1 }, pokemon, pokemon);
+				break;
+			case 'Stretchy':
+				this.boost({ spe: 1 }, pokemon, pokemon);
+				break;
+			default:
+				this.boost({ atk: 1 }, pokemon, pokemon);
+				break;
+			}
+		},
 	},
 	originpulse: {
 		inherit: true,
@@ -820,6 +839,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		isNonstandard: "Past",
 	},
+	rockslide: {
+		inherit: true,
+		accuracy: 95,
+		secondary: {
+			chance: 20,
+			volatileStatus: 'flinch',
+		},
+	},
 	rockthrow: {
 		inherit: true,
 		isNonstandard: "Past",
@@ -860,6 +887,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	scratch: {
 		inherit: true,
 		isNonstandard: "Past",
+	},
+	screech: {
+		inherit: true,
+		accuracy: 100,
 	},
 	secretsword: {
 		inherit: true,
@@ -963,6 +994,10 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		isNonstandard: "Past",
 	},
+	steelwing: {
+		inherit: true,
+		accuracy: 100,
+	},
 	stomp: {
 		inherit: true,
 		isNonstandard: "Past",
@@ -1044,10 +1079,6 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		isNonstandard: "Past",
 	},
 	terastarstorm: {
-		inherit: true,
-		isNonstandard: "Past",
-	},
-	thundercage: {
 		inherit: true,
 		isNonstandard: "Past",
 	},

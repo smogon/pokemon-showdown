@@ -161,8 +161,29 @@ export class Pokemon {
 	 */
 	switchFlag: ID | boolean;
 	forceSwitchFlag: boolean;
-	skipBeforeSwitchOutEventFlag: boolean;
-	draggedIn: number | null;
+	/**
+	 * Set on the target trying to switch out if Pursuit activates.
+	 * Prevents duplicate activation messages and makes sure the target
+	 * still switches before checking for winners if Destiny Bond
+	 * KOs the Pursuit user in Gen 2-4.
+	 *
+	 * Not cleared by fainting or clearVolatile. Cleared on its replacement's
+	 * switchIn, whether or not a Pursuit KO made you choose a new replacement.
+	 * Also cleared by runPursuitActivation if the switch was canceled, e.g. when
+	 * Emergency Exit cancels U-turn.
+	 */
+	pursuitActivated: boolean;
+	/**
+	 * Set by Baton Pass and Shed Tail to avoid Pursuit.
+	 * Also set on the target trying to switch out during `BeforeSwitchOut`
+	 * to prevent the event from running twice during U-turn switches.
+	 *
+	 * Not cleared by fainting or clearVolatile. Cleared on its replacement's
+	 * switchIn, whether or not a Pursuit KO made you choose a new replacement.
+	 * Also cleared by runPursuitActivation if the switch was canceled, e.g. when
+	 * Emergency Exit cancels U-turn.
+	 */
+	skipPursuit: boolean;
 	newlySwitched: boolean;
 	beingCalledBack: boolean;
 
@@ -453,8 +474,8 @@ export class Pokemon {
 
 		this.switchFlag = false;
 		this.forceSwitchFlag = false;
-		this.skipBeforeSwitchOutEventFlag = false;
-		this.draggedIn = null;
+		this.pursuitActivated = false;
+		this.skipPursuit = false;
 		this.newlySwitched = false;
 		this.beingCalledBack = false;
 
@@ -1350,6 +1371,7 @@ export class Pokemon {
 			this.apparentType = this.terastallized;
 		}
 		if (this.battle.gen > 2) this.setAbility(pokemon.ability, this, null, true, true);
+		if (this.battle.gen === 1) this.side.lastSelectedMoveSlot = 0;
 
 		// Change formes based on held items (for Transform)
 		// Only ever relevant in Generation 4 since Generation 3 didn't have item-based forme changes
@@ -1518,6 +1540,7 @@ export class Pokemon {
 
 		this.moveSlots = this.baseMoveSlots.slice();
 
+		this.illusion = null;
 		this.transformed = false;
 		this.ability = this.baseAbility;
 		this.hpType = this.baseHpType;
@@ -1605,7 +1628,7 @@ export class Pokemon {
 	}
 
 	tryTrap(isHidden = false) {
-		if (!this.runStatusImmunity('trapped')) return false;
+		if (!this.runTrappingImmunity()) return false;
 		if (this.trapped && isHidden) return true;
 		this.trapped = isHidden ? 'hidden' : true;
 		return true;
@@ -1822,7 +1845,7 @@ export class Pokemon {
 		if (this.battle.runEvent('UseItem', this, null, null, item)) {
 			switch (item.id) {
 			case 'redcard':
-				this.battle.add('-enditem', this, item, `[of] ${source}`);
+				this.battle.add('-enditem', this, item, `[of] ${source!}`);
 				break;
 			default:
 				if (item.isGem) {
@@ -1850,7 +1873,7 @@ export class Pokemon {
 
 	takeItem(source?: Pokemon) {
 		if (!source) source = this;
-		if (this.battle.gen <= 4 && (this.itemKnockedOff || source.itemKnockedOff)) return false;
+		if (this.battle.gen === 4 && (this.itemKnockedOff || source.itemKnockedOff)) return false;
 		if (!this.item) return;
 		const item = this.getItem();
 		if (this.battle.runEvent('TakeItem', this, source, null, item)) {
@@ -2167,7 +2190,7 @@ export class Pokemon {
 	isSkyDropped() {
 		if (this.volatiles['skydrop']) return true;
 		for (const foeActive of this.side.foe.active) {
-			if (foeActive.volatiles['skydrop'] && foeActive.volatiles['skydrop'].source === this) {
+			if (foeActive.volatiles['skydrop']?.source === this) {
 				return true;
 			}
 		}
@@ -2187,7 +2210,7 @@ export class Pokemon {
 	 * Like Field.effectiveWeather(), but ignores sun and rain if
 	 * the Utility Umbrella is active for the Pokemon.
 	 */
-	effectiveWeather(sourceEffect?: Effect, message?: string | boolean) {
+	effectiveWeather(sourceEffect?: Effect, message?: boolean) {
 		if (!sourceEffect && this.battle.effect) sourceEffect = this.battle.effect;
 		const weather = this.battle.field.effectiveWeather();
 		if (this.battle.activePokemon?.hasAbility('megasol') && sourceEffect &&
@@ -2233,7 +2256,7 @@ export class Pokemon {
 	}
 
 	/** false = immune, true = not immune */
-	runImmunity(source: ActiveMove | string, message?: string | boolean) {
+	runImmunity(source: ActiveMove | string, message?: boolean) {
 		if (!source) return true;
 		const type: string = typeof source !== 'string' ? source.type : source;
 		if (typeof source !== 'string') {
@@ -2266,7 +2289,15 @@ export class Pokemon {
 		return false;
 	}
 
-	runStatusImmunity(type: string, message?: string) {
+	runTrappingImmunity(message?: boolean) {
+		if (this.battle.gen >= 6 && this.hasType('Ghost')) {
+			if (message) this.battle.add('-immune', this);
+			return false;
+		}
+		return true;
+	}
+
+	runStatusImmunity(type: string, message?: boolean) {
 		if (this.fainted) return false;
 		if (!type) return true;
 

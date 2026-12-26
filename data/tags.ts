@@ -220,6 +220,10 @@ export const Tags: { [id: IDEntry]: TagData } = {
 		name: "CAP NFE",
 		speciesFilter: species => species.tier === 'CAP NFE',
 	},
+	petmod: {
+		name: "Petmod",
+		speciesFilter: species => species.tier === 'Petmod',
+	},
 	ag: {
 		name: "AG",
 		speciesFilter: species => species.tier === 'AG' || species.tier === '(AG)',
@@ -307,6 +311,10 @@ export const Tags: { [id: IDEntry]: TagData } = {
 	lgpe: {
 		name: "LGPE",
 		genericFilter: thing => thing.isNonstandard === 'LGPE',
+	},
+	legends: {
+		name: "Legends",
+		genericFilter: thing => thing.isNonstandard === 'Legends',
 	},
 	unobtainable: {
 		name: "Unobtainable",

@@ -1,8 +1,24 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+/* oxlint-disable no-unused-vars */
+
+// force .filter(Boolean) to work
+// workaround for https://github.com/microsoft/TypeScript/issues/16655
+interface Array<T> {
+	filter(predicate: BooleanConstructor, thisArg?: any): Exclude<T, false | null | undefined | '' | 0>[];
+}
+interface ReadonlyArray<T> {
+	filter(predicate: BooleanConstructor, thisArg?: any): Exclude<T, false | null | undefined | '' | 0>[];
+}
 
 type Mutable<T> = {
 	-readonly [P in keyof T]: T[P];
 };
+
+/**
+ * Use `${value as DebugOutput}` to tell oxlint to stop complaining about booleans.
+ * Needs to be explicit because booleans in string interpolation is frequently a bug.
+ * Prefer `!` for null/undefined, but you'll still need this after optional chains.
+ */
+type DebugOutput = unknown;
 
 type Battle = import('./battle').Battle;
 type BattleQueue = import('./battle-queue').BattleQueue;
@@ -13,6 +29,7 @@ type MoveAction = import('./battle-queue').MoveAction;
 type ActionChoice = import('./battle-queue').ActionChoice;
 type ModdedDex = import('./dex').ModdedDex;
 type Pokemon = import('./pokemon').Pokemon;
+type EffectState = import('./pokemon').EffectState;
 type PRNGSeed = import('./prng').PRNGSeed;
 type Side = import('./side').Side;
 type TeamValidator = import('./team-validator').TeamValidator;
@@ -34,7 +51,7 @@ type SparseStatsTable = Partial<StatsTable>;
 type BoostID = StatIDExceptHP | 'accuracy' | 'evasion';
 type BoostsTable = { [boost in BoostID]: number };
 type SparseBoostsTable = Partial<BoostsTable>;
-type Nonstandard = 'Past' | 'Future' | 'Unobtainable' | 'CAP' | 'LGPE' | 'Custom' | 'Gmax';
+type Nonstandard = 'Past' | 'Future' | 'Unobtainable' | 'CAP' | 'LGPE' | 'Legends' | 'Custom' | 'Gmax';
 
 type PokemonSet = import('./teams').PokemonSet;
 
@@ -42,7 +59,7 @@ declare namespace TierTypes {
 	export type Singles = "AG" | "Uber" | "(AG)" | "OU" | "(OU)" | "UUBL" | "UU" | "RUBL" | "RU" | "NUBL" | "NU" |
 		"PUBL" | "PU" | "ZUBL" | "ZU" | "NFE" | "LC";
 	export type Doubles = "DUber" | "(DUber)" | "DOU" | "(DOU)" | "DBL" | "DUU" | "(DUU)" | "NFE" | "LC";
-	export type Other = "Unreleased" | "Illegal" | "CAP" | "CAP NFE" | "CAP LC";
+	export type Other = "Unreleased" | "Illegal" | "CAP" | "CAP NFE" | "CAP LC" | "Petmod";
 }
 
 interface EventInfo {
@@ -151,6 +168,7 @@ type SideID = 'p1' | 'p2' | 'p3' | 'p4';
 type SpreadMoveTargets = (Pokemon | false | null)[];
 type SpreadMoveDamage = (number | boolean | undefined)[];
 type ZMoveOptions = ({ move: string, target: MoveTarget } | null)[];
+type DynamaxOptions = import('./side').DynamaxOptions;
 
 interface BattleScriptsData {
 	gen: number;
@@ -222,7 +240,7 @@ interface ModdedBattleActions {
 	) => [SpreadMoveDamage, SpreadMoveTargets];
 	switchIn?: (
 		this: BattleActions, pokemon: Pokemon, pos: number, sourceEffect: Effect | null, isDrag?: boolean
-	) => boolean | "pursuitfaint";
+	) => boolean;
 	targetTypeChoices?: (this: BattleActions, targetType: string) => boolean;
 	terastallize?: (this: BattleActions, pokemon: Pokemon) => void;
 	tryMoveHit?: (
@@ -274,7 +292,6 @@ interface ModdedBattleSide {
 
 interface ModdedBattlePokemon {
 	inherit?: true;
-	lostItemForDelibird?: Item | null;
 	boostBy?: (this: Pokemon, boost: SparseBoostsTable) => boolean | number;
 	clearBoosts?: (this: Pokemon) => void;
 	clearVolatile?: (this: Pokemon, includeSwitchFlags?: boolean) => void;
@@ -286,7 +303,7 @@ interface ModdedBattlePokemon {
 		this: Pokemon, move: string | Move, amount?: number | null, target?: Pokemon | null | false
 	) => number;
 	eatItem?: (this: Pokemon, force?: boolean, source?: Pokemon, sourceEffect?: Effect) => boolean;
-	effectiveWeather?: (this: Pokemon, sourceEffect?: Effect, message?: string | boolean) => ID;
+	effectiveWeather?: (this: Pokemon, sourceEffect?: Effect, message?: boolean) => ID;
 	formeChange?: (
 		this: Pokemon, speciesId: string | Species, source: Effect, isPermanent?: boolean, abilitySlot?: string,
 		message?: string,
@@ -304,6 +321,7 @@ interface ModdedBattlePokemon {
 		move: string, id: string, disabled?: string | boolean, disabledSource?: string,
 		target?: string, pp?: number, maxpp?: number,
 	}[];
+	getSmartTargets?: (this: Pokemon, target: Pokemon, move: ActiveMove) => Pokemon[];
 	getMoveTargets?: (this: Pokemon, move: ActiveMove, target: Pokemon) => {
 		targets: Pokemon[], pressureTargets: Pokemon[],
 	};
@@ -319,7 +337,8 @@ interface ModdedBattlePokemon {
 	moveUsed?: (this: Pokemon, move: ActiveMove, targetLoc?: number) => void;
 	recalculateStats?: (this: Pokemon) => void;
 	runEffectiveness?: (this: Pokemon, move: ActiveMove) => number;
-	runImmunity?: (this: Pokemon, source: ActiveMove | string, message?: string | boolean) => boolean;
+	runImmunity?: (this: Pokemon, source: ActiveMove | string, message?: boolean) => boolean;
+	runTrappingImmunity?: (this: Pokemon, message?: boolean) => boolean;
 	setAbility?: (
 		this: Pokemon, ability: string | Ability, source?: Pokemon | null, sourceEffect?: Effect | null,
 		isFromFormeChange?: boolean, isTransform?: boolean
@@ -344,6 +363,8 @@ interface ModdedBattlePokemon {
 	queryLinkMove?: (
 		this: Pokemon, move: ActiveMove, ignoreDisabled?: boolean
 	) => { linkIndex: number, linkedMoves: [ActiveMove, ActiveMove] };
+
+	getDynamaxRequest?: (this: Pokemon, skipChecks?: boolean) => DynamaxOptions | undefined;
 }
 
 interface ModdedBattleQueue extends Partial<BattleQueue> {
@@ -390,7 +411,7 @@ interface ModdedBattleScriptsData extends Partial<BattleScriptsData> {
 	suppressingWeather?: (this: Battle) => boolean;
 	trunc?: (n: number) => number;
 	win?: (this: Battle, side?: SideID | '' | Side | null) => boolean;
-	faintMessages?: (this: Battle, lastFirst?: boolean, forceCheck?: boolean, checkWin?: boolean) => boolean | undefined;
+	resolveFaints?: (this: Battle, ...args: Parameters<Battle['resolveFaints']>) => boolean | undefined;
 	tiebreak?: (this: Battle) => boolean;
 	calculatePP?: (this: Battle, move: Move, ppUps?: number) => number;
 	checkMoveMakesContact?: (
@@ -400,11 +421,16 @@ interface ModdedBattleScriptsData extends Partial<BattleScriptsData> {
 		this: Battle, move: ActiveMove, attacker: Pokemon, defender: Pokemon, blockStatus?: boolean
 	) => boolean;
 	checkWin?: (this: Battle, faintQueue?: Battle['faintQueue'][0]) => true | undefined;
+	checkFainted?: (this: Battle) => void;
 	fieldEvent?: (this: Battle, eventid: string, targets?: Pokemon[]) => void;
 	getAllActive?: (this: Battle, includeFainted?: boolean, includeCommanding?: boolean) => Pokemon[];
 	getTarget?: (
 		this: Battle, pokemon: Pokemon, move: string | Move, targetLoc: number, originalTarget?: Pokemon
 	) => Pokemon | null;
+	getRandomTarget?: (this: Battle, pokemon: Pokemon, move: string | Move) => Pokemon | null;
+	singleEvent?: (this: Battle, eventid: string, effect: Effect, state: EffectState | Record<string, never> | null,
+		target: string | Pokemon | Side | Field | Battle | null, source?: string | Pokemon | Effect | false | null,
+		sourceEffect?: Effect | string | null, relayVar?: any, customCallback?: unknown) => any;
 
 	// OM
 	resolveTargetLoc?: (this: Battle, targetLoc: number, action: Action, move: ActiveMove) => number;
@@ -481,6 +507,7 @@ type TextFile<T> = T & {
 	gen8?: T,
 	gen8bdsp?: T,
 	champions?: T,
+	championsregmb?: T,
 };
 
 type AbilityText = TextFile<ConditionTextData & {
@@ -627,6 +654,11 @@ declare namespace RandomTeamsTypes {
 	export interface RandomSpeciesData {
 		level?: number;
 		sets: RandomSetData[];
+	}
+	export interface RRRData {
+		flagshipMove?: string;
+		secondaryMove?: string;
+		otherMoves?: string[];
 	}
 	export type Role = '' | 'Fast Attacker' | 'Setup Sweeper' | 'Wallbreaker' | 'Tera Blast user' |
 		'Bulky Attacker' | 'Bulky Setup' | 'Fast Bulky Setup' | 'Bulky Support' | 'Fast Support' | 'AV Pivot' |

@@ -241,6 +241,9 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 		name: "Commander",
 		desc: "If this Pokemon is a Tatsugiri and a Dondozo is an active ally, this Pokemon goes into the Dondozo's mouth. The Dondozo has its Attack, Special Attack, Speed, Defense, and Special Defense raised by 2 stages. During the effect, the Dondozo cannot be switched out, this Pokemon cannot select an action, and attacks targeted at this Pokemon will be avoided but it will still take indirect damage. If this Pokemon faints during the effect, a Pokemon can be switched in as a replacement but the Dondozo remains unable to be switched out. If the Dondozo faints during the effect, this Pokemon regains the ability to select an action.",
 		shortDesc: "If ally is Dondozo: this Pokemon cannot act or be hit, +2 to all Dondozo's stats.",
+		champions: {
+			desc: "If this Pokemon is a Tatsugiri and a Dondozo is an active ally, this Pokemon goes into the Dondozo's mouth. The Dondozo has its Attack, Special Attack, Speed, Defense, and Special Defense raised by 2 stages. During the effect, the Dondozo cannot be switched out, this Pokemon cannot select an action, and attacks targeted at this Pokemon will be redirected to the Dondozo, but it will still take indirect damage. If this Pokemon faints during the effect, a Pokemon can be switched in as a replacement but the Dondozo remains unable to be switched out. If the Dondozo faints during the effect, this Pokemon regains the ability to select an action.",
+		},
 
 		activate: "  {POKEMON} was swallowed by {TARGET} and became {TARGET}'s commander!",
 	},
@@ -448,25 +451,25 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	},
 	embodyaspectcornerstone: {
 		name: "Embody Aspect (Cornerstone)",
-		shortDesc: "On switch-in, this Pokemon's Defense is raised by 1 stage.",
+		shortDesc: "Terastallized Cornerstone Mask Ogerpon: On switch-in, Defense is raised by 1 stage.",
 
 		boost: "  The Cornerstone Mask worn by {POKEMON} shone brilliantly, and {POKEMON}'s Defense rose!",
 	},
 	embodyaspecthearthflame: {
 		name: "Embody Aspect (Hearthflame)",
-		shortDesc: "On switch-in, this Pokemon's Attack is raised by 1 stage.",
+		shortDesc: "Terastallized Hearthflame Mask Ogerpon: On switch-in, Attack is raised by 1 stage.",
 
 		boost: "  The Hearthflame Mask worn by {POKEMON} shone brilliantly, and {POKEMON}'s Attack rose!",
 	},
 	embodyaspectteal: {
 		name: "Embody Aspect (Teal)",
-		shortDesc: "On switch-in, this Pokemon's Speed is raised by 1 stage.",
+		shortDesc: "Terastallized Teal Mask Ogerpon: On switch-in, Speed is raised by 1 stage.",
 
 		boost: "  The Teal Mask worn by {POKEMON} shone brilliantly, and {POKEMON}'s Speed rose!",
 	},
 	embodyaspectwellspring: {
 		name: "Embody Aspect (Wellspring)",
-		shortDesc: "On switch-in, this Pokemon's Special Defense is raised by 1 stage.",
+		shortDesc: "Terastallized Wellspring Mask Ogerpon: On switch-in, Special Defense is raised by 1 stage.",
 
 		boost: "  The Wellspring Mask worn by {POKEMON} shone brilliantly, and {POKEMON}'s Sp. Def rose!",
 	},
@@ -1785,6 +1788,10 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 		desc: "This Pokemon's Speed is raised by 1 stage at the end of each full turn it has been on the field.",
 		shortDesc: "This Pokemon's Speed is raised 1 stage at the end of each full turn on the field.",
 	},
+	specialorder: {
+		name: "Special Order",
+		shortDesc: "On switch-in, this Pokemon's Sp. Atk is raised by 1 stage.",
+	},
 	spicyspray: {
 		name: "Spicy Spray",
 		shortDesc: "If this Pokemon is hit by an attack, the attacker becomes burned.",
@@ -1800,6 +1807,14 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 	stalwart: {
 		name: "Stalwart",
 		shortDesc: "This Pokemon's moves cannot be redirected to a different target by any effect.",
+		champions: {
+			desc: "This Pokemon's moves ignore substitutes and cannot be redirected to a different target by any effect.",
+			shortDesc: "This Pokemon's moves ignore substitutes and cannot be redirected by any effect.",
+		},
+		championsregmb: {
+			desc: "This Pokemon's moves cannot be redirected to a different target by any effect.",
+			shortDesc: "This Pokemon's moves cannot be redirected to a different target by any effect.",
+		},
 	},
 	stamina: {
 		name: "Stamina",
@@ -2076,6 +2091,10 @@ export const AbilitiesText: { [id: IDEntry]: AbilityText } = {
 		name: "Toxic Boost",
 		desc: "While this Pokemon is poisoned, the power of its physical attacks is multiplied by 1.5.",
 		shortDesc: "While this Pokemon is poisoned, its physical attacks have 1.5× power.",
+		champions: {
+			desc: "While this Pokemon is poisoned, the power of its physical attacks is multiplied by 2.",
+			shortDesc: "While this Pokemon is poisoned, its physical attacks have 2× power.",
+		},
 	},
 	toxicchain: {
 		name: "Toxic Chain",

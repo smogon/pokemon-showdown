@@ -35,34 +35,14 @@ export function getIPData(ip: string) {
 }
 
 export const Smogon = new class {
-	async post(threadNum: string, postText: string) {
-		if (!Config.smogon) return null;
-		try {
-			const raw = await Net(`https://www.smogon.com/forums/api/posts`).get({
-				method: 'POST',
-				body: new URLSearchParams({
-					thread_id: threadNum,
-					message: postText,
-				}).toString(),
-				headers: {
-					'XF-Api-Key': Config.smogon,
-					'Content-Type': 'application/x-www-form-urlencoded',
-				},
-			});
-			// todo return URL of post
-			const data = JSON.parse(raw);
-			if (data.errors?.length) {
-				const errData = data.errors.pop();
-				throw new Error(errData.message);
-			}
-			return data;
-		} catch (e: any) {
-			if (e.message.includes('Not Found')) {
-				// special case to be loud
-				throw new Error("WHO DELETED THE PERMA THREAD");
-			}
-			return { error: e.message };
-		}
+	async post(threadNum: string, postText: string): Promise<{ postID: number } | { error: string }> {
+		const [res, error] = await LoginServer.request('smogon/createpost', {
+			thread: threadNum,
+			message: postText,
+		});
+		if (error) return { error: error.message };
+		if (res.actionerror) return { error: res.actionerror };
+		return { postID: res.postID };
 	}
 };
 
@@ -405,6 +385,7 @@ export const commands: Chat.ChatCommands = {
 			if (!threadNum) {
 				throw new Chat.ErrorMessage("The link to the perma has not been set - the post could not be made.");
 			}
+			this.popupReply(`Collecting data and making post now... Please wait a moment.`);
 			let postBuf = `[b][url="https://${Config.routes.root}/users/${primary}"]${primary}[/url][/b]`;
 			const icon = Nominations.icons[user.id] ? `:${Nominations.icons[user.id]}: - ` : ``;
 			postBuf += ` was added to ${standings[standing]} by ${user.name} (${icon}${postReason}).\n`;
@@ -436,10 +417,10 @@ export const commands: Chat.ChatCommands = {
 				threadNum,
 				postBuf,
 			);
-			if (!res || res.error) {
+			if (!res || 'error' in res) {
 				return this.popupReply(`Error making post: ${res?.error}`);
 			}
-			const url = `https://smogon.com/forums/threads/${threadNum}/post-${res.post.post_id}`;
+			const url = `https://smogon.com/forums/threads/${threadNum}/post-${res.postID}`;
 			const result = await LoginServer.request('setstanding', {
 				user: primary,
 				standing,

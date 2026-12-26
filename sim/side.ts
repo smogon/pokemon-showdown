@@ -32,6 +32,7 @@ export interface ChosenAction {
 	pokemon?: Pokemon; // the pokemon doing the action
 	targetLoc?: number; // relative location of the target to pokemon (move action only)
 	moveid?: string; // a move to use (move action only)
+	originalChoice?: string; // original choice string, before any action overrides
 	move?: ActiveMove; // the active move corresponding to moveid (move action only)
 	moveSlot?: number; // the move's index in the Pokémon's moveset (undefined if submitted through the "Fight" button)
 	target?: Pokemon; // the target of the action
@@ -245,16 +246,7 @@ export class Side {
 			this.addPokemon(set);
 		}
 
-		switch (this.battle.gameType) {
-		case 'doubles':
-			this.active = [null!, null!];
-			break;
-		case 'triples': case 'rotation':
-			this.active = [null!, null!, null!];
-			break;
-		default:
-			this.active = [null!];
-		}
+		this.active = Array(this.battle.format.activePerSide).fill(null);
 
 		this.pokemonLeft = this.pokemon.length;
 		this.faintedLastTurn = null;
@@ -293,7 +285,7 @@ export class Side {
 	}
 
 	get requestState(): RequestState {
-		if (!this.activeRequest || this.activeRequest.wait) return '';
+		if (this.activeRequest === null || this.activeRequest.wait) return '';
 		if (this.activeRequest.teamPreview) return 'teampreview';
 		if (this.activeRequest.forceSwitch) return 'switch';
 		return 'move';
@@ -327,6 +319,7 @@ export class Side {
 		return this.choice.actions.map(action => {
 			switch (action.choice) {
 			case 'move':
+				if (action.originalChoice) return action.originalChoice;
 				let details = ``;
 				if (action.targetLoc && this.battle.activePerHalf > 1) {
 					details += ` ${action.targetLoc > 0 ? '+' : ''}${action.targetLoc}`;
@@ -337,7 +330,7 @@ export class Side {
 				if (action.zmove) details += ` zmove`;
 				if (action.maxMove) details += ` dynamax`;
 				if (action.terastallize) details += ` terastallize`;
-				return `move ${action.moveid}${details}`;
+				return `move ${action.moveid!}${details}`;
 			case 'switch':
 			case 'instaswitch':
 			case 'revivalblessing':
@@ -672,6 +665,12 @@ export class Side {
 			}
 		}
 
+		let originalChoice = `move ${moveid}`;
+		if (targetLoc && this.battle.activePerHalf > 1) {
+			originalChoice += ` ${targetLoc > 0 ? '+' : ''}${targetLoc}`;
+		}
+		if (event) originalChoice += ` ${event}`;
+
 		const lockedMove = pokemon.getLockedMove() || pokemon.getSemiLockedMove();
 		if (lockedMove) {
 			let lockedMoveTargetLoc = pokemon.lastMoveTargetLoc || 0;
@@ -685,6 +684,7 @@ export class Side {
 				pokemon,
 				targetLoc: lockedMoveTargetLoc,
 				moveid: lockedMoveID,
+				originalChoice,
 			});
 			return true;
 		} else if (this.battle.gen === 1 &&
@@ -694,6 +694,7 @@ export class Side {
 				choice: 'move',
 				pokemon,
 				moveid: 'fight',
+				originalChoice,
 			});
 			return true;
 		} else if (!moves.length) {
@@ -705,6 +706,7 @@ export class Side {
 				choice: 'move',
 				pokemon,
 				moveid: 'struggle',
+				originalChoice,
 			});
 			return true;
 		} else if (moveid === 'testfight') {
@@ -950,7 +952,7 @@ export class Side {
 				}
 			}
 			if (slot < 0) {
-				return this.emitChoiceError(`Can't switch: You do not have a Pokémon named "${slotText}" to switch to`);
+				return this.emitChoiceError(`Can't switch: You do not have a Pokémon named "${slotText!}" to switch to`);
 			}
 		}
 		if (slot >= this.pokemon.length) {
@@ -1120,17 +1122,21 @@ export class Side {
 		let forcedPasses = 0;
 		if (this.battle.requestState === 'switch') {
 			const canSwitchOut = this.active.filter(pokemon => pokemon?.switchFlag).length;
-			const canSwitchIn = this.pokemon.slice(this.active.length).filter(pokemon => pokemon && !pokemon.fainted).length;
+			const canSwitchIn = this.battle.canSwitch(this);
 			forcedSwitches = Math.min(canSwitchOut, canSwitchIn);
 			forcedPasses = canSwitchOut - forcedSwitches;
 		}
+
+		// should only be relevant for Gen 3
+		const switchIns = this.battle.queue.getSwitches(this).map(action => action.target.position);
+
 		this.choice = {
 			cantUndo: false,
 			error: ``,
 			actions: [],
 			forcedSwitchesLeft: forcedSwitches,
 			forcedPassesLeft: forcedPasses,
-			switchIns: new Set(),
+			switchIns: new Set(switchIns),
 			zMove: false,
 			mega: false,
 			ultra: false,

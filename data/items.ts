@@ -9,7 +9,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		// Neutralizing Gas protection implemented in Pokemon.ignoringAbility() within sim/pokemon.ts
 		// and in Neutralizing Gas itself within data/abilities.ts
 		onSetAbility(ability, target, source, effect) {
-			if (effect && effect.effectType === 'Ability' && effect.name !== 'Trace') {
+			if (effect?.effectType === 'Ability' && effect.name !== 'Trace') {
 				this.add('-ability', source, effect);
 			}
 			this.add('-block', target, 'item: Ability Shield');
@@ -505,6 +505,13 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		num: 544,
 		gen: 5,
 	},
+	blackaugurite: {
+		name: "Black Augurite",
+		spritenum: 762,
+		num: 1691,
+		gen: 8,
+		isNonstandard: "Legends",
+	},
 	blackbelt: {
 		name: "Black Belt",
 		spritenum: 32,
@@ -513,7 +520,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Fighting') {
+			if (move?.type === 'Fighting') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -528,7 +535,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Dark') {
+			if (move?.type === 'Dark') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -552,6 +559,13 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		num: 281,
 		gen: 4,
+	},
+	blankplate: {
+		name: "Blank Plate",
+		spritenum: 763,
+		num: 1780,
+		gen: 8,
+		isNonstandard: "Legends",
 	},
 	blastoisinite: {
 		name: "Blastoisinite",
@@ -702,7 +716,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 673,
 		onMemory: 'Bug',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -717,7 +731,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		name: "Burn Drive",
 		spritenum: 54,
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 649) || pokemon.baseSpecies.num === 649) {
+			if ((source?.baseSpecies.num === 649) || pokemon.baseSpecies.num === 649) {
 				return false;
 			}
 			return true;
@@ -778,7 +792,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Fire') {
+			if (move?.type === 'Fire') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -923,7 +937,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		name: "Chill Drive",
 		spritenum: 67,
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 649) || pokemon.baseSpecies.num === 649) {
+			if ((source?.baseSpecies.num === 649) || pokemon.baseSpecies.num === 649) {
 				return false;
 			}
 			return true;
@@ -1298,7 +1312,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 683,
 		onMemory: 'Dark',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -1435,7 +1449,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		name: "Douse Drive",
 		spritenum: 103,
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 649) || pokemon.baseSpecies.num === 649) {
+			if ((source?.baseSpecies.num === 649) || pokemon.baseSpecies.num === 649) {
 				return false;
 			}
 			return true;
@@ -1453,12 +1467,12 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onPlate: 'Dragon',
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Dragon') {
+			if (move?.type === 'Dragon') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -1487,7 +1501,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Dragon') {
+			if (move?.type === 'Dragon') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -1537,7 +1551,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 682,
 		onMemory: 'Dragon',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -1575,12 +1589,12 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onPlate: 'Dark',
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Dark') {
+			if (move?.type === 'Dark') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -1640,12 +1654,12 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onPlate: 'Ground',
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Ground') {
+			if (move?.type === 'Ground') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -1785,7 +1799,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 679,
 		onMemory: 'Electric',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -1932,7 +1946,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Fairy') {
+			if (move?.type === 'Fairy') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -1958,7 +1972,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 684,
 		onMemory: 'Fairy',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -2019,7 +2033,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 668,
 		onMemory: 'Fighting',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -2087,7 +2101,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 676,
 		onMemory: 'Fire',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -2125,12 +2139,12 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onPlate: 'Fighting',
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Fighting') {
+			if (move?.type === 'Fighting') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -2160,12 +2174,12 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onPlate: 'Fire',
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Fire') {
+			if (move?.type === 'Fire') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -2227,7 +2241,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 669,
 		onMemory: 'Flying',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -2258,7 +2272,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onDamagePriority: -40,
 		onDamage(damage, target, source, effect) {
-			if (this.randomChance(1, 10) && damage >= target.hp && effect && effect.effectType === 'Move') {
+			if (this.randomChance(1, 10) && damage >= target.hp && effect?.effectType === 'Move') {
 				this.add("-activate", target, "item: Focus Band");
 				return target.hp - 1;
 			}
@@ -2274,7 +2288,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onDamagePriority: -40,
 		onDamage(damage, target, source, effect) {
-			if (target.hp === target.maxhp && damage >= target.hp && effect && effect.effectType === 'Move') {
+			if (target.hp === target.maxhp && damage >= target.hp && effect?.effectType === 'Move') {
 				if (target.useItem()) {
 					return target.hp - 1;
 				}
@@ -2482,7 +2496,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 674,
 		onMemory: 'Ghost',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -2581,7 +2595,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 678,
 		onMemory: 'Grass',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -2625,10 +2639,12 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 	greninjite: {
 		name: "Greninjite",
 		spritenum: 560,
-		megaStone: { "Greninja": "Greninja-Mega" },
+		megaStone: {
+			"Greninja": "Greninja-Mega",
+			"Greninja-Bond": "Greninja-Mega",
+		},
 		itemUser: ["Greninja"],
 		onTakeItem(item, source) {
-			// TODO: Figure out if this works on Greninja-Bond
 			return !item.megaStone?.[source.baseSpecies.baseSpecies];
 		},
 		num: 2577,
@@ -2724,7 +2740,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 671,
 		onMemory: 'Ground',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -2779,7 +2795,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Rock') {
+			if (move?.type === 'Rock') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -2955,7 +2971,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 681,
 		onMemory: 'Ice',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -2986,7 +3002,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -3038,7 +3054,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -3076,7 +3092,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -3348,6 +3364,13 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		num: 234,
 		gen: 2,
+	},
+	legendplate: {
+		name: "Legend Plate",
+		spritenum: 764,
+		num: 1828,
+		gen: 8,
+		isNonstandard: "Legends",
 	},
 	leppaberry: {
 		name: "Leppa Berry",
@@ -3853,7 +3876,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -4123,7 +4146,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -4494,6 +4517,13 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		num: 193,
 		gen: 4,
 	},
+	peatblock: {
+		name: "Peat Block",
+		spritenum: 765,
+		num: 1692,
+		gen: 8,
+		isNonstandard: "Legends",
+	},
 	pechaberry: {
 		name: "Pecha Berry",
 		spritenum: 333,
@@ -4619,12 +4649,12 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onPlate: 'Fairy',
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Fairy') {
+			if (move?.type === 'Fairy') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -4690,7 +4720,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 670,
 		onMemory: 'Poison',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -4889,7 +4919,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 680,
 		onMemory: 'Psychic',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -5281,7 +5311,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 672,
 		onMemory: 'Rock',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -5404,7 +5434,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		name: "Rusted Shield",
 		spritenum: 699,
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 889) || pokemon.baseSpecies.num === 889) {
+			if ((source?.baseSpecies.num === 889) || pokemon.baseSpecies.num === 889) {
 				return false;
 			}
 			return true;
@@ -5417,7 +5447,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		name: "Rusted Sword",
 		spritenum: 698,
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 888) || pokemon.baseSpecies.num === 888) {
+			if ((source?.baseSpecies.num === 888) || pokemon.baseSpecies.num === 888) {
 				return false;
 			}
 			return true;
@@ -5595,7 +5625,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Water') {
+			if (move?.type === 'Water') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -5611,7 +5641,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		},
 		onBasePowerPriority: 15,
 		onBasePower(basePower, user, target, move) {
-			if (move && move.type === 'Flying') {
+			if (move?.type === 'Flying') {
 				return this.chainModify([4915, 4096]);
 			}
 		},
@@ -5675,7 +5705,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		name: "Shock Drive",
 		spritenum: 442,
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 649) || pokemon.baseSpecies.num === 649) {
+			if ((source?.baseSpecies.num === 649) || pokemon.baseSpecies.num === 649) {
 				return false;
 			}
 			return true;
@@ -5796,7 +5826,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -5938,7 +5968,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -5958,7 +5988,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -6082,7 +6112,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 675,
 		onMemory: 'Steel',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -6142,7 +6172,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -6365,7 +6395,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -7544,7 +7574,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		spritenum: 677,
 		onMemory: 'Water',
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
+			if ((source?.baseSpecies.num === 773) || pokemon.baseSpecies.num === 773) {
 				return false;
 			}
 			return true;
@@ -7801,7 +7831,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			}
 		},
 		onTakeItem(item, pokemon, source) {
-			if ((source && source.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
+			if ((source?.baseSpecies.num === 493) || pokemon.baseSpecies.num === 493) {
 				return false;
 			}
 			return true;
@@ -7849,6 +7879,171 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		num: 2584,
 		gen: 9,
 		isNonstandard: "Future",
+	},
+
+	// Gen 3 e-Reader Berries
+
+	drashberry: {
+		name: "Drash Berry",
+		spritenum: 121,
+		isBerry: true,
+		naturalGift: {
+			basePower: 100,
+			type: "Bug",
+		},
+		onUpdate(pokemon) {
+			if (pokemon.status === 'psn' || pokemon.status === 'tox') {
+				pokemon.eatItem();
+			}
+		},
+		onEat(pokemon) {
+			if (pokemon.status === 'psn' || pokemon.status === 'tox') {
+				pokemon.cureStatus();
+			}
+		},
+		onTakeItem() {
+			return this.activeMove?.id === 'knockoff';
+		},
+		num: 208,
+		gen: 3,
+		tags: ["True Past"],
+		isNonstandard: "Past",
+	},
+	eggantberry: {
+		name: "Eggant Berry",
+		spritenum: 122,
+		isBerry: true,
+		naturalGift: {
+			basePower: 100,
+			type: "Bug",
+		},
+		onUpdate(pokemon) {
+			if (pokemon.volatiles['attract']) {
+				pokemon.eatItem();
+			}
+		},
+		onEat(pokemon) {
+			if (pokemon.removeVolatile('attract')) {
+				this.add('-end', pokemon, 'move: Attract', '[from] item: Eggant Berry');
+			}
+		},
+		onTakeItem() {
+			return this.activeMove?.id === 'knockoff';
+		},
+		num: 208,
+		gen: 3,
+		tags: ["True Past"],
+		isNonstandard: "Past",
+	},
+	ginemaberry: {
+		name: "Ginema Berry",
+		spritenum: 123,
+		isBerry: true,
+		naturalGift: {
+			basePower: 100,
+			type: "Bug",
+		},
+		onUpdate(pokemon) {
+			let stat: BoostID;
+			for (stat in pokemon.boosts) {
+				if (pokemon.boosts[stat] < 0) {
+					pokemon.eatItem();
+					break;
+				}
+			}
+		},
+		onEat(pokemon) {
+			const boosts: SparseBoostsTable = {};
+			let stat: BoostID;
+			for (stat in pokemon.boosts) {
+				if (pokemon.boosts[stat] < 0) boosts[stat] = 0;
+			}
+			pokemon.setBoost(boosts);
+			this.add('-clearnegativeboost', pokemon, '[silent]');
+		},
+		onTakeItem() {
+			return this.activeMove?.id === 'knockoff';
+		},
+		num: 208,
+		gen: 3,
+		tags: ["True Past"],
+		isNonstandard: "Past",
+	},
+	pumkinberry: {
+		name: "Pumkin Berry",
+		spritenum: 125,
+		isBerry: true,
+		naturalGift: {
+			basePower: 100,
+			type: "Bug",
+		},
+		onUpdate(pokemon) {
+			if (pokemon.status === 'frz') {
+				pokemon.eatItem();
+			}
+		},
+		onEat(pokemon) {
+			if (pokemon.status === 'frz') {
+				pokemon.cureStatus();
+			}
+		},
+		onTakeItem() {
+			return this.activeMove?.id === 'knockoff';
+		},
+		num: 208,
+		gen: 3,
+		tags: ["True Past"],
+		isNonstandard: "Past",
+	},
+	tougaberry: {
+		name: "Touga Berry",
+		spritenum: 126,
+		isBerry: true,
+		naturalGift: {
+			basePower: 100,
+			type: "Bug",
+		},
+		onUpdate(pokemon) {
+			if (pokemon.volatiles['confusion']) {
+				pokemon.eatItem();
+			}
+		},
+		onEat(pokemon) {
+			pokemon.removeVolatile('confusion');
+		},
+		onTakeItem() {
+			return this.activeMove?.id === 'knockoff';
+		},
+		num: 208,
+		gen: 3,
+		tags: ["True Past"],
+		isNonstandard: "Past",
+	},
+	yagoberry: {
+		name: "Yago Berry",
+		spritenum: 127,
+		isBerry: true,
+		naturalGift: {
+			basePower: 100,
+			type: "Bug",
+		},
+		onUpdate(pokemon) {
+			if (pokemon.status === 'brn') {
+				pokemon.eatItem();
+			}
+		},
+		onEat(pokemon) {
+			if (pokemon.status === 'brn') {
+				pokemon.cureStatus();
+			}
+		},
+		onTakeItem() {
+			return this.activeMove?.id === 'knockoff';
+		},
+		num: 208,
+		gen: 3,
+		tags: ["True Past"],
+		isNonstandard: "Past",
 	},
 
 	// Gen 2 items
@@ -8042,7 +8237,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		onUpdate(pokemon) {
 			if (!pokemon.hp) return;
 			const moveSlot = pokemon.lastMove && pokemon.getMoveData(pokemon.lastMove.id);
-			if (moveSlot && moveSlot.pp === 0) {
+			if (moveSlot?.pp === 0) {
 				pokemon.addVolatile('leppaberry');
 				pokemon.volatiles['leppaberry'].moveSlot = moveSlot;
 				pokemon.eatItem();

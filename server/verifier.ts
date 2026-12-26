@@ -18,14 +18,14 @@ import * as ConfigLoader from './config-loader';
 
 export const PM = new QueryProcessManager<{ data: string, signature: string }, boolean>(
 	'verifier', module, ({ data, signature }) => {
-		const verifier = crypto.createVerify(Config.loginserverkeyalgo);
-		verifier.update(data);
-		let success = false;
 		try {
-			success = verifier.verify(Config.loginserverpublickey, signature, 'hex');
-		} catch {}
-
-		return success;
+			return crypto.verify(
+				Config.loginserverkeyalgo || null, Buffer.from(data),
+				Config.loginserverpublickey, Buffer.from(signature, 'hex')
+			);
+		} catch {
+			return false;
+		}
 	}
 );
 
@@ -35,7 +35,7 @@ export function verify(data: string, signature: string): Promise<boolean> {
 
 if (!PM.isParentProcess) {
 	ConfigLoader.ensureLoaded();
-	// eslint-disable-next-line no-eval
+	// oxlint-disable-next-line no-eval
 	PM.startRepl((cmd: string) => eval(cmd));
 }
 

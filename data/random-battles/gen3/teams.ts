@@ -674,6 +674,7 @@ export class RandomGen3Teams extends RandomGen4Teams {
 		const typeCount: { [k: string]: number } = {};
 		const typeWeaknesses: { [k: string]: number } = {};
 		const typeDoubleWeaknesses: { [k: string]: number } = {};
+		const typeResistances: { [k: string]: number } = {};
 		const teamDetails: RandomTeamsTypes.TeamDetails = {};
 		let numMaxLevelPokemon = 0;
 
@@ -698,12 +699,12 @@ export class RandomGen3Teams extends RandomGen4Teams {
 
 			if (!isMonotype && !this.forceMonotype) {
 				// Dynamically scale limits for different team sizes. The default and minimum value is 1.
-				const limitFactor = Math.round(this.maxTeamSize / 6) || 1;
+				const limit = (base: number) => Math.max(1, Math.round(base * this.maxTeamSize / 6));
 
 				// Limit two of any type
 				let skip = false;
 				for (const typeName of types) {
-					if (typeCount[typeName] >= 2 * limitFactor) {
+					if (typeCount[typeName] >= limit(2)) {
 						skip = true;
 						break;
 					}
@@ -711,18 +712,20 @@ export class RandomGen3Teams extends RandomGen4Teams {
 				if (skip) continue;
 
 				// Limit three weak to any type, and one double weak to any type
+				// Gen 2: limit two weak to any type, or three if the team already resists or is immune to it
 				for (const typeName of this.dex.types.names()) {
 					// it's weak to the type
 					if (this.dex.getEffectiveness(typeName, species) > 0) {
 						if (!typeWeaknesses[typeName]) typeWeaknesses[typeName] = 0;
-						if (typeWeaknesses[typeName] >= 3 * limitFactor) {
+						const weakLimit = (this.gen === 2 && !typeResistances[typeName]) ? limit(2) : limit(3);
+						if (typeWeaknesses[typeName] >= weakLimit) {
 							skip = true;
 							break;
 						}
 					}
 					if (this.dex.getEffectiveness(typeName, species) > 1) {
 						if (!typeDoubleWeaknesses[typeName]) typeDoubleWeaknesses[typeName] = 0;
-						if (typeDoubleWeaknesses[typeName] >= limitFactor) {
+						if (typeDoubleWeaknesses[typeName] >= limit(1)) {
 							skip = true;
 							break;
 						}
@@ -731,7 +734,7 @@ export class RandomGen3Teams extends RandomGen4Teams {
 				if (skip) continue;
 
 				// Limit one level 100 Pokemon
-				if (!this.adjustLevel && (this.getLevel(species) === 100) && numMaxLevelPokemon >= limitFactor) {
+				if (!this.adjustLevel && (this.getLevel(species) === 100) && numMaxLevelPokemon >= limit(1)) {
 					continue;
 				}
 
@@ -757,6 +760,11 @@ export class RandomGen3Teams extends RandomGen4Teams {
 				pokemon.push(set);
 			}
 
+			// In Gen 3, Shadow Tag users can prevent each other from switching out, possibly causing and endless battle or at least causing a long stall war
+			// To prevent this, we prevent more than one Wobbuffet in a single battle.
+			if (species.id === 'wobbuffet') this.battleHasWobbuffet = true;
+			if (species.id === 'ditto') this.battleHasDitto = true;
+
 			// Don't bother tracking details for the last Pokemon
 			if (pokemon.length === this.maxTeamSize) break;
 
@@ -781,6 +789,10 @@ export class RandomGen3Teams extends RandomGen4Teams {
 				if (this.dex.getEffectiveness(typeName, species) > 1) {
 					typeDoubleWeaknesses[typeName]++;
 				}
+				// it resists or is immune to the type
+				if (this.dex.getEffectiveness(typeName, species) < 0 || !this.dex.getImmunity(typeName, species)) {
+					typeResistances[typeName] = (typeResistances[typeName] || 0) + 1;
+				}
 			}
 
 			// Increment level 100 counter
@@ -793,11 +805,6 @@ export class RandomGen3Teams extends RandomGen4Teams {
 			if (set.moves.includes('aromatherapy') || set.moves.includes('healbell')) teamDetails.statusCure = 1;
 			if (set.moves.includes('spikes')) teamDetails.spikes = 1;
 			if (set.moves.includes('rapidspin')) teamDetails.rapidSpin = 1;
-
-			// In Gen 3, Shadow Tag users can prevent each other from switching out, possibly causing and endless battle or at least causing a long stall war
-			// To prevent this, we prevent more than one Wobbuffet in a single battle.
-			if (species.id === 'wobbuffet') this.battleHasWobbuffet = true;
-			if (species.id === 'ditto') this.battleHasDitto = true;
 		}
 
 		if (pokemon.length < this.maxTeamSize && !isMonotype && !this.forceMonotype && pokemon.length < 12) {

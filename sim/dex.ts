@@ -264,7 +264,7 @@ export class ModdedDex {
 			return true;
 		}
 		const typeData = this.types.get(targetTyping);
-		if (typeData && typeData.damageTaken[sourceType] === 3) return false;
+		if (typeData?.damageTaken[sourceType] === 3) return false;
 		return true;
 	}
 
@@ -568,10 +568,12 @@ export class ModdedDex {
 	private resolveTextField<T extends AbilityText | ItemText | MoveText>(
 		localizedEntry: T | undefined, englishEntry: T, field: 'desc' | 'shortDesc'
 	): string {
-		const englishMod = englishEntry[this.currentMod as 'gen1'];
-		if (englishMod?.[field]) {
-			const localizedMod = localizedEntry?.[this.currentMod as 'gen1'];
-			return localizedMod?.[field] || englishMod?.[field];
+		for (let mod = this.currentMod; !dexes[mod].isBase; mod = dexes[mod].parentMod) {
+			const englishMod = englishEntry[mod as 'gen1'];
+			if (englishMod?.[field]) {
+				const localizedMod = localizedEntry?.[mod as 'gen1'];
+				return localizedMod?.[field] || englishMod[field];
+			}
 		}
 		for (let gen = this.gen; gen < Dex.gen; gen++) {
 			const englishGen = englishEntry[`gen${gen}` as 'gen1'];
