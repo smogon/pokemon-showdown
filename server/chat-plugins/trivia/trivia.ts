@@ -1842,7 +1842,11 @@ const triviaCommands: Chat.ChatCommands = {
 		const submissions = await database.getSubmissions();
 
 		if (toID(target) === 'all') {
-			if (isAccepting) await database.addQuestions(submissions);
+			if (isAccepting) {
+				await database.acceptSubmissions(submissions.map(q => q.question));
+			} else {
+				await database.clearSubmissions();
+			}
 			await database.clearSubmissions();
 			const questionText = submissions.map(q => `"${q.question}"`).join(', ');
 			const message = `${(isAccepting ? "added" : "removed")} all questions (${questionText}) from the submission database.`;
