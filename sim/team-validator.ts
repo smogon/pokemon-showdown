@@ -1962,7 +1962,7 @@ export class TeamValidator {
 			if (thing.isNonstandard === 'Unobtainable') {
 				if (thing.effectType === 'Move') {
 					return `${displayName} is not obtainable without hacking or glitches` +
-					`${dex.gen >= 9 && thing.gen < dex.gen ? ` in ${isChampions ? 'Pokémon Champions' : `Gen ${dex.gen}`}` : ``}.`;
+						`${dex.gen >= 9 && thing.gen < dex.gen ? ` in ${isChampions ? 'Pokémon Champions' : `Gen ${dex.gen}`}` : ``}.`;
 				}
 				return `${displayName} is not obtainable without hacking or glitches.`;
 			}
