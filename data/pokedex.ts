@@ -4754,7 +4754,7 @@ export const Pokedex: import('../sim/dex-species').SpeciesDataTable = {
 		color: "Red",
 		prevo: "Porygon",
 		evoType: "trade",
-		evoItem: "Up-Grade",
+		evoItem: "Upgrade",
 		evos: ["Porygon-Z"],
 		eggGroups: ["Mineral"],
 	},
