@@ -23681,6 +23681,7 @@ export const Learnsets: import('../sim/dex-species').LearnsetDataTable = {
 			counter: ["3T"],
 			curse: ["9M", "7V"],
 			cut: ["7V", "6M", "5M", "4M", "3M"],
+			dazzlinggleam: ["9M"],
 			detect: ["7V"],
 			doubleedge: ["9M", "3T"],
 			doubleteam: ["7M", "7V", "6M", "5M", "4M", "3M"],
