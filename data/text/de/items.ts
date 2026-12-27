@@ -2640,7 +2640,7 @@ export const ItemsText: { [id: IDEntry]: ItemText } = {
 		shortDesc: null, // NEEDS TRANSLATION
 	},
 	upgrade: {
-		name: "Up-Grade",
+		name: "Upgrade",
 		shortDesc: null, // NEEDS TRANSLATION
 	},
 	utilityumbrella: {
