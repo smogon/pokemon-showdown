@@ -353,6 +353,24 @@ export class TeamValidator {
 		this.toID = toID;
 	}
 
+	/** Minimal validation, just makes sure the team won't crash the sim; doesn't check anything else. */
+	static validateTeamMinimal(team: PlayerOptions['team'], format: Format): string | null {
+		if (typeof team === 'string') team = Teams.unpack(team);
+		if (!team) return null; // Battle.getTeam will generate a team.
+		if (!Array.isArray(team)) return 'Invalid team data.';
+		if (team.length < format.activePerSide) {
+			return `A ${format.gameType} battle needs at least ${format.activePerSide} Pokémon per player.`;
+		}
+		const dex = Dex.forFormat(format);
+		for (const [i, set] of team.entries()) {
+			const species = set?.species || set?.name;
+			if (typeof species !== 'string') return `Pokémon #${i + 1} has no species.`;
+			if (!dex.species.get(species).exists) return `Unknown species "${species}" for Pokémon #${i + 1}.`;
+			if (!Array.isArray(set.moves) || !set.moves.length) return `Pokémon #${i + 1} has no moves.`;
+		}
+		return null;
+	}
+
 	validateTeam(
 		team: PokemonSet[] | null,
 		options: {
@@ -425,6 +443,8 @@ export class TeamValidator {
 		const teamHas: { [k: string]: number } = {};
 		let lgpeStarterCount = 0;
 		let deoxysType;
+		const eReaderBerries = ['drashberry', 'eggantberry', 'ginemaberry', 'pumkinberry', 'tougaberry', 'yagoberry'];
+		let enigmaBerryType;
 		for (const set of team) {
 			if (!set) return [`You sent invalid team data. If you're not using a custom client, please report this as a bug.`];
 
@@ -453,6 +473,17 @@ export class TeamValidator {
 					];
 				}
 			}
+			if (dex.gen === 3 && eReaderBerries.includes(toID(set.item))) {
+				const item = toID(set.item);
+				if (!enigmaBerryType) {
+					enigmaBerryType = item;
+				} else if (enigmaBerryType !== item && ruleTable.isBanned('nonexistent')) {
+					return [
+						`You cannot have more than one type of e-Reader Berry.`,
+						`(Gen 3 supports only one type of e-Reader Berry at a time.)`,
+					];
+				}
+			}
 			if (setProblems) {
 				problems = problems.concat(setProblems);
 			}
@@ -467,6 +498,12 @@ export class TeamValidator {
 					if (species.baseSpecies === 'Unown') set.species = 'Unown';
 				}
 			}
+		}
+		if (enigmaBerryType && deoxysType && deoxysType !== 'Deoxys' && ruleTable.has('obtainablemisc')) {
+			return [
+				`You cannot have a non-Normal Deoxys forme and an e-Reader Berry on the same team.`,
+				`(e-Reader Berries are only available in Ruby and Sapphire.)`,
+			];
 		}
 
 		for (const [rule, source, limit, bans] of ruleTable.complexTeamBans.values()) {
@@ -2038,7 +2075,7 @@ export class TeamValidator {
 
 		setHas['ability:' + ability.id] = true;
 
-		if (this.format.id.startsWith('gen9pokebilities')) {
+		if (this.format.id.includes('pokebilities')) {
 			const species = dex.species.get(set.species);
 			const unSeenAbilities = Object.keys(species.abilities)
 				.filter(key => key !== 'S' && (key !== 'H' || !species.unreleasedHidden))

@@ -137,7 +137,7 @@ const PRIORITY_POKEMON = [
 ];
 
 /** Pokemon who should never be in the lead slot */
-const NO_LEAD_POKEMON = [
+export const NO_LEAD_POKEMON = [
 	'dugtrio', 'gothitelle', 'ironthorns', 'kingambit', 'zacian', 'zaciancrowned', 'zamazenta', 'zamazentacrowned',
 ];
 const DOUBLES_NO_LEAD_POKEMON = [
@@ -233,9 +233,9 @@ export class RandomTeams {
 				return !counter.get('Poison');
 			},
 			Psychic: (movePool, moves, abilities, types, counter, species, teamDetails, isLead, isDoubles) => {
-				if ((isDoubles || species.id === 'bruxish') && movePool.includes('psychicfangs')) return true;
+				if (isDoubles && movePool.includes('psychicfangs')) return true;
 				if (species.id === 'hoopaunbound' && movePool.includes('psychic')) return true;
-				if (['Dark', 'Steel', 'Water'].some(m => types.has(m))) return false;
+				if (['Dark', 'Steel'].some(m => types.has(m))) return false;
 				return !counter.get('Psychic');
 			},
 			Rock: (movePool, moves, abilities, types, counter, species) => !counter.get('Rock') && species.baseStats.atk >= 80,
@@ -594,7 +594,7 @@ export class RandomTeams {
 			['thunderbolt', 'discharge'],
 			['gunkshot', ['direclaw', 'poisonjab', 'sludgebomb']],
 			['aurasphere', 'focusblast'],
-			['closecombat', 'drainpunch'],
+			['closecombat', ['drainpunch', 'thunderouskick']],
 			[['dragonpulse', 'spacialrend'], 'dracometeor'],
 			['dragonclaw', 'outrage'],
 			['heavyslam', 'flashcannon'],
@@ -639,6 +639,7 @@ export class RandomTeams {
 		if (species.id === 'cyclizar') this.incompatibleMoves(moves, movePool, 'taunt', 'knockoff');
 		// nothing else rolls these lol
 		if (species.id === 'coalossal') this.incompatibleMoves(moves, movePool, 'flamethrower', 'overheat');
+		if (species.id === 'mysteria') this.incompatibleMoves(moves, movePool, 'mysticalfire', 'earthpower');
 	}
 
 	// Checks for and removes incompatible moves, starting with the first move in movesA.
@@ -836,6 +837,14 @@ export class RandomTeams {
 		if (species.id === 'smeargle') {
 			if (movePool.includes('spore')) {
 				counter = this.addMove('spore', moves, types, abilities, teamDetails, species, isLead,
+					movePool, teraType, role, isDoubles);
+			}
+		}
+
+		// Enforce Flip Turn on Qwilfish, in both singles and doubles
+		if (species.id === 'qwilfish') {
+			if (movePool.includes('flipturn')) {
+				counter = this.addMove('flipturn', moves, types, abilities, teamDetails, species, isLead,
 					movePool, teraType, role, isDoubles);
 			}
 		}
@@ -1230,7 +1239,7 @@ export class RandomTeams {
 		}
 		if (ability === 'Magic Guard' || (ability === 'Sheer Force' && counter.get('sheerforce'))) return 'Life Orb';
 		if (ability === 'Anger Shell') return this.sample(['Expert Belt', 'Lum Berry', 'Scope Lens', 'Sitrus Berry']);
-		if (moves.has('dragondance') && isDoubles) return 'Clear Amulet';
+		if (moves.has('dragondance') && isDoubles && !moves.has('scaleshot')) return 'Clear Amulet';
 		if (counter.get('skilllink') && ability !== 'Skill Link' && species.id !== 'breloom') return 'Loaded Dice';
 		if (ability === 'Unburden') {
 			return (moves.has('closecombat') || moves.has('leafstorm')) ? 'White Herb' : 'Sitrus Berry';
@@ -1468,6 +1477,7 @@ export class RandomTeams {
 	}
 
 	getForme(species: Species): string {
+		if (species.baseSpecies === 'Tatsugiri') return 'Tatsugiri' + this.sample(['', '-Droopy', '-Stretchy']);
 		if (typeof species.battleOnly === 'string') {
 			// Only change the forme. The species has custom moves, and may have different typing and requirements.
 			return species.battleOnly;
@@ -1481,9 +1491,7 @@ export class RandomTeams {
 		}
 		if (species.baseSpecies === 'Basculin') return 'Basculin' + this.sample(['', '-Blue-Striped']);
 		if (species.baseSpecies === 'Magearna') return 'Magearna' + this.sample(['', '-Original']);
-		if (
-			species.baseSpecies === 'Squawkabilly' &&
-			(this.format.mod.startsWith('champions') || this.format.gameType !== 'singles')) {
+		if (species.baseSpecies === 'Squawkabilly' && this.format.gameType !== 'singles') {
 			return 'Squawkabilly' + this.sample(['', '-Blue', '-White', '-Yellow']);
 		}
 		if (species.baseSpecies === 'Keldeo' && this.gen <= 7) return 'Keldeo' + this.sample(['', '-Resolute']);
@@ -1690,9 +1698,6 @@ export class RandomTeams {
 		const doublesScreenSetters = ['meowstic', 'klefki', 'grimmsnarl', 'ninetalesalola', 'abomasnow'];
 
 		const sunSetters = ['ninetales', 'torkoal', 'groudon', 'koraidon'];
-		const rainSetters = ['politoed', 'pelipper', 'kyogre'];
-		const sandSetters = ['tyranitar', 'hippowdon'];
-		const snowSetters = ['ninetalesalola', 'abomasnow'];
 
 		const incompatiblePokemon = [
 			// These Pokemon with support roles are considered too similar to each other.
@@ -1720,15 +1725,6 @@ export class RandomTeams {
 			// These Pokemon are incompatible because the presence of one actively harms the other.
 			// Prevent Dry Skin + sun setting ability
 			['toxicroak', sunSetters],
-
-			// Prevent conflicting weather abilities from generating together
-			[sunSetters, [...rainSetters, ...sandSetters, ...snowSetters]],
-			[rainSetters, [...sandSetters, ...snowSetters]],
-			[sandSetters, snowSetters],
-
-			// Prevent conflicting terrain abilities from generating together
-			[['pincurchin', 'miraidon'], ['indeedee', 'indeedeef', 'rillaboom', 'arboliva']],
-			[['rillaboom', 'arboliva'], ['indeedee', 'indeedeef']],
 		];
 
 		const incompatibilityList = isDoubles ? doublesIncompatiblePokemon : incompatiblePokemon;

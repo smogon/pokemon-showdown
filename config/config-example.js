@@ -189,6 +189,10 @@ exports.crashguard = true;
  *   Don't change this setting - there aren't any other login servers right now
  */
 exports.loginserver = 'http://play.pokemonshowdown.com/';
+/**
+ * Not necessary for newer key algorithms.
+ * @type {string | null}
+ */
 exports.loginserverkeyalgo = "RSA-SHA1";
 exports.loginserverpublickeyid = 4;
 exports.loginserverpublickey = `-----BEGIN PUBLIC KEY-----

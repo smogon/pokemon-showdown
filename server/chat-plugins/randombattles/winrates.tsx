@@ -48,7 +48,7 @@ function getDefaultStats(): Stats {
 			gen9randomdoublesbattle: { mons: {} },
 			gen9babyrandombattle: { mons: {} },
 			gen9chatbats: { mons: {} },
-			gen9resetmonsrandombattle: { mons: {} },
+			gen9touhoumonsrandombattle: { mons: {} },
 			gen9mixandmegalimitedsupplyrandombattle: { mons: {} },
 			gen9superstaffbrosultimate: { mons: {} },
 			gen9championsrandombattle: { mons: {} },
@@ -97,7 +97,7 @@ export function getSpeciesName(set: PokemonSet, format: Format) {
 		return 'Dudunsparce';
 	} else if (species === "Maushold-Four") {
 		return 'Maushold';
-	} else if (species === "Greninja-Bond") {
+	} else if (species === "Greninja-Bond" && item.name !== "Greninjite") {
 		return 'Greninja';
 	} else if (species === "Keldeo-Resolute") {
 		return 'Keldeo';
@@ -109,7 +109,7 @@ export function getSpeciesName(set: PokemonSet, format: Format) {
 		return 'Sinistcha';
 	} else if (species.startsWith("Squawkabilly-")) {
 		if (species === "Squawkabilly-Blue") return "Squawkabilly";
-		return format.id === 'gen9randombattle' ? "Squawkabilly-Yellow" : "Squawkabilly";
+		return format.gameType === 'singles' ? "Squawkabilly-Yellow" : "Squawkabilly";
 	} else if (species.startsWith("Basculin-")) {
 		return "Basculin";
 	} else if (species.startsWith("Sawsbuck-")) {
@@ -124,8 +124,8 @@ export function getSpeciesName(set: PokemonSet, format: Format) {
 		return "Minior";
 	} else if (species.startsWith("Toxtricity-")) {
 		return 'Toxtricity';
-	} else if (species.startsWith("Tatsugiri-")) {
-		return 'Tatsugiri';
+	} else if (species.startsWith("Tatsugiri")) {
+		return item.name === 'Tatsugirinite' ? 'Tatsugiri-Curly-Mega' : 'Tatsugiri';
 	} else if (species.startsWith("Alcremie-")) {
 		return 'Alcremie';
 	} else if (species === "Zacian" && item.name === "Rusted Sword") {
@@ -185,7 +185,12 @@ async function collectStats(battle: RoomBattle, winner: ID, players: ID[]) {
 	} else if (format.team === 'randomBaby') {
 		// ladder is even more inactive, so an even lower threshold
 		eloFloor = 1000;
-	} else if (format.mod === 'gen9mnmlimitedsupply') {
+	} else if (
+		format.mod === 'gen9mnmlimitedsupply' ||
+		format.mod === 'gen9halloween' ||
+		format.mod === 'chatbats'
+	) {
+		// pet mod ladders that aren't the pmotm
 		eloFloor = 1100;
 	} else if (format.mod !== `gen${Dex.gen}`) {
 		eloFloor = 1300;
@@ -193,8 +198,7 @@ async function collectStats(battle: RoomBattle, winner: ID, players: ID[]) {
 		// may need to be raised again if ladder takes off further
 		eloFloor = 1400;
 	}
-	if (!formatData || ((format.mod !== 'gen9ssb' && format.mod !== 'chatbats' &&
-		format.mod !== 'gen9resetmons') &&
+	if (!formatData || ((format.mod !== 'gen9ssb' && format.mod !== 'gen9touhoumons') &&
 		battle.rated < eloFloor) || !winner)
 		return;
 	checkRollover();

@@ -20,6 +20,14 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 			'Nickname Clause', 'OHKO Clause', 'Evasion Moves Clause', 'Gravity Sleep Clause',
 		],
 	},
+	standardoms: {
+		inherit: true,
+		ruleset: [
+			'Standard AG',
+			'Sleep Moves Clause', 'Nickname Clause', 'OHKO Clause', 'Evasion Clause', 'Overflow Stat Mod',
+			'!Min Team Size',
+		],
+	},
 	standardnatdex: {
 		inherit: true,
 		ruleset: [
@@ -83,25 +91,26 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 			// Validate historical sources with NatDex data while retaining this format's rules
 			const sourceValidator = Object.assign(Object.create(this), { dex: this.dex.mod(`gen${this.gen}`) });
 			this.validateSource = TeamValidator.prototype.validateSource.bind(sourceValidator);
-		},
-		checkCanLearn(move, species, setSources, set) {
-			if (!this.ruleTable.has('natdexmod')) return this.checkCanLearn(move, species, setSources, set);
-			if (!species.isNonstandard) {
-				// Prefer current Champions sources over more restrictive historical sources
-				const championsSources = this.dex.deepClone(setSources);
-				const championsProblem = this.checkCanLearn(move, species, championsSources, set);
-				if (!championsProblem) {
-					Object.assign(setSources, championsSources);
-					return null;
+
+			// NatDex supplies native learnsets, leaving the custom hook available to OM rules.
+			this.checkCanLearn = (move, species, setSources, set) => {
+				setSources ||= this.allSources(species);
+				if (!species.isNonstandard) {
+					// Prefer current Champions sources over more restrictive historical sources
+					const championsSources = this.dex.deepClone(setSources);
+					const championsProblem = TeamValidator.prototype.checkCanLearn.call(this, move, species, championsSources, set);
+					if (!championsProblem) {
+						Object.assign(setSources, championsSources);
+						return null;
+					}
+					// Pokemon unavailable in regular NatDex only get their Champions movepool
+					if (this.dex.mod(`gen${this.gen}`).species.get(species.id).natDexTier === 'Illegal') {
+						return championsProblem;
+					}
 				}
-				// Pokemon unavailable in regular NatDex only get their Champions movepool
-				if (this.dex.mod(`gen${this.gen}`).species.get(species.id).natDexTier === 'Illegal') {
-					return championsProblem;
-				}
-			}
-			const TeamValidator = this.constructor as typeof import('../../../sim/team-validator').TeamValidator;
-			return TeamValidator.get(`gen${this.gen}nationaldexag`)
-				.checkCanLearn(move, species, setSources, set);
+				return TeamValidator.get(`gen${this.gen}nationaldexag`)
+					.checkCanLearn(move, species, setSources, set);
+			};
 		},
 		onValidateSet(set) {
 			if (!this.ruleTable.has('natdexmod')) return;
@@ -147,6 +156,105 @@ export const Rulesets: import('../../../sim/dex-formats').ModdedFormatDataTable 
 				if (this.ruleTable.has(`+item:${item.id}`)) return;
 				return [`${set.name}'s item ${item.name} does not exist in Gen ${this.dex.gen}.`];
 			}
+		},
+	},
+	godlygiftmod: {
+		effectType: 'Rule',
+		name: "Godly Gift Mod",
+		desc: "Each Pokemon receives one base stat from a God (in-battle forme change) depending on its position in the team. If there is no restricted Pokemon, it uses the Pokemon in the first slot",
+		onValidateTeam(team) {
+			const gods = new Set<string>();
+			for (const set of team) {
+				let species = this.dex.species.get(set.species);
+				const item = this.dex.items.get(set.item);
+				if (typeof species.battleOnly === 'string') species = this.dex.species.get(species.battleOnly);
+				if (item.megaStone?.[species.name]) gods.add(item.megaStone[species.name]);
+				if (this.ruleTable.isRestrictedSpecies(species) && !item.megaStone) gods.add(species.name);
+				if (this.ruleTable.isRestricted(`ability:${this.toID(set.ability)}`)) {
+					gods.add(species.name);
+				}
+			}
+			if (gods.size > 1) {
+				return [`You have too many Gods.`, `(${Array.from(gods).join(', ')} are Gods.)`];
+			}
+		},
+		onModifySpeciesPriority: 3,
+		onModifySpecies(species, target, source) {
+			if (source || !target?.side) return;
+			const god = target.side.team.find(set => {
+				let godSpecies = this.dex.species.get(set.species);
+				if (typeof godSpecies.battleOnly === 'string') godSpecies = this.dex.species.get(godSpecies.battleOnly);
+				let isGod = false;
+				if (this.ruleTable.isRestricted(`ability:${this.toID(set.ability)}`)) return true;
+				if (set.item) {
+					const item = this.dex.items.get(set.item);
+					if (item.megaStone?.[godSpecies.name]) {
+						isGod = true;
+					}
+				}
+				if (this.ruleTable.isRestrictedSpecies(species)) isGod = true;
+				return isGod;
+			}) || target.side.team[0];
+			if (target.side.team.indexOf(target.set) === target.side.team.indexOf(god)) return;
+			const stat = this.dex.stats.ids()[target.side.team.indexOf(target.set)];
+			const newSpecies = this.dex.deepClone(species);
+			let godSpecies = this.dex.species.get(god.species);
+			if (typeof godSpecies.battleOnly === 'string') {
+				godSpecies = this.dex.species.get(godSpecies.battleOnly);
+			}
+			if (god.item) {
+				const item = this.dex.items.get(god.item);
+				if (item.megaStone?.[godSpecies.name]) {
+					godSpecies = this.dex.species.get(item.megaStone[godSpecies.name]);
+				}
+			}
+			const godAbility = this.dex.abilities.get(god.ability);
+			if (this.ruleTable.isRestricted(`ability:${godAbility.id}`)) {
+				godSpecies = this.dex.species.all().find(x => (
+					x.battleOnly && Object.values(x.abilities).includes(godAbility.name)
+				))!;
+			}
+			if (target.side.team.indexOf(target.set) === target.side.team.indexOf(god)) return;
+			newSpecies.bst -= newSpecies.baseStats[stat];
+			newSpecies.baseStats[stat] = godSpecies.baseStats[stat];
+			newSpecies.bst += newSpecies.baseStats[stat];
+			return newSpecies;
+		},
+		onBegin() {
+			let buf = `raw|`;
+			for (const [i, side] of this.sides.entries()) {
+				const god = side.team.find(set => {
+					let godSpecies = this.dex.species.get(set.species);
+					if (typeof godSpecies.battleOnly === 'string') godSpecies = this.dex.species.get(godSpecies.battleOnly);
+					let isGod = false;
+					if (this.ruleTable.isRestricted(`ability:${this.toID(set.ability)}`)) return true;
+					if (set.item) {
+						const item = this.dex.items.get(set.item);
+						if (item.megaStone?.[godSpecies.name]) {
+							isGod = true;
+						}
+						if (this.ruleTable.isRestrictedSpecies(godSpecies)) isGod = true;
+					}
+					return isGod;
+				}) || side.team[0];
+				let godSpecies = this.dex.species.get(god.species);
+				if (typeof godSpecies.battleOnly === 'string') godSpecies = this.dex.species.get(godSpecies.battleOnly);
+				if (god.item) {
+					const item = this.dex.items.get(god.item);
+					if (item.megaStone?.[godSpecies.name]) {
+						godSpecies = this.dex.species.get(item.megaStone[godSpecies.name]);
+					}
+				}
+				if (this.ruleTable.isRestricted(`ability:${this.toID(god.ability)}`)) {
+					godSpecies = this.dex.species.all().find(x => (
+						x.battleOnly && Object.values(x.abilities).map(this.toID).includes(this.toID(god.ability)))
+					)!;
+				}
+				if (i === 1) buf += `<br />`;
+				buf += `${side.name}'s God:<br />`;
+				buf += `<psicon pokemon="${godSpecies.id}" />`;
+			}
+			this.add(buf);
 		},
 	},
 };

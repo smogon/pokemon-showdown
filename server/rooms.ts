@@ -30,8 +30,8 @@ const RETRY_AFTER_LOGIN = null;
 
 import { FS, Utils, Streams } from '../lib';
 import { type RoomSection, RoomSections } from './chat-commands/room-settings';
-import { type QueuedHunt } from './chat-plugins/scavengers';
-import { type ScavengerGameTemplate } from './chat-plugins/scavenger-games';
+import { type QueuedHunt } from './chat-plugins/scavengers/types';
+import { type ScavengerGameTemplate } from './chat-plugins/scavengers/scavenger-games';
 import { type RepeatedPhrase } from './chat-plugins/repeats';
 import {
 	PM as RoomBattlePM, RoomBattle, RoomBattlePlayer, RoomBattleTimer, type RoomBattleOptions,
@@ -1552,17 +1552,18 @@ export class GlobalRoomState {
 	}
 
 	/**
-	 * @param filter formatfilter, elofilter, usernamefilter
+	 * @param filter formatfilter, elofilter, usernamefilter, botFilter
 	 */
 	getBattles(filter: string) {
 		const rooms: GameRoom[] = [];
-		const [formatFilter, eloFilterString, usernameFilter] = filter.split(',');
+		const [formatFilter, eloFilterString, usernameFilter, botFilter] = filter.split(',');
 		const eloFilter = +eloFilterString;
 		for (const room of Rooms.rooms.values()) {
 			if (!room?.active || room.settings.isPrivate) continue;
 			if (room.type !== 'battle') continue;
 			if (formatFilter && formatFilter !== room.format) continue;
 			if (eloFilter && (!room.rated || room.rated < eloFilter)) continue;
+			if (botFilter && room.battle?.options.players.some(x => x.isBot)) continue;
 			if (usernameFilter && room.battle) {
 				const p1userid = room.battle.p1.id;
 				const p2userid = room.battle.p2.id;

@@ -642,5 +642,28 @@
                 "teraTypes": ["Fire", "Steel"]
             }
         ]
+    },
+    "mysteria": {
+        "level": 77,
+        "sets": [
+            {
+                "role": "Bulky Support",
+                "movepool": ["Earth Power", "Recover", "Sludge Bomb", "Toxic", "Toxic Spikes"],
+                "abilities": ["Flower Veil"],
+                "teraTypes": ["Ground", "Steel"]
+            },
+            {
+                "role": "Setup Sweeper",
+                "movepool": ["Earth Power", "Energy Ball", "Giga Drain", "Meteor Beam", "Mystical Fire", "Sludge Bomb"],
+                "abilities": ["Flower Veil"],
+                "teraTypes": ["Fire", "Grass", "Ground", "Stellar"]
+            },
+            {
+                "role": "Fast Attacker",
+                "movepool": ["Earth Power", "Giga Drain", "Mystical Fire", "Recover", "Sludge Bomb"],
+                "abilities": ["Flower Veil"],
+                "teraTypes": ["Fire", "Grass", "Ground", "Stellar"]
+            }
+        ]
     }
 }

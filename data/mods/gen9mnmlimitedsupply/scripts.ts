@@ -1,6 +1,6 @@
 export const Scripts: ModdedBattleScriptsData = {
 	gen: 9,
-	inherit: 'mixandmega',
+	inherit: 'gen9mixandmega',
 	actions: {
 		canMegaEvo(pokemon) {
 			if (pokemon.species.isMega) return null;

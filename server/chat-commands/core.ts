@@ -397,12 +397,10 @@ export const commands: Chat.ChatCommands = {
 		if (userid.length > 18) {
 			throw new Chat.ErrorMessage(`Invalid userid. Must be <=18 characters in length.`);
 		}
-		if (Chat.parseCommand(message)) {
-			this.room = null;
-			this.pmTarget = null;
-			this.pmTargetName = username;
-			return this.parse(message);
-		}
+		this.room = null;
+		this.pmTarget = null;
+		this.pmTargetName = username;
+		if (Chat.parseCommand(message)) return this.parse(message);
 		message = this.checkChat(message);
 		if (!message) return;
 		await Chat.PrivateMessages.sendOffline(userid, user, message, this);
@@ -894,15 +892,36 @@ export const commands: Chat.ChatCommands = {
 
 	importinputlog(target, room, user, connection) {
 		this.checkCan('importinputlog');
-		const formatIndex = target.indexOf(`"formatid":"`);
-		const nextQuoteIndex = target.indexOf(`"`, formatIndex + 12);
-		if (formatIndex < 0 || nextQuoteIndex < 0) throw new Chat.ErrorMessage(this.TL`Invalid input log.`);
 		target = target.replace(/\r/g, '');
 		if ((`\n` + target).includes(`\n>eval `) && !user.hasConsoleAccess(connection)) {
 			throw new Chat.ErrorMessage(this.TL`Your input log contains untrusted code - you must have console access to use it.`);
 		}
 
-		const formatid = target.slice(formatIndex + 12, nextQuoteIndex);
+		let formatid = '';
+		const teams: [string, PlayerOptions['team']][] = [];
+		try {
+			for (const line of target.split('\n')) {
+				if (line.startsWith('>start ')) {
+					const options = JSON.parse(line.slice(7));
+					formatid = options.formatid;
+					for (const slot of ['p1', 'p2', 'p3', 'p4']) {
+						if (options[slot]?.team) teams.push([slot, options[slot].team]);
+					}
+				} else if (line.startsWith('>player ')) {
+					const [, slot, data] = Utils.splitFirst(line, ' ', 2);
+					teams.push([slot, JSON.parse(data).team]);
+				}
+			}
+		} catch {
+			throw new Chat.ErrorMessage(this.TL`Invalid input log.`);
+		}
+		if (!formatid || typeof formatid !== 'string') throw new Chat.ErrorMessage(this.TL`Invalid input log.`);
+
+		const format = Dex.formats.get(formatid);
+		for (const [slot, team] of teams) {
+			const problem = TeamValidator.validateTeamMinimal(team, format);
+			if (problem) throw new Chat.ErrorMessage(this.TL`Invalid team for ${slot}.` + ' ' + problem);
+		}
 		const battleRoom = Rooms.createBattle({ format: formatid, players: [], inputLog: target });
 		if (!battleRoom) return; // createBattle will inform the user if creating the battle failed
 

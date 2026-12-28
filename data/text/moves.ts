@@ -4597,6 +4597,9 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 		name: "Order Up",
 		desc: "If an ally Tatsugiri has activated its Commander Ability, this move raises the user's Attack by 1 stage if the Tatsugiri is Curly Form, Defense by 1 stage if Droopy Form, or Speed by 1 stage if Stretchy Form. The effect happens even if the Tatsugiri that activated the effect has since fainted.",
 		shortDesc: "Curly|Droopy|Stretchy eaten: +1 Atk|Def|Spe.",
+		champions: {
+			desc: "If an ally Tatsugiri has activated its Commander Ability, this move raises the user's Attack by 1 stage if the Tatsugiri is Curly Form, Defense by 1 stage if Droopy Form, or Speed by 1 stage if Stretchy Form. The effect does not happen if the Tatsugiri that activated the effect has since fainted.",
+		},
 	},
 	originpulse: {
 		name: "Origin Pulse",
@@ -5427,6 +5430,14 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 		},
 		gen2: {
 			shortDesc: "30% chance to make the target flinch.",
+		},
+		champions: {
+			desc: "Has a 20% chance to make the target flinch.",
+			shortDesc: "20% chance to make the foe(s) flinch.",
+		},
+		championsregmb: {
+			desc: "Has a 30% chance to make the target flinch.",
+			shortDesc: "30% chance to make the foe(s) flinch.",
 		},
 	},
 	rocksmash: {

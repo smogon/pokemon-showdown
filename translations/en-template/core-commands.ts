@@ -161,4 +161,5 @@ export const translations: TranslationCatalog = {
 	"unlocked": null,
 	"friended": null,
 	"The player in slot {SLOT} has already been eliminated.": null,
+	"Invalid team for {SLOT}.": null,
 };

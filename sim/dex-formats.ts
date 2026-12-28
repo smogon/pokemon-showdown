@@ -249,9 +249,7 @@ export class RuleTable extends Map<string, string> {
 
 	/** After a RuleTable has been filled out, resolve its hardcoded numeric properties */
 	resolveNumbers(format: Format, dex: ModdedDex) {
-		const gameTypeMinTeamSize = ['triples', 'rotation'].includes(format.gameType as 'triples') ? 3 :
-			format.gameType === 'doubles' ? 2 :
-			1;
+		const gameTypeMinTeamSize = format.activePerSide;
 
 		// NOTE: These numbers are pre-calculated here because they're hardcoded
 		// into the team validator and battle engine, and can affect validation
@@ -440,6 +438,8 @@ export class Format extends BasicEffect implements Readonly<BasicEffect> {
 	readonly gameType: GameType;
 	/** Number of players, based on game type, for convenience */
 	readonly playerCount: 2 | 4;
+	/** Number of active Pokémon each player must supply. */
+	readonly activePerSide: 1 | 2 | 3;
 	/** List of rule names. */
 	readonly ruleset: string[];
 	/**
@@ -534,6 +534,8 @@ export class Format extends BasicEffect implements Readonly<BasicEffect> {
 		this.onBegin = data.onBegin || undefined;
 		this.noLog = !!data.noLog;
 		this.playerCount = (this.gameType === 'multi' || this.gameType === 'freeforall' ? 4 : 2);
+		this.activePerSide = this.gameType === 'triples' || this.gameType === 'rotation' ? 3 :
+			this.gameType === 'doubles' ? 2 : 1;
 		assignMissingFields(this, data);
 	}
 }

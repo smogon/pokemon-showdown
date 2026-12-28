@@ -1,10 +1,7 @@
 export const Scripts: ModdedBattleScriptsData = {
 	gen: 9,
+	inherit: 'champions',
 	init() {
-		this.modData('Abilities', 'dragonize').isNonstandard = null;
-		this.modData('Abilities', 'megasol').isNonstandard = null;
-		this.modData('Abilities', 'piercingdrill').isNonstandard = null;
-		this.modData('Abilities', 'spicyspray').isNonstandard = null;
 		for (const i in this.data.Items) {
 			const item = this.data.Items[i];
 			if (!item.megaStone && !item.onDrive && !(item.onPlate && !item.zMove) && !item.onMemory) continue;
@@ -369,6 +366,9 @@ export const Scripts: ModdedBattleScriptsData = {
 		return false;
 	},
 	actions: {
+		canTerastallize(pokemon) {
+			return null;
+		},
 		canMegaEvo(pokemon) {
 			if (pokemon.species.isMega) return null;
 
@@ -385,8 +385,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				pokemon.canMegaEvo || pokemon.canUltraBurst, pokemon);
 
 			/// Do we have a proper sprite for it? Code for when megas actually exist
-			if (this.battle.ruleTable.has('natdexmod') &&
-				(isUltraBurst || this.dex.species.get(pokemon.canMegaEvo as any).baseSpecies === pokemon.m.originalSpecies)) {
+			if (isUltraBurst || this.dex.species.get(pokemon.canMegaEvo as any).baseSpecies === pokemon.m.originalSpecies) {
 				pokemon.formeChange(species, pokemon.getItem(), true);
 			} else {
 				const oSpecies = this.dex.species.get(pokemon.m.originalSpecies);

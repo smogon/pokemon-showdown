@@ -25,7 +25,7 @@
         ]
     },
     "charizard": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -169,8 +169,28 @@
             }
         ]
     },
+    "raichualola": {
+        "level": 55,
+        "sets": [
+            {
+                "role": "Doubles Setup Sweeper",
+                "movepool": ["Nasty Plot", "Protect", "Psychic", "Thunderbolt"],
+                "abilities": ["Surge Surfer"]
+            },
+            {
+                "role": "Doubles Fast Attacker",
+                "movepool": ["Fake Out", "Nuzzle", "Psychic", "Thunderbolt"],
+                "abilities": ["Surge Surfer"]
+            },
+            {
+                "role": "Choice Item user",
+                "movepool": ["Alluring Voice", "Focus Blast", "Grass Knot", "Psychic", "Thunderbolt", "Volt Switch"],
+                "abilities": ["Surge Surfer"]
+            }
+        ]
+    },
     "raichumegax": {
-        "level": 49,
+        "level": 50,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -180,7 +200,7 @@
         ]
     },
     "raichumegay": {
-        "level": 47,
+        "level": 46,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -189,27 +209,12 @@
             }
         ]
     },
-    "raichualola": {
-        "level": 55,
-        "sets": [
-            {
-                "role": "Offensive Protect",
-                "movepool": ["Nasty Plot", "Protect", "Psychic", "Thunderbolt", "Volt Switch"],
-                "abilities": ["Surge Surfer"]
-            },
-            {
-                "role": "Doubles Fast Attacker",
-                "movepool": ["Fake Out", "Nuzzle", "Psychic", "Thunderbolt"],
-                "abilities": ["Surge Surfer"]
-            }
-        ]
-    },
     "clefable": {
-        "level": 53,
+        "level": 54,
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Dazzling Gleam", "Fire Blast", "Icy Wind", "Moonblast", "Protect", "Thunder Wave"],
+                "movepool": ["Dazzling Gleam", "Fire Blast", "Icy Wind", "Moonblast", "Protect"],
                 "abilities": ["Magic Guard"]
             },
             {
@@ -237,6 +242,11 @@
                 "movepool": ["Heat Wave", "Protect", "Solar Beam", "Weather Ball"],
                 "abilities": ["Drought"],
                 "preferredTypes": ["Fire"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Heat Wave", "Overheat", "Solar Beam", "Weather Ball"],
+                "abilities": ["Drought"]
             }
         ]
     },
@@ -271,11 +281,6 @@
             {
                 "role": "Doubles Support",
                 "movepool": ["Pollen Puff", "Sludge Bomb", "Strength Sap", "Stun Spore"],
-                "abilities": ["Effect Spore"]
-            },
-            {
-                "role": "Doubles Bulky Setup",
-                "movepool": ["Leech Seed", "Pollen Puff", "Protect", "Sludge Bomb"],
                 "abilities": ["Effect Spore"]
             }
         ]
@@ -327,7 +332,7 @@
             },
             {
                 "role": "Choice Item user",
-                "movepool": ["Close Combat", "Flare Blitz", "Head Smash", "Rock Slide"],
+                "movepool": ["Extreme Speed", "Flare Blitz", "Head Smash", "Rock Slide"],
                 "abilities": ["Intimidate"]
             }
         ]
@@ -364,6 +369,11 @@
                 "role": "Doubles Bulky Attacker",
                 "movepool": ["Bullet Punch", "Dynamic Punch", "Knock Off", "Protect", "Stone Edge"],
                 "abilities": ["No Guard"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Close Combat", "Facade", "Knock Off", "Protect"],
+                "abilities": ["Guts"]
             }
         ]
     },
@@ -397,12 +407,12 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Heal Pulse", "Helping Hand", "Psychic", "Scald", "Trick Room"],
+                "movepool": ["Heal Pulse", "Helping Hand", "Muddy Water", "Psychic", "Scald", "Trick Room"],
                 "abilities": ["Regenerator"]
             },
             {
                 "role": "Doubles Wallbreaker",
-                "movepool": ["Fire Blast", "Hydro Pump", "Ice Beam", "Psychic", "Scald", "Trick Room"],
+                "movepool": ["Fire Blast", "Ice Beam", "Muddy Water", "Psychic", "Trick Room"],
                 "abilities": ["Regenerator"]
             }
         ]
@@ -412,13 +422,13 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Body Press", "Psychic", "Scald", "Slack Off", "Trick Room"],
+                "movepool": ["Body Press", "Muddy Water", "Psychic", "Scald", "Slack Off", "Trick Room"],
                 "abilities": ["Regenerator"]
             }
         ]
     },
     "slowbrogalar": {
-        "level": 52,
+        "level": 53,
         "sets": [
             {
                 "role": "Doubles Wallbreaker",
@@ -557,11 +567,11 @@
         ]
     },
     "tauros": {
-        "level": 53,
+        "level": 51,
         "sets": [
             {
-                "role": "Offensive Protect",
-                "movepool": ["Close Combat", "Double-Edge", "High Horsepower", "Protect", "Throat Chop"],
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Close Combat", "Double-Edge", "High Horsepower", "Rock Slide", "Throat Chop"],
                 "abilities": ["Intimidate"],
                 "preferredTypes": ["Dark"]
             }
@@ -571,7 +581,7 @@
         "level": 51,
         "sets": [
             {
-                "role": "Offensive Protect",
+                "role": "Doubles Wallbreaker",
                 "movepool": ["Close Combat", "Iron Head", "Protect", "Rock Slide", "Stone Edge", "Throat Chop"],
                 "abilities": ["Intimidate"],
                 "preferredTypes": ["Dark"]
@@ -585,15 +595,20 @@
                 "role": "Offensive Protect",
                 "movepool": ["Close Combat", "Flare Blitz", "Protect", "Will-O-Wisp"],
                 "abilities": ["Intimidate"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Close Combat", "Flare Blitz", "Rock Slide", "Wild Charge"],
+                "abilities": ["Intimidate"]
             }
         ]
     },
     "taurospaldeaaqua": {
-        "level": 49,
+        "level": 50,
         "sets": [
             {
-                "role": "Offensive Protect",
-                "movepool": ["Aqua Jet", "Close Combat", "Protect", "Wave Crash"],
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Aqua Jet", "Close Combat", "Megahorn", "Protect", "Wave Crash", "Wild Charge"],
                 "abilities": ["Intimidate"]
             }
         ]
@@ -648,12 +663,12 @@
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
-                "movepool": ["Icy Wind", "Protect", "Scald", "Wish"],
+                "movepool": ["Icy Wind", "Muddy Water", "Protect", "Scald", "Wish"],
                 "abilities": ["Water Absorb"]
             },
             {
                 "role": "Doubles Support",
-                "movepool": ["Helping Hand", "Icy Wind", "Protect", "Scald", "Yawn"],
+                "movepool": ["Helping Hand", "Icy Wind", "Muddy Water", "Protect", "Scald", "Yawn"],
                 "abilities": ["Water Absorb"]
             }
         ]
@@ -674,12 +689,12 @@
         ]
     },
     "flareon": {
-        "level": 57,
+        "level": 55,
         "sets": [
             {
-                "role": "Doubles Bulky Attacker",
-                "movepool": ["Flare Blitz", "Protect", "Superpower", "Will-O-Wisp"],
-                "abilities": ["Flash Fire"]
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Facade", "Flare Blitz", "Protect", "Superpower"],
+                "abilities": ["Guts"]
             }
         ]
     },
@@ -712,14 +727,18 @@
         "level": 53,
         "sets": [
             {
-                "role": "Doubles Support",
-                "movepool": ["Body Slam", "Encore", "Helping Hand", "High Horsepower", "Icy Wind", "Yawn"],
-                "abilities": ["Thick Fat"],
-                "preferredTypes": ["Ground"]
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Body Slam", "Encore", "Helping Hand", "High Horsepower", "Yawn"],
+                "abilities": ["Thick Fat"]
             },
             {
                 "role": "Doubles Bulky Setup",
                 "movepool": ["Body Slam", "Curse", "High Horsepower", "Protect"],
+                "abilities": ["Thick Fat"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Crunch", "Double-Edge", "Hammer Arm", "Heat Crash", "High Horsepower"],
                 "abilities": ["Thick Fat"]
             }
         ]
@@ -728,8 +747,8 @@
         "level": 52,
         "sets": [
             {
-                "role": "Offensive Protect",
-                "movepool": ["Draco Meteor", "Extreme Speed", "Fire Punch", "Protect", "Superpower"],
+                "role": "Choice Item user",
+                "movepool": ["Dragon Claw", "Extreme Speed", "Fire Punch", "Iron Head", "Superpower"],
                 "abilities": ["Inner Focus"],
                 "preferredTypes": ["Normal"]
             },
@@ -839,7 +858,7 @@
                 "abilities": ["Insomnia"]
             },
             {
-                "role": "Doubles Bulky Attacker",
+                "role": "Doubles Support",
                 "movepool": ["Megahorn", "Poison Jab", "Rage Powder", "Sticky Web"],
                 "abilities": ["Insomnia"]
             }
@@ -874,8 +893,8 @@
                 "abilities": ["Huge Power"]
             },
             {
-                "role": "Doubles Setup Sweeper",
-                "movepool": ["Aqua Jet", "Belly Drum", "Liquidation", "Play Rough"],
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Aqua Jet", "Ice Spinner", "Knock Off", "Liquidation", "Play Rough", "Superpower"],
                 "abilities": ["Huge Power"]
             }
         ]
@@ -931,12 +950,12 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Heal Pulse", "Helping Hand", "Psychic", "Scald", "Trick Room"],
+                "movepool": ["Heal Pulse", "Helping Hand", "Muddy Water", "Psychic", "Scald", "Trick Room"],
                 "abilities": ["Regenerator"]
             },
             {
                 "role": "Doubles Wallbreaker",
-                "movepool": ["Fire Blast", "Hydro Pump", "Ice Beam", "Psychic", "Scald", "Trick Room"],
+                "movepool": ["Fire Blast", "Ice Beam", "Muddy Water", "Psychic", "Trick Room"],
                 "abilities": ["Regenerator"]
             }
         ]
@@ -955,6 +974,11 @@
         "level": 55,
         "sets": [
             {
+                "role": "Choice Item user",
+                "movepool": ["Body Press", "Explosion", "Iron Head", "Lunge"],
+                "abilities": ["Sturdy"]
+            },
+            {
                 "role": "Doubles Bulky Setup",
                 "movepool": ["Body Press", "Iron Defense", "Iron Head", "Protect"],
                 "abilities": ["Sturdy"]
@@ -962,7 +986,7 @@
         ]
     },
     "steelix": {
-        "level": 53,
+        "level": 54,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -986,7 +1010,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Flip Turn", "Gunk Shot", "Icy Wind", "Taunt", "Thunder Wave", "Toxic Spikes"],
+                "movepool": ["Flip Turn", "Gunk Shot", "Icy Wind", "Taunt", "Toxic Spikes"],
                 "abilities": ["Intimidate"]
             }
         ]
@@ -1002,6 +1026,11 @@
             {
                 "role": "Doubles Setup Sweeper",
                 "movepool": ["Bug Bite", "Bullet Punch", "Close Combat", "Protect", "Swords Dance"],
+                "abilities": ["Technician"]
+            },
+            {
+                "role": "Choice Item user",
+                "movepool": ["Bug Bite", "Bullet Punch", "Close Combat", "U-turn"],
                 "abilities": ["Technician"]
             }
         ]
@@ -1022,12 +1051,17 @@
         ]
     },
     "heracross": {
-        "level": 52,
+        "level": 51,
         "sets": [
             {
                 "role": "Choice Item user",
                 "movepool": ["Close Combat", "Knock Off", "Megahorn", "Rock Slide"],
                 "abilities": ["Moxie"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Close Combat", "Facade", "Knock Off", "Protect"],
+                "abilities": ["Guts"]
             }
         ]
     },
@@ -1042,7 +1076,7 @@
         ]
     },
     "skarmory": {
-        "level": 52,
+        "level": 53,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -1173,7 +1207,7 @@
         ]
     },
     "swampert": {
-        "level": 51,
+        "level": 52,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -1273,7 +1307,7 @@
         ]
     },
     "aggron": {
-        "level": 55,
+        "level": 56,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
@@ -1297,7 +1331,7 @@
         "sets": [
             {
                 "role": "Choice Item user",
-                "movepool": ["Close Combat", "Ice Punch", "Poison Jab", "Trick", "Zen Headbutt"],
+                "movepool": ["Bullet Punch", "Close Combat", "Ice Punch", "Poison Jab", "Trick", "Zen Headbutt"],
                 "abilities": ["Pure Power"]
             },
             {
@@ -1328,6 +1362,11 @@
             {
                 "role": "Offensive Protect",
                 "movepool": ["Flamethrower", "Overheat", "Protect", "Thunder Wave", "Thunderbolt", "Volt Switch"],
+                "abilities": ["Lightning Rod"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Flamethrower", "Overheat", "Switcheroo", "Thunderbolt", "Volt Switch"],
                 "abilities": ["Lightning Rod"]
             }
         ]
@@ -1414,6 +1453,26 @@
             }
         ]
     },
+    "grumpig": {
+        "level": 56,
+        "sets": [
+            {
+                "role": "Doubles Setup Sweeper",
+                "movepool": ["Dazzling Gleam", "Earth Power", "Nasty Plot", "Protect", "Psychic"],
+                "abilities": ["Thick Fat"]
+            }
+        ]
+    },
+    "flygon": {
+        "level": 52,
+        "sets": [
+            {
+                "role": "Doubles Support",
+                "movepool": ["Breaking Swipe", "Earth Power", "Protect", "Tailwind"],
+                "abilities": ["Levitate"]
+            }
+        ]
+    },
     "altaria": {
         "level": 56,
         "sets": [
@@ -1436,6 +1495,26 @@
                 "role": "Doubles Support",
                 "movepool": ["Fire Blast", "Hyper Voice", "Protect", "Roost", "Tailwind", "Will-O-Wisp"],
                 "abilities": ["Natural Cure"]
+            }
+        ]
+    },
+    "zangoose": {
+        "level": 50,
+        "sets": [
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Close Combat", "Facade", "Fake Out", "Knock Off", "Protect"],
+                "abilities": ["Toxic Boost"]
+            }
+        ]
+    },
+    "seviper": {
+        "level": 60,
+        "sets": [
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Flamethrower", "Glare", "Gunk Shot", "Knock Off", "Power Whip", "Protect"],
+                "abilities": ["Shed Skin"]
             }
         ]
     },
@@ -1462,6 +1541,21 @@
                 "movepool": ["Body Slam", "Fire Blast", "Ice Beam", "Icy Wind", "Scald", "Thunder Wave", "Thunderbolt"],
                 "abilities": ["Forecast"],
                 "preferredTypes": ["Water"]
+            }
+        ]
+    },
+    "kecleon": {
+        "level": 60,
+        "sets": [
+            {
+                "role": "Doubles Support",
+                "movepool": ["Drain Punch", "Fake Out", "Knock Off", "Stealth Rock", "Trick Room"],
+                "abilities": ["Protean"]
+            },
+            {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Body Slam", "Drain Punch", "Fake Out", "Knock Off"],
+                "abilities": ["Protean"]
             }
         ]
     },
@@ -1506,7 +1600,7 @@
         ]
     },
     "absol": {
-        "level": 54,
+        "level": 55,
         "sets": [
             {
                 "role": "Doubles Wallbreaker",
@@ -1537,7 +1631,7 @@
         ]
     },
     "glalie": {
-        "level": 57,
+        "level": 58,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -1587,11 +1681,16 @@
         ]
     },
     "metagross": {
-        "level": 49,
+        "level": 50,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
                 "movepool": ["Bullet Punch", "Meteor Mash", "Protect", "Psychic Fangs", "Stomping Tantrum"],
+                "abilities": ["Clear Body"]
+            },
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Agility", "Meteor Mash", "Protect", "Psychic Fangs", "Stomping Tantrum"],
                 "abilities": ["Clear Body"]
             }
         ]
@@ -1603,6 +1702,111 @@
                 "role": "Doubles Bulky Attacker",
                 "movepool": ["Body Press", "Bullet Punch", "Iron Head", "Protect", "Psychic Fangs"],
                 "abilities": ["Clear Body"]
+            }
+        ]
+    },
+    "regirock": {
+        "level": 51,
+        "sets": [
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Body Press", "Curse", "Iron Defense", "Protect", "Rest", "Rock Slide", "Stone Edge"],
+                "abilities": ["Clear Body"]
+            },
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Body Press", "Iron Defense", "Rock Slide", "Stone Edge", "Thunder Wave"],
+                "abilities": ["Clear Body"]
+            }
+        ]
+    },
+    "regice": {
+        "level": 52,
+        "sets": [
+            {
+                "role": "Doubles Support",
+                "movepool": ["Ice Beam", "Icy Wind", "Protect", "Thunderbolt"],
+                "abilities": ["Clear Body"]
+            }
+        ]
+    },
+    "registeel": {
+        "level": 48,
+        "sets": [
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Body Press", "Iron Defense", "Iron Head", "Protect", "Thunder Wave"],
+                "abilities": ["Clear Body"]
+            }
+        ]
+    },
+    "latias": {
+        "level": 50,
+        "sets": [
+            {
+                "role": "Doubles Support",
+                "movepool": ["Draco Meteor", "Mist Ball", "Protect", "Recover", "Tailwind"],
+                "abilities": ["Levitate"]
+            },
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Calm Mind", "Dragon Pulse", "Mist Ball", "Protect"],
+                "abilities": ["Levitate"]
+            },
+            {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Draco Meteor", "Mist Ball", "Mystical Fire", "Protect", "Recover"],
+                "abilities": ["Levitate"]
+            }
+        ]
+    },
+    "latiasmega": {
+        "level": 49,
+        "sets": [
+            {
+                "role": "Doubles Support",
+                "movepool": ["Draco Meteor", "Mist Ball", "Protect", "Recover", "Tailwind"],
+                "abilities": ["Levitate"]
+            },
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Calm Mind", "Dragon Pulse", "Mist Ball", "Recover"],
+                "abilities": ["Levitate"]
+            },
+            {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Draco Meteor", "Mist Ball", "Mystical Fire", "Protect", "Recover"],
+                "abilities": ["Levitate"]
+            }
+        ]
+    },
+    "latios": {
+        "level": 49,
+        "sets": [
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Draco Meteor", "Luster Purge", "Mystical Fire", "Protect", "Tailwind"],
+                "abilities": ["Levitate"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Draco Meteor", "Luster Purge", "Mystical Fire", "Trick"],
+                "abilities": ["Levitate"]
+            }
+        ]
+    },
+    "latiosmega": {
+        "level": 48,
+        "sets": [
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Draco Meteor", "Luster Purge", "Mystical Fire", "Protect", "Tailwind"],
+                "abilities": ["Levitate"]
+            },
+            {
+                "role": "Doubles Setup Sweeper",
+                "movepool": ["Calm Mind", "Dragon Pulse", "Luster Purge", "Protect"],
+                "abilities": ["Levitate"]
             }
         ]
     },
@@ -1641,7 +1845,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Flash Cannon", "Hydro Pump", "Icy Wind", "Protect", "Yawn"],
+                "movepool": ["Flash Cannon", "Hydro Pump", "Icy Wind", "Knock Off", "Protect", "Yawn"],
                 "abilities": ["Competitive"]
             }
         ]
@@ -1699,6 +1903,16 @@
                 "role": "Choice Item user",
                 "movepool": ["Fire Punch", "Head Smash", "Rock Slide", "Superpower"],
                 "abilities": ["Sheer Force"]
+            },
+            {
+                "role": "Choice Item user",
+                "movepool": ["Fire Punch", "Head Smash", "Rock Slide", "Zen Headbutt"],
+                "abilities": ["Sheer Force"]
+            },
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Fire Punch", "Protect", "Rock Slide", "Zen Headbutt"],
+                "abilities": ["Sheer Force"]
             }
         ]
     },
@@ -1717,14 +1931,20 @@
         "level": 58,
         "sets": [
             {
-                "role": "Doubles Support",
-                "movepool": ["Encore", "Fake Out", "Thunder Wave", "U-turn"],
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Close Combat", "Mega Kick", "Switcheroo", "Triple Axel", "U-turn"],
                 "abilities": ["Limber"]
             },
             {
-                "role": "Choice Item user",
-                "movepool": ["Encore", "Fake Out", "Switcheroo", "Thunder Wave"],
-                "abilities": ["Klutz"]
+                "role": "Doubles Support",
+                "movepool": ["Encore", "Fake Out", "Mega Kick", "Thunder Wave"],
+                "abilities": ["Limber"],
+                "preferredTypes": ["Normal"]
+            },
+            {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Encore", "Facade", "Fake Out", "Switcheroo"],
+                "abilities": ["Cute Charm"]
             }
         ]
     },
@@ -1795,6 +2015,11 @@
                 "role": "Offensive Protect",
                 "movepool": ["Close Combat", "Extreme Speed", "Meteor Mash", "Protect"],
                 "abilities": ["Inner Focus"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Bullet Punch", "Close Combat", "Extreme Speed", "Meteor Mash"],
+                "abilities": ["Inner Focus"]
             }
         ]
     },
@@ -1858,7 +2083,7 @@
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
-                "movepool": ["Aurora Veil", "Blizzard", "Ice Shard", "Protect", "Wood Hammer"],
+                "movepool": ["Blizzard", "Earth Power", "Ice Shard", "Protect", "Wood Hammer"],
                 "abilities": ["Snow Warning"]
             }
         ]
@@ -1875,15 +2100,25 @@
                 "role": "Doubles Fast Attacker",
                 "movepool": ["Fake Out", "Knock Off", "Protect", "Triple Axel"],
                 "abilities": ["Pickpocket"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Ice Shard", "Knock Off", "Low Kick", "Triple Axel"],
+                "abilities": ["Pickpocket"]
             }
         ]
     },
     "rhyperior": {
-        "level": 53,
+        "level": 51,
         "sets": [
             {
-                "role": "Offensive Protect",
+                "role": "Doubles Bulky Setup",
                 "movepool": ["High Horsepower", "Protect", "Rock Polish", "Rock Slide"],
+                "abilities": ["Solid Rock"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Heat Crash", "High Horsepower", "Ice Punch", "Megahorn", "Rock Slide"],
                 "abilities": ["Solid Rock"]
             }
         ]
@@ -1893,7 +2128,7 @@
         "sets": [
             {
                 "role": "Doubles Setup Sweeper",
-                "movepool": ["Double-Edge", "Knock Off", "Leaf Blade", "Protect", "Swords Dance", "Synthesis"],
+                "movepool": ["Double-Edge", "Knock Off", "Leaf Blade", "Play Rough", "Protect", "Swords Dance", "Synthesis"],
                 "abilities": ["Chlorophyll"],
                 "preferredTypes": ["Dark"]
             }
@@ -1915,17 +2150,12 @@
         ]
     },
     "gliscor": {
-        "level": 52,
+        "level": 51,
         "sets": [
             {
-                "role": "Doubles Support",
-                "movepool": ["Dual Wingbeat", "High Horsepower", "Knock Off", "Tailwind", "Toxic Spikes"],
-                "abilities": ["Hyper Cutter"]
-            },
-            {
                 "role": "Offensive Protect",
-                "movepool": ["Dual Wingbeat", "High Horsepower", "Knock Off", "Protect", "Swords Dance", "Tailwind"],
-                "abilities": ["Hyper Cutter"]
+                "movepool": ["Dual Wingbeat", "High Horsepower", "Protect", "Swords Dance", "Tailwind", "Toxic", "Toxic Spikes"],
+                "abilities": ["Poison Heal"]
             }
         ]
     },
@@ -1939,8 +2169,28 @@
             }
         ]
     },
+    "porygonz": {
+        "level": 52,
+        "sets": [
+            {
+                "role": "Choice Item user",
+                "movepool": ["Dark Pulse", "Tri Attack", "Trick", "Volt Switch"],
+                "abilities": ["Adaptability"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Dark Pulse", "Tri Attack", "Trick", "Volt Switch"],
+                "abilities": ["Adaptability"]
+            },
+            {
+                "role": "Doubles Setup Sweeper",
+                "movepool": ["Nasty Plot", "Protect", "Shadow Ball", "Tri Attack"],
+                "abilities": ["Adaptability"]
+            }
+        ]
+    },
     "gallade": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Choice Item user",
@@ -2049,6 +2299,41 @@
             }
         ]
     },
+    "heatran": {
+        "level": 48,
+        "sets": [
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Earth Power", "Flash Cannon", "Heat Wave", "Heavy Slam", "Protect"],
+                "abilities": ["Flash Fire"]
+            },
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Earth Power", "Heat Wave", "Protect", "Substitute"],
+                "abilities": ["Flash Fire"]
+            }
+        ]
+    },
+    "heatranmega": {
+        "level": 46,
+        "sets": [
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Earth Power", "Flash Cannon", "Heat Wave", "Heavy Slam", "Protect"],
+                "abilities": ["Flash Fire"]
+            }
+        ]
+    },
+    "regigigas": {
+        "level": 53,
+        "sets": [
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Body Slam", "Icy Wind", "Knock Off", "Protect", "Substitute", "Thunder Wave"],
+                "abilities": ["Slow Start"]
+            }
+        ]
+    },
     "serperior": {
         "level": 50,
         "sets": [
@@ -2089,13 +2374,13 @@
                 "abilities": ["Torrent"]
             },
             {
-                "role": "Choice Item user",
-                "movepool": ["Flip Turn", "Grass Knot", "Hydro Pump", "Ice Beam", "Knock Off", "Megahorn"],
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Aqua Jet", "Flip Turn", "Hydro Pump", "Ice Beam", "Knock Off", "Megahorn"],
                 "abilities": ["Torrent"]
             },
             {
                 "role": "Offensive Protect",
-                "movepool": ["Aqua Jet", "Flip Turn", "Grass Knot", "Hydro Pump", "Ice Beam", "Knock Off", "Megahorn", "Protect"],
+                "movepool": ["Aqua Jet", "Flip Turn", "Hydro Pump", "Ice Beam", "Knock Off", "Megahorn", "Protect"],
                 "abilities": ["Torrent"]
             }
         ]
@@ -2109,8 +2394,13 @@
                 "abilities": ["Sharpness"]
             },
             {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Ceaseless Edge", "Flip Turn", "Razor Shell", "Sucker Punch"],
+                "abilities": ["Sharpness"]
+            },
+            {
                 "role": "Choice Item user",
-                "movepool": ["Ceaseless Edge", "Flip Turn", "Razor Shell", "Sacred Sword"],
+                "movepool": ["Ceaseless Edge", "Flip Turn", "Razor Shell", "Sacred Sword", "Sucker Punch"],
                 "abilities": ["Sharpness"]
             }
         ]
@@ -2204,6 +2494,11 @@
         "level": 52,
         "sets": [
             {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["High Horsepower", "Iron Head", "Rapid Spin", "Rock Slide"],
+                "abilities": ["Mold Breaker", "Sand Rush"]
+            },
+            {
                 "role": "Offensive Protect",
                 "movepool": ["High Horsepower", "Iron Head", "Protect", "Rock Slide", "Swords Dance"],
                 "abilities": ["Mold Breaker", "Sand Rush"]
@@ -2211,7 +2506,7 @@
         ]
     },
     "excadrillmega": {
-        "level": 48,
+        "level": 49,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -2221,7 +2516,7 @@
         ]
     },
     "audino": {
-        "level": 60,
+        "level": 61,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -2251,7 +2546,7 @@
         ]
     },
     "conkeldurr": {
-        "level": 52,
+        "level": 50,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -2259,10 +2554,9 @@
                 "abilities": ["Iron Fist"]
             },
             {
-                "role": "Doubles Bulky Attacker",
-                "movepool": ["Drain Punch", "Knock Off", "Mach Punch", "Protect"],
-                "abilities": ["Iron Fist"],
-                "preferredTypes": ["Fighting"]
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Close Combat", "Knock Off", "Mach Punch", "Protect"],
+                "abilities": ["Guts"]
             }
         ]
     },
@@ -2342,7 +2636,7 @@
         ]
     },
     "cofagrigus": {
-        "level": 53,
+        "level": 52,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -2376,7 +2670,13 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Focus Blast", "Night Daze", "Protect", "Psychic", "Sludge Bomb", "Snarl"],
+                "movepool": ["Focus Blast", "Nasty Plot", "Night Daze", "Protect", "Psychic", "Sludge Bomb", "Snarl"],
+                "abilities": ["Illusion"],
+                "preferredTypes": ["Poison"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Focus Blast", "Night Daze", "Protect", "Sludge Bomb", "Snarl"],
                 "abilities": ["Illusion"],
                 "preferredTypes": ["Poison"]
             }
@@ -2386,8 +2686,13 @@
         "level": 49,
         "sets": [
             {
-                "role": "Offensive Protect",
-                "movepool": ["Bitter Malice", "Flamethrower", "Focus Blast", "Hyper Voice", "Nasty Plot", "Protect", "Will-O-Wisp"],
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Bitter Malice", "Flamethrower", "Focus Blast", "Hyper Voice", "Nasty Plot", "Protect"],
+                "abilities": ["Illusion"]
+            },
+            {
+                "role": "Doubles Fast Attacker",
+                "movepool": ["Bitter Malice", "Hyper Voice", "Icy Wind", "Protect"],
                 "abilities": ["Illusion"]
             }
         ]
@@ -2404,7 +2709,7 @@
         ]
     },
     "vanilluxe": {
-        "level": 48,
+        "level": 47,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -2423,17 +2728,17 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Acrobatics", "Encore", "Nuzzle", "Protect", "Taunt", "Thunderbolt"],
+                "movepool": ["Acrobatics", "Encore", "Nuzzle", "Protect", "Tailwind", "Thunderbolt"],
                 "abilities": ["Motor Drive"]
             }
         ]
     },
     "eelektross": {
-        "level": 54,
+        "level": 53,
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Close Combat", "Electroweb", "Flamethrower", "Giga Drain", "Knock Off", "Thunderbolt", "U-turn"],
+                "movepool": ["Close Combat", "Electroweb", "Flamethrower", "Knock Off", "Muddy Water", "Thunderbolt", "U-turn"],
                 "abilities": ["Levitate"]
             }
         ]
@@ -2450,7 +2755,7 @@
         ]
     },
     "chandelure": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Choice Item user",
@@ -2481,6 +2786,16 @@
                 "role": "Offensive Protect",
                 "movepool": ["Aqua Jet", "Close Combat", "Icicle Crash", "Protect"],
                 "abilities": ["Slush Rush", "Swift Swim"]
+            }
+        ]
+    },
+    "cryogonal": {
+        "level": 55,
+        "sets": [
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Flash Cannon", "Freeze-Dry", "Icy Wind", "Recover"],
+                "abilities": ["Levitate"]
             }
         ]
     },
@@ -2530,7 +2845,7 @@
             {
                 "role": "Doubles Wallbreaker",
                 "movepool": ["Close Combat", "Headlong Rush", "Poltergeist", "Protect"],
-                "abilities": ["Iron Fist"]
+                "abilities": ["No Guard"]
             }
         ]
     },
@@ -2538,8 +2853,13 @@
         "level": 51,
         "sets": [
             {
+                "role": "Offensive Protect",
+                "movepool": ["Dark Pulse", "Draco Meteor", "Protect", "Tailwind"],
+                "abilities": ["Levitate"]
+            },
+            {
                 "role": "Doubles Wallbreaker",
-                "movepool": ["Dark Pulse", "Draco Meteor", "Heat Wave", "Protect", "Snarl", "Tailwind"],
+                "movepool": ["Dark Pulse", "Draco Meteor", "Flash Cannon", "Heat Wave", "Protect", "Snarl"],
                 "abilities": ["Levitate"]
             },
             {
@@ -2550,7 +2870,7 @@
         ]
     },
     "volcarona": {
-        "level": 48,
+        "level": 47,
         "sets": [
             {
                 "role": "Doubles Setup Sweeper",
@@ -2561,6 +2881,56 @@
                 "role": "Doubles Support",
                 "movepool": ["Heat Wave", "Rage Powder", "Struggle Bug", "Tailwind"],
                 "abilities": ["Flame Body"]
+            }
+        ]
+    },
+    "cobalion": {
+        "level": 49,
+        "sets": [
+            {
+                "role": "Doubles Support",
+                "movepool": ["Body Press", "Coaching", "Iron Head", "Stealth Rock", "Thunder Wave", "Volt Switch"],
+                "abilities": ["Justified"]
+            },
+            {
+                "role": "Doubles Bulky Setup",
+                "movepool": ["Body Press", "Heavy Slam", "Iron Defense", "Protect"],
+                "abilities": ["Justified"]
+            }
+        ]
+    },
+    "terrakion": {
+        "level": 48,
+        "sets": [
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Close Combat", "Head Smash", "High Horsepower", "Rock Slide"],
+                "abilities": ["Justified"]
+            },
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Close Combat", "Protect", "Rock Slide", "Stone Edge"],
+                "abilities": ["Justified"]
+            }
+        ]
+    },
+    "virizion": {
+        "level": 53,
+        "sets": [
+            {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Close Combat", "Coaching", "Leaf Storm", "Protect", "Stone Edge"],
+                "abilities": ["Justified"]
+            },
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Close Combat", "Leaf Storm", "Protect", "Stone Edge"],
+                "abilities": ["Justified"]
+            },
+            {
+                "role": "Doubles Setup Sweeper",
+                "movepool": ["Close Combat", "Horn Leech", "Protect", "Stone Edge", "Swords Dance"],
+                "abilities": ["Justified"]
             }
         ]
     },
@@ -2595,7 +2965,7 @@
         ]
     },
     "delphox": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Doubles Setup Sweeper",
@@ -2614,18 +2984,13 @@
             }
         ]
     },
-    "greninja": {
-        "level": 52,
+    "greninjabond": {
+        "level": 51,
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Dark Pulse", "Gunk Shot", "Hydro Pump", "Protect", "Taunt"],
-                "abilities": ["Torrent"]
-            },
-            {
-                "role": "Doubles Wallbreaker",
-                "movepool": ["Grass Knot", "Gunk Shot", "Hydro Pump", "Ice Beam", "Protect", "U-turn"],
-                "abilities": ["Protean"]
+                "movepool": ["Dark Pulse", "Gunk Shot", "Hydro Pump", "Ice Beam", "Protect"],
+                "abilities": ["Battle Bond"]
             }
         ]
     },
@@ -2635,7 +3000,7 @@
             {
                 "role": "Doubles Wallbreaker",
                 "movepool": ["Dark Pulse", "Gunk Shot", "Hydro Pump", "Protect"],
-                "abilities": ["Protean"]
+                "abilities": ["Battle Bond"]
             }
         ]
     },
@@ -2644,7 +3009,7 @@
         "sets": [
             {
                 "role": "Choice Item user",
-                "movepool": ["Body Slam", "Foul Play", "High Horsepower", "U-turn"],
+                "movepool": ["Body Slam", "Foul Play", "High Horsepower", "Quick Attack", "U-turn"],
                 "abilities": ["Huge Power"]
             },
             {
@@ -2708,6 +3073,11 @@
                 "abilities": ["Flower Veil"]
             },
             {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Dazzling Gleam", "Light of Ruin", "Moonblast", "Trick"],
+                "abilities": ["Flower Veil"]
+            },
+            {
                 "role": "Offensive Protect",
                 "movepool": ["Dazzling Gleam", "Light of Ruin", "Moonblast", "Protect"],
                 "abilities": ["Flower Veil"],
@@ -2741,7 +3111,7 @@
         ]
     },
     "gogoat": {
-        "level": 56,
+        "level": 57,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -2760,13 +3130,12 @@
         "sets": [
             {
                 "role": "Choice Item user",
-                "movepool": ["Drain Punch", "Gunk Shot", "Headlong Rush", "Knock Off", "Parting Shot"],
-                "abilities": ["Iron Fist"],
-                "preferredTypes": ["Ground"]
+                "movepool": ["Bullet Punch", "Drain Punch", "Headlong Rush", "Knock Off"],
+                "abilities": ["Iron Fist"]
             },
             {
                 "role": "Offensive Protect",
-                "movepool": ["Close Combat", "Knock Off", "Parting Shot", "Protect"],
+                "movepool": ["Bullet Punch", "Close Combat", "Knock Off", "Parting Shot", "Protect"],
                 "abilities": ["Scrappy"]
             }
         ]
@@ -2796,17 +3165,6 @@
             }
         ]
     },
-    "meowsticmmega": {
-        "level": 50,
-        "sets": [
-            {
-                "role": "Offensive Protect",
-                "movepool": ["Alluring Voice", "Dark Pulse", "Nasty Plot", "Protect", "Psychic", "Thunderbolt"],
-                "abilities": ["Infiltrator"],
-                "preferredTypes": ["Fairy"]
-            }
-        ]
-    },
     "meowsticf": {
         "level": 55,
         "sets": [
@@ -2814,6 +3172,17 @@
                 "role": "Offensive Protect",
                 "movepool": ["Alluring Voice", "Dark Pulse", "Protect", "Psychic", "Thunderbolt"],
                 "abilities": ["Competitive"],
+                "preferredTypes": ["Fairy"]
+            }
+        ]
+    },
+    "meowsticmmega": {
+        "level": 50,
+        "sets": [
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Alluring Voice", "Dark Pulse", "Nasty Plot", "Protect", "Psychic", "Thunderbolt"],
+                "abilities": ["Infiltrator"],
                 "preferredTypes": ["Fairy"]
             }
         ]
@@ -2897,7 +3266,7 @@
         ]
     },
     "barbaraclemega": {
-        "level": 49,
+        "level": 50,
         "sets": [
             {
                 "role": "Doubles Setup Sweeper",
@@ -2932,16 +3301,11 @@
         ]
     },
     "clawitzer": {
-        "level": 53,
+        "level": 52,
         "sets": [
             {
-                "role": "Choice Item user",
+                "role": "Doubles Wallbreaker",
                 "movepool": ["Aura Sphere", "Dark Pulse", "Dragon Pulse", "Muddy Water", "U-turn"],
-                "abilities": ["Mega Launcher"]
-            },
-            {
-                "role": "Offensive Protect",
-                "movepool": ["Aura Sphere", "Dark Pulse", "Dragon Pulse", "Muddy Water", "Protect"],
                 "abilities": ["Mega Launcher"]
             },
             {
@@ -3063,8 +3427,9 @@
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
-                "movepool": ["Draco Meteor", "Fire Blast", "Heavy Slam", "Protect"],
-                "abilities": ["Sap Sipper"]
+                "movepool": ["Draco Meteor", "Fire Blast", "Heavy Slam", "Hydro Pump", "Protect", "Thunderbolt"],
+                "abilities": ["Sap Sipper"],
+                "preferredTypes": ["Fire"]
             },
             {
                 "role": "Doubles Bulky Setup",
@@ -3094,7 +3459,7 @@
         ]
     },
     "gourgeist": {
-        "level": 55,
+        "level": 56,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -3124,7 +3489,7 @@
         ]
     },
     "gourgeistsuper": {
-        "level": 55,
+        "level": 56,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -3154,7 +3519,7 @@
         ]
     },
     "noivern": {
-        "level": 53,
+        "level": 52,
         "sets": [
             {
                 "role": "Doubles Wallbreaker",
@@ -3164,7 +3529,7 @@
         ]
     },
     "decidueye": {
-        "level": 55,
+        "level": 54,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -3197,7 +3562,7 @@
         "level": 48,
         "sets": [
             {
-                "role": "Choice Item user",
+                "role": "Doubles Wallbreaker",
                 "movepool": ["Flip Turn", "Hydro Pump", "Hyper Voice", "Moonblast"],
                 "abilities": ["Liquid Voice"]
             },
@@ -3249,7 +3614,7 @@
         ]
     },
     "lycanroc": {
-        "level": 54,
+        "level": 53,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -3401,6 +3766,11 @@
                 "role": "Doubles Bulky Attacker",
                 "movepool": ["Draco Meteor", "Glare", "Hyper Voice", "Roost"],
                 "abilities": ["Berserk"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Draco Meteor", "Dragon Pulse", "Fire Blast", "Hyper Voice"],
+                "abilities": ["Sap Sipper"]
             }
         ]
     },
@@ -3443,16 +3813,14 @@
         "level": 50,
         "sets": [
             {
-                "role": "Doubles Wallbreaker",
+                "role": "Doubles Bulky Attacker",
                 "movepool": ["Fake Out", "Grassy Glide", "High Horsepower", "Wood Hammer"],
-                "abilities": ["Grassy Surge"],
-                "preferredTypes": ["Grass"]
+                "abilities": ["Grassy Surge"]
             },
             {
-                "role": "Doubles Wallbreaker",
+                "role": "Doubles Bulky Attacker",
                 "movepool": ["Fake Out", "Grassy Glide", "U-turn", "Wood Hammer"],
-                "abilities": ["Grassy Surge"],
-                "preferredTypes": ["Grass"]
+                "abilities": ["Grassy Surge"]
             }
         ]
     },
@@ -3470,21 +3838,20 @@
                 "movepool": ["High Jump Kick", "Protect", "Pyro Ball", "Sucker Punch", "U-turn"],
                 "abilities": ["Blaze"],
                 "preferredTypes": ["Fighting"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Gunk Shot", "High Jump Kick", "Pyro Ball", "U-turn"],
+                "abilities": ["Libero"]
             }
         ]
     },
     "inteleon": {
-        "level": 49,
+        "level": 48,
         "sets": [
             {
-                "role": "Offensive Protect",
-                "movepool": ["Hydro Pump", "Ice Beam", "Muddy Water", "Protect", "Scald"],
-                "abilities": ["Torrent"],
-                "preferredTypes": ["Water"]
-            },
-            {
-                "role": "Doubles Fast Attacker",
-                "movepool": ["Hydro Pump", "Icy Wind", "Muddy Water", "Protect", "Scald"],
+                "role": "Choice Item user",
+                "movepool": ["Hydro Pump", "Ice Beam", "Muddy Water", "Snipe Shot"],
                 "abilities": ["Torrent"]
             }
         ]
@@ -3505,7 +3872,7 @@
         ]
     },
     "thievul": {
-        "level": 57,
+        "level": 58,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -3555,7 +3922,7 @@
         ]
     },
     "toxtricity": {
-        "level": 51,
+        "level": 50,
         "sets": [
             {
                 "role": "Choice Item user",
@@ -3575,7 +3942,7 @@
         ]
     },
     "grapploct": {
-        "level": 53,
+        "level": 52,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -3622,6 +3989,11 @@
                 "role": "Doubles Support",
                 "movepool": ["Close Combat", "Fake Out", "Helping Hand", "Iron Head", "Knock Off", "Protect", "U-turn"],
                 "abilities": ["Tough Claws"]
+            },
+            {
+                "role": "Choice Item user",
+                "movepool": ["Close Combat", "Iron Head", "Knock Off", "U-turn"],
+                "abilities": ["Tough Claws"]
             }
         ]
     },
@@ -3636,7 +4008,7 @@
         ]
     },
     "mrrime": {
-        "level": 56,
+        "level": 55,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -3711,7 +4083,7 @@
         ]
     },
     "indeedee": {
-        "level": 49,
+        "level": 48,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -3720,6 +4092,11 @@
             },
             {
                 "role": "Choice Item user",
+                "movepool": ["Expanding Force", "Hyper Voice", "Mystical Fire", "Trick"],
+                "abilities": ["Psychic Surge"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
                 "movepool": ["Expanding Force", "Hyper Voice", "Mystical Fire", "Trick"],
                 "abilities": ["Psychic Surge"]
             }
@@ -3762,6 +4139,37 @@
                 "role": "Offensive Protect",
                 "movepool": ["Dragon Darts", "Fire Blast", "Protect", "Shadow Ball"],
                 "abilities": ["Clear Body"]
+            },
+            {
+                "role": "Choice Item user",
+                "movepool": ["Dragon Claw", "Dragon Darts", "Phantom Force", "U-turn"],
+                "abilities": ["Clear Body"]
+            }
+        ]
+    },
+    "regieleki": {
+        "level": 49,
+        "sets": [
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Electroweb", "Protect", "Thunderbolt", "Volt Switch"],
+                "abilities": ["Transistor"],
+                "preferredTypes": ["Electric"]
+            }
+        ]
+    },
+    "regidrago": {
+        "level": 46,
+        "sets": [
+            {
+                "role": "Choice Item user",
+                "movepool": ["Draco Meteor", "Dragon Claw", "Dragon Energy", "Earth Power"],
+                "abilities": ["Dragon's Maw"]
+            },
+            {
+                "role": "Choice Item user",
+                "movepool": ["Breaking Swipe", "Draco Meteor", "Dragon Energy", "Earth Power"],
+                "abilities": ["Dragon's Maw"]
             }
         ]
     },
@@ -3769,7 +4177,7 @@
         "level": 54,
         "sets": [
             {
-                "role": "Doubles Support",
+                "role": "Doubles Bulky Attacker",
                 "movepool": ["Body Slam", "Earth Power", "Megahorn", "Psyshield Bash", "Thunder Wave"],
                 "abilities": ["Intimidate"]
             },
@@ -3785,7 +4193,7 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Close Combat", "Protect", "Stone Axe", "Tailwind", "U-turn", "X-Scissor"],
+                "movepool": ["Close Combat", "Protect", "Stone Axe", "Tailwind", "X-Scissor"],
                 "abilities": ["Sharpness"]
             },
             {
@@ -3827,6 +4235,11 @@
                 "role": "Doubles Fast Attacker",
                 "movepool": ["Close Combat", "Dire Claw", "Fake Out", "Protect", "U-turn"],
                 "abilities": ["Poison Touch"]
+            },
+            {
+                "role": "Choice Item user",
+                "movepool": ["Close Combat", "Dire Claw", "Throat Chop", "U-turn"],
+                "abilities": ["Poison Touch"]
             }
         ]
     },
@@ -3861,7 +4274,7 @@
         ]
     },
     "skeledirge": {
-        "level": 49,
+        "level": 50,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -3896,7 +4309,7 @@
         ]
     },
     "maushold": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Doubles Setup Sweeper",
@@ -3946,15 +4359,15 @@
         ]
     },
     "armarouge": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
-                "role": "Choice Item user",
+                "role": "Doubles Wallbreaker",
                 "movepool": ["Armor Cannon", "Energy Ball", "Heat Wave", "Psychic"],
                 "abilities": ["Flash Fire"]
             },
             {
-                "role": "Doubles Wallbreaker",
+                "role": "Doubles Setup Sweeper",
                 "movepool": ["Heat Wave", "Protect", "Psychic", "Trick Room"],
                 "abilities": ["Flash Fire"]
             },
@@ -3966,7 +4379,7 @@
         ]
     },
     "ceruledge": {
-        "level": 48,
+        "level": 49,
         "sets": [
             {
                 "role": "Doubles Setup Sweeper",
@@ -3976,7 +4389,7 @@
         ]
     },
     "bellibolt": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -3986,13 +4399,27 @@
         ]
     },
     "mabosstiff": {
-        "level": 53,
+        "level": 52,
         "sets": [
             {
-                "role": "Offensive Protect",
-                "movepool": ["Crunch", "Play Rough", "Protect", "Psychic Fangs", "Wild Charge"],
-                "abilities": ["Intimidate"],
-                "preferredTypes": ["Fairy"]
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Crunch", "Play Rough", "Psychic Fangs", "Wild Charge"],
+                "abilities": ["Intimidate"]
+            }
+        ]
+    },
+    "grafaiai": {
+        "level": 55,
+        "sets": [
+            {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Encore", "Gunk Shot", "Knock Off", "Parting Shot", "Protect", "Taunt"],
+                "abilities": ["Prankster"]
+            },
+            {
+                "role": "Doubles Support",
+                "movepool": ["Gunk Shot", "Knock Off", "Super Fang", "U-turn"],
+                "abilities": ["Poison Touch"]
             }
         ]
     },
@@ -4001,7 +4428,7 @@
         "sets": [
             {
                 "role": "Choice Item user",
-                "movepool": ["Burning Jealousy", "Energy Ball", "Flare Blitz", "Leaf Storm"],
+                "movepool": ["Burning Jealousy", "Energy Ball", "Fire Blast", "Leaf Storm"],
                 "abilities": ["Chlorophyll"]
             },
             {
@@ -4050,6 +4477,11 @@
                 "movepool": ["Flip Turn", "Jet Punch", "Protect", "Wave Crash"],
                 "abilities": ["Zero to Hero"],
                 "preferredTypes": ["Water"]
+            },
+            {
+                "role": "Choice Item user",
+                "movepool": ["Close Combat", "Flip Turn", "Jet Punch", "Wave Crash"],
+                "abilities": ["Zero to Hero"]
             }
         ]
     },
@@ -4103,6 +4535,61 @@
             }
         ]
     },
+    "flamigo": {
+        "level": 53,
+        "sets": [
+            {
+                "role": "Choice Item user",
+                "movepool": ["Brave Bird", "Close Combat", "Throat Chop", "U-turn"],
+                "abilities": ["Scrappy"]
+            },
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Brave Bird", "Close Combat", "Protect", "Tailwind"],
+                "abilities": ["Scrappy"]
+            }
+        ]
+    },
+    "dondozo": {
+        "level": 53,
+        "sets": [
+            {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Avalanche", "Body Press", "Heavy Slam", "Wave Crash"],
+                "abilities": ["Unaware"]
+            }
+        ]
+    },
+    "tatsugiri": {
+        "level": 52,
+        "sets": [
+            {
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Draco Meteor", "Icy Wind", "Muddy Water", "Rapid Spin"],
+                "abilities": ["Storm Drain"]
+            },
+            {
+                "role": "Doubles Setup Sweeper",
+                "movepool": ["Draco Meteor", "Muddy Water", "Nasty Plot", "Protect"],
+                "abilities": ["Storm Drain"]
+            },
+            {
+                "role": "Choice Item user",
+                "movepool": ["Draco Meteor", "Hydro Pump", "Icy Wind", "Muddy Water"],
+                "abilities": ["Storm Drain"]
+            }
+        ]
+    },
+    "tatsugiricurlymega": {
+        "level": 47,
+        "sets": [
+            {
+                "role": "Offensive Protect",
+                "movepool": ["Draco Meteor", "Icy Wind", "Muddy Water", "Nasty Plot", "Protect"],
+                "abilities": ["Storm Drain"]
+            }
+        ]
+    },
     "annihilape": {
         "level": 48,
         "sets": [
@@ -4152,6 +4639,11 @@
         "level": 49,
         "sets": [
             {
+                "role": "Choice Item user",
+                "movepool": ["Glaive Rush", "High Horsepower", "Ice Shard", "Icicle Crash"],
+                "abilities": ["Thermal Exchange"]
+            },
+            {
                 "role": "Offensive Protect",
                 "movepool": ["Glaive Rush", "High Horsepower", "Ice Shard", "Icicle Crash", "Protect"],
                 "abilities": ["Thermal Exchange"]
@@ -4199,7 +4691,7 @@
         ]
     },
     "archaludon": {
-        "level": 49,
+        "level": 48,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -4207,8 +4699,13 @@
                 "abilities": ["Stamina"]
             },
             {
-                "role": "Doubles Support",
-                "movepool": ["Breaking Swipe", "Draco Meteor", "Flash Cannon", "Snarl", "Thunder Wave"],
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Aura Sphere", "Breaking Swipe", "Draco Meteor", "Flash Cannon", "Snarl", "Thunder Wave"],
+                "abilities": ["Stamina"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Aura Sphere", "Draco Meteor", "Dragon Pulse", "Flash Cannon"],
                 "abilities": ["Stamina"]
             }
         ]
@@ -4218,12 +4715,17 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Draco Meteor", "Earth Power", "Fickle Beam", "Leaf Storm", "Protect"],
+                "movepool": ["Earth Power", "Fickle Beam", "Giga Drain", "Leaf Storm", "Protect"],
                 "abilities": ["Regenerator"]
             },
             {
-                "role": "Doubles Bulky Setup",
-                "movepool": ["Earth Power", "Fickle Beam", "Giga Drain", "Leaf Storm", "Pollen Puff", "Protect"],
+                "role": "Doubles Bulky Attacker",
+                "movepool": ["Earth Power", "Fickle Beam", "Giga Drain", "Leaf Storm", "Pollen Puff"],
+                "abilities": ["Regenerator"]
+            },
+            {
+                "role": "Doubles Wallbreaker",
+                "movepool": ["Draco Meteor", "Earth Power", "Giga Drain", "Leaf Storm"],
                 "abilities": ["Regenerator"]
             }
         ]

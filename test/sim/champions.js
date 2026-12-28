@@ -45,6 +45,75 @@ describe('Champions abilities', () => {
 		});
 	});
 
+	describe('Commander', () => {
+		it(`should redirect attacks from Tatsugiri to Dondozo`, () => {
+			battle = createChampionsBattle({ gameType: 'doubles' }, [[
+				{ species: 'Dragapult', moves: ['dragondarts'] },
+				{ species: 'Duraludon', ability: 'stalwart', moves: ['tackle'] },
+			], [
+				{ species: 'Tatsugiri', ability: 'commander', moves: ['sleeptalk'] },
+				{ species: 'Dondozo', moves: ['sleeptalk'] },
+			]]);
+
+			battle.makeChoices('move dragondarts 1, move tackle 1', 'auto');
+			const [tatsugiri, dondozo] = battle.p2.active;
+			assert.fullHP(tatsugiri);
+			assert.equal(dondozo.timesAttacked, 3);
+		});
+
+		it(`should make Dondozo's attacks fail when targeting its own Tatsugiri`, () => {
+			battle = createChampionsBattle({ gameType: 'doubles' }, [[
+				{ species: 'Dondozo', moves: ['wavecrash'] },
+				{ species: 'Tatsugiri', ability: 'commander', moves: ['sleeptalk'] },
+			], [
+				{ species: 'Wobbuffet', moves: ['sleeptalk'] },
+				{ species: 'Wynaut', moves: ['sleeptalk'] },
+			]]);
+			const tatsugiri = battle.p1.active[1];
+			assert(tatsugiri.volatiles['commanding']);
+			battle.makeChoices('move wavecrash -2, pass', 'auto');
+
+			assert.log(battle, '|-fail|p1a: Dondozo');
+			assert.false.log(battle, '|-miss|p1a: Dondozo');
+			assert.fullHP(tatsugiri);
+		});
+
+		it(`should make Dondozo take full damage from spread moves while Tatsugiri is commanding`, () => {
+			battle = createChampionsBattle({ gameType: 'doubles' }, [[
+				{ species: 'Clefable', moves: ['dazzlinggleam'] },
+				{ species: 'Wynaut', moves: ['sleeptalk'] },
+			], [
+				{ species: 'Tatsugiri', ability: 'commander', moves: ['sleeptalk'] },
+				{ species: 'Dondozo', ability: 'shellarmor', moves: ['sleeptalk'] },
+			]]);
+			const [tatsugiri, dondozo] = battle.p2.active;
+			assert(tatsugiri.volatiles['commanding']);
+			battle.makeChoices();
+
+			assert.fullHP(tatsugiri);
+			assert.bounded(dondozo.maxhp - dondozo.hp, [31, 37]);
+		});
+
+		it(`should let Dondozo deal full damage with spread moves against a lone foe while Tatsugiri is commanding`, () => {
+			battle = createChampionsBattle({ gameType: 'doubles' }, [[
+				{ species: 'Dondozo', moves: ['surf'] },
+				{ species: 'Tatsugiri', ability: 'commander', moves: ['sleeptalk'] },
+			], [
+				{ species: 'Wobbuffet', ability: 'shellarmor', moves: ['sleeptalk'] },
+				{ species: 'Wynaut', moves: ['sleeptalk'] },
+			]]);
+			const tatsugiri = battle.p1.active[1];
+			const [wobbuffet, wynaut] = battle.p2.active;
+			wynaut.faint();
+			battle.resolveFaints();
+			assert(tatsugiri.volatiles['commanding']);
+			battle.makeChoices();
+
+			assert.fullHP(tatsugiri);
+			assert.bounded(wobbuffet.maxhp - wobbuffet.hp, [111, 132]);
+		});
+	});
+
 	describe('Emergency Exit', () => {
 		it(`should not prevent Eject Button's activation`, () => {
 			battle = createChampionsBattle([[
@@ -118,6 +187,39 @@ describe('Champions abilities', () => {
 		});
 	});
 
+	describe('Flash Fire', () => {
+		it('should keep the boost after a Pokemon Mega Evolves', () => {
+			battle = createChampionsBattle([[
+				{ species: 'Houndoom', ability: 'flashfire', item: 'houndoominite', moves: ['willowisp', 'flamethrower'] },
+			], [
+				{ species: 'Houndoom', ability: 'earlybird', item: 'houndoominite', moves: ['willowisp', 'flamethrower'] },
+			]]);
+			const flashFire = battle.p1.active[0];
+			const control = battle.p2.active[0];
+			battle.makeChoices('move willowisp', 'move willowisp');
+			battle.makeChoices('move flamethrower mega', 'move flamethrower mega');
+
+			// Flash Fire Houndoom will deal more damage,
+			// so the control Houndoom should have less HP
+			assert.bounded(flashFire.maxhp - flashFire.hp, [37, 44]);
+			assert.bounded(control.maxhp - control.hp, [55, 66]);
+		});
+
+		it('should keep the boost after losing its ability', () => {
+			battle = createChampionsBattle([[
+				{ species: 'Houndoom', ability: 'flashfire', moves: ['sleeptalk', 'flamethrower'] },
+			], [
+				{ species: 'Incineroar', moves: ['willowisp', 'skillswap'] },
+				{ species: 'Incineroar', moves: ['sleeptalk'] },
+			]]);
+			battle.makeChoices();
+			battle.makeChoices('move sleeptalk', 'move skillswap');
+			battle.makeChoices('move flamethrower', 'switch 2');
+			const incineroar = battle.p2.active[0];
+			assert.bounded(incineroar.maxhp - incineroar.hp, [45, 54]);
+		});
+	});
+
 	describe('Mega Sol', () => {
 		it('should apply Sunny Day damage boosts', () => {
 			battle = createChampionsBattle([[
@@ -168,7 +270,7 @@ describe('Champions abilities', () => {
 
 			battle.makeChoices();
 			assert.fainted(battle.p2.active[0]);
-			assert.false(battle.log.some(line => line.startsWith('|-hitcount|')));
+			assert.false.log(battle, '|-hitcount|');
 		});
 	});
 
@@ -228,6 +330,30 @@ describe('Champions abilities', () => {
 			battle.makeChoices();
 			assert.false.fullHP(battle.p2.active[0]);
 			assert.equal(battle.p1.active[0].status, '');
+		});
+	});
+
+	describe('Stalwart', () => {
+		it('should hit through Substitute', () => {
+			battle = createChampionsBattle([[
+				{ species: 'Archaludon', ability: 'stalwart', moves: ['flashcannon'] },
+			], [
+				{ species: 'Ninetales-Alola', ability: 'snowwarning', moves: ['substitute'] },
+			]]);
+
+			battle.makeChoices('move flashcannon', 'move substitute');
+			assert.fainted(battle.p2.active[0]);
+		});
+
+		it('should not be affected by screens', () => {
+			battle = createChampionsBattle([[
+				{ species: 'Archaludon', ability: 'stalwart', moves: ['flashcannon'] },
+			], [
+				{ species: 'Ninetales-Alola', ability: 'snowwarning', moves: ['auroraveil'] },
+			]]);
+
+			battle.makeChoices('move flashcannon', 'move auroraveil');
+			assert.false.fainted(battle.p2.active[0]);
 		});
 	});
 
@@ -763,6 +889,30 @@ describe('Champions moves', () => {
 			assert.statStage(wynaut, 'atk', 1);
 			battle.makeChoices();
 			assert.statStage(wynaut, 'atk', 1);
+		});
+	});
+
+	describe('Order Up', () => {
+		it(`should not boost the user's stats if the commanding Pokémon has fainted`, () => {
+			battle = createChampionsBattle({ gameType: 'doubles' }, [[
+				{ species: 'Dondozo', moves: ['orderup', 'sleeptalk'] },
+				{ species: 'Tatsugiri', ability: 'commander', item: 'toxicorb', moves: ['sleeptalk'] },
+			], [
+				{ species: 'Wynaut', moves: ['sleeptalk'] },
+				{ species: 'Wobbuffet', moves: ['sleeptalk'] },
+			]]);
+
+			const [dondozo, tatsugiri] = battle.p1.active;
+			const wynaut = battle.p2.active[0];
+			tatsugiri.hp = 1;
+			battle.makeChoices('move orderup 2, pass', 'auto');
+			assert.statStage(dondozo, 'atk', 3);
+			battle.makeChoices('move sleeptalk, pass', 'auto');
+			assert.fainted(tatsugiri);
+
+			battle.makeChoices('move orderup 1', 'auto');
+			assert.false.fullHP(wynaut);
+			assert.statStage(dondozo, 'atk', 3);
 		});
 	});
 

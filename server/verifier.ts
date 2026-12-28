@@ -18,14 +18,14 @@ import * as ConfigLoader from './config-loader';
 
 export const PM = new QueryProcessManager<{ data: string, signature: string }, boolean>(
 	'verifier', module, ({ data, signature }) => {
-		const verifier = crypto.createVerify(Config.loginserverkeyalgo);
-		verifier.update(data);
-		let success = false;
 		try {
-			success = verifier.verify(Config.loginserverpublickey, signature, 'hex');
-		} catch {}
-
-		return success;
+			return crypto.verify(
+				Config.loginserverkeyalgo || null, Buffer.from(data),
+				Config.loginserverpublickey, Buffer.from(signature, 'hex')
+			);
+		} catch {
+			return false;
+		}
 	}
 );
 

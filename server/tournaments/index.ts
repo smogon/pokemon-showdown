@@ -688,6 +688,10 @@ export class Tournament extends Rooms.RoomGame<TournamentPlayer> {
 		player.isBusy = false;
 
 		this.clearReady(player);
+		if (player.pendingMatch) {
+			const [p1, p2] = player.pendingMatch;
+			this.clearReady(p1 === player ? p2 : p1);
+		}
 		this.clearMatch(player);
 
 		const matchFrom = player.inProgressMatch;

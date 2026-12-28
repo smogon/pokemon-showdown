@@ -3,7 +3,6 @@ data/mods/gen1/ @andrebastosdias
 data/mods/gen9ssb/ @HoeenCoder @HisuianZoroark @KrisXV
 data/random-battles/ @KrisXV @ACakeWearingAHat @livid-washed @adrivrie
 data/text/ @Marty-D
-databases/ @monsanto
 lib/sql.ts @mia-pi-git
 server/artemis/* @mia-pi-git
 server/chat-plugins/random-battles/ @KrisXV @AnnikaCodes
@@ -31,5 +30,5 @@ server/private-messages/* @mia-pi-git
 server/chat-plugins/username-prefixes.ts @AnnikaCodes
 server/chat-plugins/wifi.ts @KrisXV
 server/friends.ts @mia-pi-git
-server/modlog/* @monsanto @AnnikaCodes
+server/modlog/* @AnnikaCodes
 test/random-battles/* @AnnikaCodes
