@@ -59,7 +59,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Fake Out", "Icy Wind", "Life Dew", "Wave Crash"],
+                "movepool": ["Fake Out", "Icy Wind", "Life Dew", "Wave Crash", "Rapid Spin"],
                 "abilities": ["Torrent"]
             },
             {
@@ -74,7 +74,7 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Aura Sphere", "Dark Pulse", "Dragon Pulse", "Muddy Water", "Protect"],
+                "movepool": ["Aura Sphere", "Dark Pulse", "Dragon Pulse", "Muddy Water", "Protect", "Rapid Spin"],
                 "abilities": ["Rain Dish"]
             }
         ]
@@ -505,7 +505,7 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Hydro Pump", "Ice Beam", "Protect", "Psychic", "Thunderbolt"],
+                "movepool": ["Hydro Pump", "Ice Beam", "Protect", "Psychic", "Thunderbolt", "Rapid Spin"],
                 "abilities": ["Natural Cure"]
             }
         ]
@@ -980,7 +980,12 @@
             },
             {
                 "role": "Doubles Bulky Setup",
-                "movepool": ["Body Press", "Iron Defense", "Iron Head", "Protect"],
+                "movepool": ["Body Press", "Iron Defense", "Iron Head", "Protect", "Rapid Spin"],
+                "abilities": ["Sturdy"]
+            },
+            {
+                "role": "Doubles Support",
+                "movepool": ["Ice Spinner", "Spikes", "Counter", "Iron Head", "Lunge", "Rapid Spin"],
                 "abilities": ["Sturdy"]
             }
         ]
@@ -1020,7 +1025,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Bullet Punch", "Close Combat", "Tailwind", "U-turn"],
+                "movepool": ["Bullet Punch", "Close Combat", "Tailwind", "U-turn", "Defog", "Roost", "Lunge"],
                 "abilities": ["Technician"]
             },
             {
@@ -1040,12 +1045,12 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Bullet Punch", "Roost", "Tailwind", "U-turn"],
+                "movepool": ["Bullet Punch", "Roost", "Defog", "Tailwind", "U-turn", "Dual Wingbeat"],
                 "abilities": ["Light Metal"]
             },
             {
                 "role": "Doubles Setup Sweeper",
-                "movepool": ["Bug Bite", "Bullet Punch", "Close Combat", "Protect", "Swords Dance"],
+                "movepool": ["Bug Bite", "Bullet Punch", "Close Combat", "Trailblaze", "Protect", "Swords Dance"],
                 "abilities": ["Light Metal"]
             }
         ]
@@ -2154,7 +2159,7 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Dual Wingbeat", "High Horsepower", "Protect", "Swords Dance", "Tailwind", "Toxic", "Toxic Spikes"],
+                "movepool": ["Dual Wingbeat", "High Horsepower", "Earthquake", "Protect", "Swords Dance", "Tailwind", "Toxic", "Toxic Spikes"],
                 "abilities": ["Poison Heal"]
             }
         ]
@@ -2319,7 +2324,7 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Earth Power", "Flash Cannon", "Heat Wave", "Heavy Slam", "Protect"],
+                "movepool": ["Earth Power", "Flash Cannon", "Heat Wave", "Bulldoze", "Heavy Slam", "Protect"],
                 "abilities": ["Flash Fire"]
             }
         ]
@@ -2550,7 +2555,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Drain Punch", "Ice Punch", "Knock Off", "Mach Punch"],
+                "movepool": ["Drain Punch", "Ice Punch", "Knock Off", "Mach Punch", "Defog"],
                 "abilities": ["Iron Fist"]
             },
             {
@@ -2728,7 +2733,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Acrobatics", "Encore", "Nuzzle", "Protect", "Tailwind", "Thunderbolt"],
+                "movepool": ["Acrobatics", "Encore", "Nuzzle", "Protect", "Tailwind", "Thunderbolt", "Defog", "Roost"],
                 "abilities": ["Motor Drive"]
             }
         ]
@@ -3024,7 +3029,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Brave Bird", "Overheat", "Protect", "Tailwind", "Taunt", "Will-O-Wisp"],
+                "movepool": ["Brave Bird", "Overheat", "Protect", "Tailwind", "Taunt", "Will-O-Wisp", "Defog"],
                 "abilities": ["Gale Wings"]
             }
         ]
@@ -3525,6 +3530,11 @@
                 "role": "Doubles Wallbreaker",
                 "movepool": ["Draco Meteor", "Flamethrower", "Hurricane", "Protect", "Tailwind"],
                 "abilities": ["Frisk"]
+            },
+            {
+                "role": "Doubles Support",
+                "movepool": ["Draco Meteor", "Flamethrower", "Dragon Tail", "Psychic Noise", "Defog", "Taunt", "Tailwind"],
+                "abilities": ["Frisk"]
             }
         ]
     },
@@ -3533,7 +3543,12 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Leaf Storm", "Protect", "Spirit Shackle", "Tailwind"],
+                "movepool": ["Leaf Storm", "Protect", "Spirit Shackle", "Tailwind", "Sucker Punch"],
+                "abilities": ["Overgrow"]
+            },
+            {
+                "role": "Doubles Support",
+                "movepool": ["Energy Ball", "Haze", "Roost", "Defog", "Spirit Shackle", "Tailwind"],
                 "abilities": ["Overgrow"]
             }
         ]
@@ -3543,7 +3558,7 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Knock Off", "Leaf Blade", "Protect", "Tailwind", "Triple Arrows"],
+                "movepool": ["Knock Off", "Leaf Blade", "Protect", "Tailwind", "Triple Arrows", "Defog"],
                 "abilities": ["Scrappy"]
             }
         ]
@@ -3860,6 +3875,11 @@
         "level": 49,
         "sets": [
             {
+                "role": "Doubles Support",
+                "movepool": ["Brave Bird", "Iron Head", "Defog", "Taunt", "Roost"],
+                "abilities": ["Mirror Armor", "Pressure"]
+            },
+            {
                 "role": "Doubles Bulky Setup",
                 "movepool": ["Brave Bird", "Iron Head", "Roost", "Tailwind"],
                 "abilities": ["Mirror Armor"]
@@ -4002,7 +4022,7 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Brave Bird", "Close Combat", "First Impression", "Knock Off", "Poison Jab", "Protect"],
+                "movepool": ["Brave Bird", "Close Combat", "Feint", "First Impression", "Knock Off", "Poison Jab", "Protect"],
                 "abilities": ["Scrappy"]
             }
         ]
@@ -4012,12 +4032,12 @@
         "sets": [
             {
                 "role": "Doubles Support",
-                "movepool": ["Encore", "Fake Out", "Freeze-Dry", "Icy Wind", "Protect", "Psychic"],
+                "movepool": ["Encore", "Fake Out", "Freeze-Dry", "Icy Wind", "Protect", "Psychic", "Rapid Spin"],
                 "abilities": ["Screen Cleaner"]
             },
             {
                 "role": "Doubles Support",
-                "movepool": ["Encore", "Fake Out", "Icy Wind", "Protect", "Psychic"],
+                "movepool": ["Encore", "Fake Out", "Icy Wind", "Protect", "Psychic", "Rapid Spin"],
                 "abilities": ["Screen Cleaner"]
             }
         ]
@@ -4152,7 +4172,7 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Electroweb", "Protect", "Thunderbolt", "Volt Switch"],
+                "movepool": ["Electroweb", "Protect", "Thunderbolt", "Volt Switch", "Rapid Spin"],
                 "abilities": ["Transistor"],
                 "preferredTypes": ["Electric"]
             }
@@ -4585,7 +4605,7 @@
         "sets": [
             {
                 "role": "Offensive Protect",
-                "movepool": ["Draco Meteor", "Icy Wind", "Muddy Water", "Nasty Plot", "Protect"],
+                "movepool": ["Draco Meteor", "Icy Wind", "Muddy Water", "Chilling Water", "Nasty Plot", "Protect"],
                 "abilities": ["Storm Drain"]
             }
         ]
