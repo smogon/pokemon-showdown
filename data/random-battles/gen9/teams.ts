@@ -1778,7 +1778,7 @@ export class RandomTeams {
 		if (ruleTable.has('pickedteamsize') || ruleTable.has('teampreview')) leadsRemaining = 0;
 		while (baseSpeciesPool.length && pokemon.length < this.maxTeamSize) {
 			const baseSpecies = this.sampleNoReplace(baseSpeciesPool);
-			let formes = pokemonPool[baseSpecies];
+			const formes = pokemonPool[baseSpecies];
 			let species = this.dex.species.get(this.sample(formes));
 			if (!species.exists) continue;
 
