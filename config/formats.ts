@@ -458,14 +458,25 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		column: 2,
 	},
 	{
-		name: "[Gen 9] 9 for 9 Random Battle",
-		desc: `[Gen 9] Random Battle with 9 Pok&eacute;mon, one from each generation.`,
-		mod: 'gen9',
+		name: "[Gen 9] Random Roulette b12p6 Shared Power",
+		desc: `Pick your own team in a random generation with Shared Power added! [Gen 3] Random Battle - [Gen 9] Random Battle.`,
+		mod: 'randomroulette',
 		team: 'random',
+		ruleset: ['Picked Team Size = 6', 'Max Team Size = 12', 'Team Preview'],
 		bestOfDefault: true,
-		ruleset: ['[Gen 9] Random Battle', 'Max Team Size = 9'],
 		onBegin() {
-			this.add(`raw|<div class="broadcast-blue"><b>Each team has 9 Pok&eacute;mon, one from each generation (1-9).</b></div>`);
+			this.add(`raw|<div class="broadcast-blue"><b>Each Pok&eacute;mon that is sent out shares its ability with the rest of the team.</b></div>`);
+		},
+		// copied from mayhem
+		onBeforeSwitchIn(pokemon) {
+			let format = this.format;
+			if (!format.getSharedPower) format = this.dex.formats.get('gen9sharedpower');
+			for (const ability of format.getSharedPower!(pokemon)) {
+				const effect = 'ability:' + this.toID(ability);
+				pokemon.volatiles[effect] = this.initEffectState({ id: effect, target: pokemon });
+				if (!pokemon.m.abils) pokemon.m.abils = [];
+				if (!pokemon.m.abils.includes(effect)) pokemon.m.abils.push(effect);
+			}
 		},
 	},
 	{
