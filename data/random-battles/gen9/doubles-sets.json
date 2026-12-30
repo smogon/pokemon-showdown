@@ -588,7 +588,7 @@
         ]
     },
     "hitmonlee": {
-        "level": 86,
+        "level": 85,
         "sets": [
             {
                 "role": "Doubles Fast Attacker",
@@ -733,7 +733,7 @@
         ]
     },
     "taurospaldeaaqua": {
-        "level": 80,
+        "level": 81,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
@@ -1687,7 +1687,7 @@
         ]
     },
     "ludicolo": {
-        "level": 89,
+        "level": 88,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -2450,7 +2450,7 @@
                 "role": "Choice Item user",
                 "movepool": ["Fire Punch", "Head Smash", "Rock Slide", "Zen Headbutt"],
                 "abilities": ["Sheer Force"],
-                "teraTypes": ["Rock"] 
+                "teraTypes": ["Rock"]
             }
         ]
     },
@@ -3361,7 +3361,7 @@
         ]
     },
     "arceusghost": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -6167,7 +6167,7 @@
         ]
     },
     "bellibolt": {
-        "level": 81,
+        "level": 80,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
@@ -6962,7 +6962,7 @@
         ]
     },
     "dipplin": {
-        "level": 92,
+        "level": 93,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
