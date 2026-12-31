@@ -867,7 +867,7 @@ export const commands: Chat.ChatCommands = {
 			if (!['week', 'day'].includes(timeLabel)) {
 				throw new Chat.ErrorMessage("Invalid time label - use 'week' or 'month'");
 			}
-			const id = `${title.charAt(0)}ot${timeLabel.charAt(0)}`;
+			const id = `${toID(title).charAt(0)}ot${timeLabel.charAt(0)}`;
 			const existing = otds.get(id);
 			if (existing) {
 				throw new Chat.ErrorMessage([
