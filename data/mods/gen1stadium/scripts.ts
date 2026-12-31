@@ -76,7 +76,6 @@ export const Scripts: ModdedBattleScriptsData = {
 			let sourceEffect = options?.sourceEffect;
 			const move = this.dex.getActiveMove(moveOrMoveName);
 			const target = this.battle.getTarget(pokemon, move, targetLoc);
-			if (target?.subFainted) target.subFainted = null;
 
 			this.battle.setActiveMove(move, pokemon, target);
 
@@ -332,12 +331,13 @@ export const Scripts: ModdedBattleScriptsData = {
 					for (i = 0; i < hits && target.hp && pokemon.hp; i++) {
 						move.hit = i + 1;
 						move.lastHit = move.hit === hits;
+						const targetHadSubstitute = !!target.volatiles['substitute'];
 						moveDamage = this.moveHit(target, pokemon, move);
 						if (moveDamage === false) break;
 						damage = (moveDamage || 0);
 						// Move damage is fixed to be the first move's damage
 						if (i === 0) move.damage = damage;
-						if (target.subFainted) {
+						if (targetHadSubstitute && !target.volatiles['substitute']) {
 							i++;
 							break;
 						}
