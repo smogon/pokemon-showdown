@@ -340,6 +340,7 @@ export interface ActiveMove extends MutableMove {
 	ruinedDef?: Pokemon;
 	ruinedSpA?: Pokemon;
 	ruinedSpD?: Pokemon;
+	failureReason?: string;
 
 	/**
 	 * Has this move been boosted by a Z-crystal or used by a Dynamax Pokemon? Usually the same as
