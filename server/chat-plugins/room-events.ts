@@ -36,11 +36,14 @@ function convertAliasFormat(room: Room) {
 
 function formatEvent(room: Room, event: RoomEvent, showAliases?: boolean, showCategories?: boolean) {
 	const timeRemaining = new Date(event.date).getTime() - new Date().getTime();
-	let explanation = timeRemaining.toString();
-	if (!timeRemaining) explanation = "The time remaining for this event is not available";
-	if (timeRemaining < 0) explanation = "This event will start soon";
-	if (event.started) explanation = "This event has started";
-	if (!isNaN(timeRemaining)) {
+	let explanation;
+	if (event.started) {
+		explanation = "This event has started";
+	} else if (isNaN(timeRemaining)) {
+		explanation = "The time remaining for this event is not available";
+	} else if (timeRemaining <= 0) {
+		explanation = "This event will start soon";
+	} else {
 		explanation = `This event will start in: ${Chat.toDurationString(timeRemaining, { precision: 2 })}`;
 	}
 
