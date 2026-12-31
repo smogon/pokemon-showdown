@@ -148,7 +148,7 @@ export const commands: Chat.ChatCommands = {
 		key = toID(key);
 		rest = toID(rest);
 		if (!key) return this.parse('/help daily');
-		if (!spotlights[room.roomid][key]) throw new Chat.ErrorMessage(`Cannot find a daily spotlight with name '${key}'`);
+		if (!spotlights[room.roomid]?.[key]) throw new Chat.ErrorMessage(`Cannot find a daily spotlight with name '${key}'`);
 
 		this.checkCan('announce', null, room);
 		if (!rest || rest === 'current' || rest === '0' || rest === 'all') {
