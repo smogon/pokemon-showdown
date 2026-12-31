@@ -1,4 +1,8 @@
 export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
+	cornerstonemask: {
+		inherit: true,
+		isNonstandard: "Future",
+	},
 	custapberry: {
 		inherit: true,
 		isNonstandard: "Unobtainable",
@@ -6,6 +10,14 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	enigmaberry: {
 		inherit: true,
 		isNonstandard: "Unobtainable",
+	},
+	fairyfeather: {
+		inherit: true,
+		isNonstandard: "Future",
+	},
+	hearthflamemask: {
+		inherit: true,
+		isNonstandard: "Future",
 	},
 	jabocaberry: {
 		inherit: true,
@@ -18,6 +30,10 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	marangaberry: {
 		inherit: true,
 		isNonstandard: "Unobtainable",
+	},
+	masterpieceteacup: {
+		inherit: true,
+		isNonstandard: "Future",
 	},
 	micleberry: {
 		inherit: true,
@@ -40,6 +56,14 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		isNonstandard: "Unobtainable",
 	},
 	syrupyapple: {
+		inherit: true,
+		isNonstandard: "Future",
+	},
+	unremarkableteacup: {
+		inherit: true,
+		isNonstandard: "Future",
+	},
+	wellspringmask: {
 		inherit: true,
 		isNonstandard: "Future",
 	},
