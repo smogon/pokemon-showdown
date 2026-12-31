@@ -7456,7 +7456,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		gen: 9,
 	},
 	upgrade: {
-		name: "Up-Grade",
+		name: "Upgrade",
 		spritenum: 523,
 		fling: {
 			basePower: 30,

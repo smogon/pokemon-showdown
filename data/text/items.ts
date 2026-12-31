@@ -2485,7 +2485,7 @@ export const ItemsText: { [id: IDEntry]: ItemText } = {
 		shortDesc: "Evolves Poltchageist into Sinistcha when used.",
 	},
 	upgrade: {
-		name: "Up-Grade",
+		name: "Upgrade",
 		shortDesc: "Evolves Porygon into Porygon2 when traded.",
 	},
 	utilityumbrella: {
