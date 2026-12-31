@@ -193,6 +193,13 @@ export const commands: Chat.ChatCommands = {
 			eventData.eventName = newName;
 			events[newID] = eventData;
 			delete events[oldID];
+			for (const alias of getAliases(room, oldID)) {
+				events[alias] = { eventID: newID };
+			}
+			for (const categoryID of getAllCategories(room)) {
+				const category = events[categoryID] as RoomEventCategory;
+				category.events = category.events.map(id => id === oldID ? newID : id);
+			}
 
 			this.privateModAction(`${user.name} renamed the roomevent titled "${originalName}" to "${newName}".`);
 			this.modlog('ROOMEVENT', null, `renamed "${originalName}" to "${newName}"`);
@@ -305,7 +312,10 @@ export const commands: Chat.ChatCommands = {
 				if (
 					events.map(event => toID(event.eventName))
 						.filter(id => category.events.includes(id)).length
-				) hasCategories = true; break;
+				) {
+					hasCategories = true;
+					break;
+				}
 			}
 
 			let buff = '<table border="1" cellspacing="0" cellpadding="3">';
@@ -424,7 +434,7 @@ export const commands: Chat.ChatCommands = {
 			if (!category.events.includes(toID(event.eventName))) {
 				throw new Chat.ErrorMessage(`The event "${eventId}" isn't in the "${categoryId}" category.`);
 			}
-			category.events = category.events.filter(e => e !== eventId);
+			category.events = category.events.filter(e => e !== toID(event.eventName));
 			room.settings.events[categoryId] = category;
 
 			this.privateModAction(`${user.name} removed the roomevent "${eventId}" from the category "${categoryId}".`);
