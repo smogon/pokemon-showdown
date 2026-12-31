@@ -417,6 +417,12 @@ export class LadderTracker {
 			this.leaderboard.last = undefined;
 		}
 	}
+
+	destroy() {
+		this.stop();
+		if (this.final) clearTimeout(this.final);
+		this.final = undefined;
+	}
 }
 
 export const trackers: Record<string, LadderTracker> = {};
@@ -482,7 +488,9 @@ export const commands: Chat.ChatCommands = {
 			}
 			config.prefix = prefix;
 
-			trackers[room.roomid] = new LadderTracker(room, config as TrackerConfig);
+			const tracker = new LadderTracker(room, config as TrackerConfig);
+			trackers[room.roomid]?.destroy();
+			trackers[room.roomid] = tracker;
 			trackers[room.roomid].start();
 			LadderTracker.save();
 
@@ -617,7 +625,7 @@ export const commands: Chat.ChatCommands = {
 		endtrack(target, room, user, nike, cmd) {
 			const tracker = LadderTracker.getTracker(this);
 			this.checkCan('mute', null, tracker.room);
-			tracker.stop();
+			tracker.destroy();
 			delete trackers[tracker.room.roomid];
 			LadderTracker.save();
 			this.modlog(`LADDER ENDTRACK`, null);
