@@ -493,6 +493,7 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	},
 	gothita: {
 		inherit: true,
+		abilities: { 0: "Frisk", H: "Shadow Tag" },
 		unreleasedHidden: true,
 	},
 	gothorita: {
