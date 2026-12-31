@@ -331,6 +331,7 @@ export class Poll extends Rooms.MinorActivity {
 			voters: this.voters,
 			voterIps: this.voterIps,
 			totalVotes: this.totalVotes,
+			maxVotes: this.maxVotes,
 			timeoutMins: this.timeoutMins,
 			timerEnd: this.timerEnd,
 			isQuiz: this.isQuiz,
@@ -651,7 +652,7 @@ export const commands: Chat.ChatCommands = {
 			poll.maxVotes = num;
 			this.addModAction(`${user.name} set the poll's vote cap to ${num}.`);
 			let ended = false;
-			if (poll.totalVotes > poll.maxVotes) {
+			if (poll.maxVotes && poll.totalVotes > poll.maxVotes) {
 				poll.end(room);
 				this.addModAction(`The poll has more votes than the maximum vote cap, and has ended.`);
 				ended = true;
