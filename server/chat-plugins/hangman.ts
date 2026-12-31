@@ -480,7 +480,7 @@ export const commands: Chat.ChatCommands = {
 			let [term, ...tags] = target.split(',');
 			// only a .trim() because toID will make it unable to find the term if it has caps
 			term = term.trim();
-			tags = tags.map(i => toID(i)).filter(Boolean);
+			tags = [...new Set(tags.map(i => toID(i)).filter(Boolean))];
 			if (!term || !tags?.length) {
 				return this.parse('/help hangman');
 			}
@@ -491,12 +491,13 @@ export const commands: Chat.ChatCommands = {
 				throw new Chat.ErrorMessage(`Term ${term} not found.`);
 			}
 			if (!hangmanData[room.roomid][term].tags) hangmanData[room.roomid][term].tags = [];
-			for (const [i, tag] of tags.entries()) {
-				if (hangmanData[room.roomid][term].tags!.includes(tag)) {
+			const oldTags = hangmanData[room.roomid][term].tags!;
+			for (const tag of tags) {
+				if (oldTags.includes(tag)) {
 					this.errorReply(`The tag ${tag} is already on the term ${term} and has been skipped.`);
-					tags.splice(i, 1);
 				}
 			}
+			tags = tags.filter(tag => !oldTags.includes(tag));
 			if (!tags.length) {
 				this.errorReply(`Specify at least one valid tag.`);
 				return this.parse(`/help hangman`);
