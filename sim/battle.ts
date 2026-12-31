@@ -2067,7 +2067,7 @@ export class Battle {
 		boost = target.getCappedBoost(boost);
 		boost = this.runEvent('TryBoost', target, source, effect, { ...boost });
 		let success = null;
-		let boosted = isSecondary;
+		let abilityAnnounced = isSecondary;
 		let boostName: BoostID;
 		for (boostName in boost) {
 			const currentBoost: SparseBoostsTable = {
@@ -2099,9 +2099,9 @@ export class Battle {
 					} else if (effect.effectType === 'Item') {
 						this.add(msg, target, boostName, boostBy, '[from] item: ' + effect.name);
 					} else {
-						if (effect.effectType === 'Ability' && !boosted) {
+						if (effect.effectType === 'Ability' && !abilityAnnounced) {
 							this.add('-ability', target, effect.name, 'boost');
-							boosted = true;
+							abilityAnnounced = true;
 						}
 						this.add(msg, target, boostName, boostBy);
 					}

@@ -220,6 +220,25 @@ describe('Champions abilities', () => {
 		});
 	});
 
+	describe('Lightning Rod', () => {
+		it('should show the stat cap message at +6', () => {
+			battle = createChampionsBattle([[
+				{ species: 'Raichu', ability: 'lightningrod', moves: ['sleeptalk'] },
+			], [
+				{ species: 'Clefable', moves: ['thunderbolt'] },
+			]]);
+			const raichu = battle.p1.active[0];
+			for (let i = 0; i < 6; i++) {
+				battle.makeChoices('move sleeptalk', 'move thunderbolt');
+			}
+			assert.statStage(raichu, 'spa', 6);
+			battle.makeChoices('move sleeptalk', 'move thunderbolt');
+			assert.statStage(raichu, 'spa', 6);
+			assert.logOrder(battle, [`|-ability|${raichu}|Lightning Rod|boost`, `|-boost|${raichu}|spa|0`]);
+			assert.false.log(battle, `|-immune|${raichu}`);
+		});
+	});
+
 	describe('Mega Sol', () => {
 		it('should apply Sunny Day damage boosts', () => {
 			battle = createChampionsBattle([[
