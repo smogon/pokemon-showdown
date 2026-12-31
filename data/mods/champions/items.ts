@@ -30,7 +30,7 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 	adrenalineorb: {
 		inherit: true,
 		onAfterBoost(boost, target, source, effect) {
-			if (effect.id === 'intimidate' && target.boosts['spe'] < 6 && boost.atk) {
+			if (effect.name === 'Intimidate' && target.boosts['spe'] < 6 && boost.atk) {
 				target.useItem();
 			}
 		},
