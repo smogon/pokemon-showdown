@@ -306,7 +306,7 @@
         ]
     },
     "dugtrio": {
-        "level": 78,
+        "level": 77,
         "sets": [
             {
                 "role": "Wallbreaker",
@@ -947,7 +947,7 @@
         ]
     },
     "vaporeon": {
-        "level": 79,
+        "level": 80,
         "sets": [
             {
                 "role": "Bulky Support",
@@ -1456,7 +1456,7 @@
         ]
     },
     "espeon": {
-        "level": 76,
+        "level": 77,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -2653,7 +2653,7 @@
         ]
     },
     "altaria": {
-        "level": 85,
+        "level": 84,
         "sets": [
             {
                 "role": "Bulky Support",
@@ -2691,7 +2691,7 @@
         ]
     },
     "lunatone": {
-        "level": 84,
+        "level": 85,
         "sets": [
             {
                 "role": "Setup Sweeper",

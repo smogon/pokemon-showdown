@@ -112,7 +112,7 @@
         ]
     },
     "beedrill": {
-        "level": 95,
+        "level": 96,
         "sets": [
             {
                 "role": "Fast Support",
@@ -1156,7 +1156,7 @@
         ]
     },
     "kabutops": {
-        "level": 87,
+        "level": 86,
         "sets": [
             {
                 "role": "Fast Support",
@@ -1678,7 +1678,7 @@
         ]
     },
     "steelixmega": {
-        "level": 80,
+        "level": 79,
         "sets": [
             {
                 "role": "Bulky Support",
@@ -1708,7 +1708,7 @@
         ]
     },
     "scizor": {
-        "level": 80,
+        "level": 79,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -1753,7 +1753,7 @@
         ]
     },
     "heracross": {
-        "level": 82,
+        "level": 81,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -1784,7 +1784,7 @@
         ]
     },
     "ursaring": {
-        "level": 85,
+        "level": 86,
         "sets": [
             {
                 "role": "Wallbreaker",
@@ -2791,7 +2791,7 @@
         ]
     },
     "seviper": {
-        "level": 94,
+        "level": 93,
         "sets": [
             {
                 "role": "Fast Attacker",
@@ -3341,7 +3341,7 @@
         ]
     },
     "rayquazamega": {
-        "level": 66,
+        "level": 65,
         "sets": [
             {
                 "role": "Fast Attacker",
@@ -4409,7 +4409,7 @@
         ]
     },
     "giratinaorigin": {
-        "level": 74,
+        "level": 73,
         "sets": [
             {
                 "role": "Bulky Attacker",
@@ -4919,7 +4919,7 @@
         ]
     },
     "simipour": {
-        "level": 89,
+        "level": 88,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -6165,7 +6165,7 @@
         ]
     },
     "gogoat": {
-        "level": 91,
+        "level": 92,
         "sets": [
             {
                 "role": "Bulky Attacker",
@@ -6795,7 +6795,7 @@
         ]
     },
     "lycanroc": {
-        "level": 85,
+        "level": 84,
         "sets": [
             {
                 "role": "Fast Attacker",
