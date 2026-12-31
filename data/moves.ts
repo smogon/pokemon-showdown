@@ -6030,7 +6030,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 				this.add('-singleturn', pokemon, 'move: Focus Punch');
 			},
 			onHit(pokemon, source, move) {
-				if (move.category !== 'Status') {
+				if (move.category !== 'Status' && !move.ohko) {
 					this.effectState.lostFocus = true;
 				}
 			},
