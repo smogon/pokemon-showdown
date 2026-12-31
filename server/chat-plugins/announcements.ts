@@ -137,6 +137,7 @@ export const commands: Chat.ChatCommands = {
 				this.checkCan('minigame', null, room);
 				if (target === 'clear') {
 					if (!announcement.endTimer()) throw new Chat.ErrorMessage(this.TL`There is no timer to clear.`);
+					announcement.save();
 					return this.add(this.TL`The announcement timer was turned off.`);
 				}
 				const timeoutMins = parseFloat(target);
