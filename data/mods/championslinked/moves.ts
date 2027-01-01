@@ -105,11 +105,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	encore: {
 		inherit: true,
 		condition: {
-			duration: 3,
-			noCopy: true, // doesn't get copied by Z-Baton Pass
+			inherit: true,
 			onStart(target) {
 				let move: Move | ActiveMove | null = target.lastMove;
 				if (!move || target.volatiles['dynamax']) return false;
+
 				// Encore only works on Max Moves if the base move is not itself a Max Move
 				if (move.isMax && move.baseMove) move = this.dex.moves.get(move.baseMove);
 				// @ts-expect-error modded
@@ -128,11 +128,19 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				this.effectState.timesActivated = {};
 				this.effectState.move = move.id;
 				this.add('-start', target, 'Encore');
+				const action = this.queue.willMove(target);
 				if (isLinkedMove) {
 					this.effectState.move = linkedMoves;
 				}
-				if (!this.queue.willMove(target)) {
+				if (!action) {
 					this.effectState.duration!++;
+				} else if (action.moveid !== move.id && !target.hasItem('mentalherb')) {
+					this.queue.changeAction(target, {
+						choice: 'move',
+						// target: undefined,
+						// targetLoc: undefined,
+						moveid: move.id,
+					});
 				}
 			},
 			onOverrideAction(pokemon, target, move) {

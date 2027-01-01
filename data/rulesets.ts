@@ -3063,6 +3063,48 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 			return newSpecies;
 		},
 	},
+	typemonslegality: {
+		effectType: 'Rule',
+		name: "Typemons Legality",
+		desc: `All Pok&eacute;mon on a team can use all moves of a single type.`,
+		ruleset: [`!Obtainable Moves`],
+		unbanlist: ['Blazing Torque', 'Combat Torque', 'Corrosive Gas', 'Magical Torque', 'Noxious Torque', 'Wicked Torque'],
+		onValidateTeam(team) {
+			let typeTable: string[] = [];
+			let generated = false;
+			for (const set of team) {
+				const species = this.dex.species.get(set.species);
+				if (set.moves.length) {
+					const moves = set.moves.map(m => this.dex.moves.get(m));
+					const illegalMoves = moves.filter(m => typeof this.checkCanLearn(m, species, this.allSources(), set) === 'string');
+					if (!illegalMoves.length) continue; // Early exit into normal validation for this set
+					const restrictedMoves = illegalMoves.filter(m => this.ruleTable.isRestricted(`move:${m.id}`));
+					if (restrictedMoves.length) {
+						const plural = restrictedMoves.length > 1;
+						return [
+							`${restrictedMoves.map(m => m.name).join(',')} ${plural ? 'are' : 'is a'} restricted move${plural ? 's' : ''}.`,
+						];
+					}
+					const illegalMovesSize = new Set(illegalMoves.map(m => m.type)).size;
+					// Make sure a single set isn't running new moves of different types
+					if (illegalMovesSize > 1) {
+						return [
+							`${species.name} has illegal moves of conflicting types.`,
+							`(${illegalMoves.map(m => m.name).join(', ')} are all different types.)`,
+						];
+					}
+					const illegalMoveTypes = illegalMoves.map(m => m.type);
+					if (!generated) {
+						typeTable = illegalMoveTypes;
+						generated = true;
+					} else {
+						typeTable = typeTable.filter(type => illegalMoveTypes.includes(type));
+					}
+				}
+				if (!typeTable.length) return [`Your team must only use illegal moves of a single type.`];
+			}
+		},
+	},
 	datapreview: {
 		effectType: 'Rule',
 		name: 'Data Preview',

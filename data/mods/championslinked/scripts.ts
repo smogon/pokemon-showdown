@@ -1,4 +1,5 @@
 export const Scripts: ModdedBattleScriptsData = {
+	inherit: 'champions',
 	gen: 9,
 	init() {
 		// Since twoturnmove isn't currently implemented using linked volatiles,

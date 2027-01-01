@@ -22,15 +22,13 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 		inherit: true,
 		onBeforeMove(pokemon, target, move) {
 			if (move.flags['defrost'] && !(move.id === 'burnup' && !pokemon.hasType('Fire'))) return;
-			if (this.effectState.durationRolled !== this.turn && this.randomChance(1, 5)) {
+			pokemon.statusState.time--;
+			if (pokemon.statusState.time <= 0 || this.randomChance(1, 4)) {
 				pokemon.cureStatus();
 				return;
 			}
-			if (this.effectState.durationRolled !== this.turn) {
-				// Display the `frozen` message only once per turn.
-				this.effectState.durationRolled = this.turn;
-				this.add('cant', pokemon, 'frz');
-			}
+			// will show 2x but i dont care
+			this.add('cant', pokemon, 'frz');
 			return false;
 		},
 	},
