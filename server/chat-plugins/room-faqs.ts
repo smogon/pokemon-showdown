@@ -137,7 +137,7 @@ export const commands: Chat.ChatCommands = {
 		if (!(alias && topic)) return this.parse('/help roomfaq');
 		if (alias.length > 25) throw new Chat.ErrorMessage("FAQ topics should not exceed 25 characters.");
 		if (alias === topic) throw new Chat.ErrorMessage("You cannot make the alias have the same name as the topic.");
-		if (roomFaqs[room.roomid][alias] && !roomFaqs[room.roomid][alias].alias) {
+		if (roomFaqs[room.roomid]?.[alias] && !roomFaqs[room.roomid][alias].alias) {
 			throw new Chat.ErrorMessage("You cannot overwrite an existing topic with an alias; please delete the topic first.");
 		}
 
