@@ -459,6 +459,7 @@ export class DexSpecies {
 						baseForme: "",
 						otherFormes: null,
 						cosmeticFormes: null,
+						spriteid: undefined,
 					});
 				}
 				if (species.cosmeticFormes) {
@@ -474,6 +475,7 @@ export class DexSpecies {
 								isCosmeticForme: true,
 								otherFormes: null,
 								cosmeticFormes: null,
+								spriteid: undefined,
 							});
 							break;
 						}
