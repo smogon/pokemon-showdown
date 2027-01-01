@@ -1,8 +1,8 @@
 import { Pokemon } from "../../../sim";
 
 export const Scripts: ModdedBattleScriptsData = {
+	inherit: "champions",
 	gen: 9,
-
 	// Hardcoded for poke
 	singleEvent(eventid, effect, state, target, source, sourceEffect, relayVar, customCallback) {
 		if (this.eventDepth >= 8) {
@@ -84,6 +84,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		return returnVal === undefined ? relayVar : returnVal;
 	},
 	field: {
+		inherit: true,
 		suppressingWeather() {
 			for (const pokemon of this.battle.getAllActive()) {
 				if (pokemon && !pokemon.fainted && !pokemon.ignoringAbility() &&
@@ -96,6 +97,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		},
 	},
 	pokemon: {
+		inherit: true,
 		ignoringAbility() {
 			if (this.battle.gen >= 5 && !this.isActive) return true;
 
@@ -237,9 +239,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		 * This function handles all changes to stats, ability, type, species, etc.
 		 * as well as sending all relevant messages sent to the client.
 		 */
-		formeChange(speciesId, source, isPermanent, message) {
-			if (!source) source = this.battle.effect;
-
+		formeChange(speciesId, source, isPermanent, abilitySlot = '0', message) {
 			const rawSpecies = this.battle.dex.species.get(speciesId);
 
 			const species = this.setSpecies(rawSpecies, source);
@@ -253,8 +253,15 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (isPermanent) {
 				this.baseSpecies = rawSpecies;
 				this.details = this.getUpdatedDetails();
-				this.battle.add('detailschange', this, (this.illusion || this).details);
-				if (source.effectType === 'Item') {
+				let details = (this.illusion || this).details;
+				if (this.terastallized) details += `, tera:${this.terastallized}`;
+				this.battle.add('detailschange', this, details);
+				this.updateMaxHp();
+				if (!source) {
+					// Tera forme
+					// Ogerpon/Terapagos text goes here
+					this.formeRegression = true;
+				} else if (source.effectType === 'Item') {
 					this.canTerastallize = null; // National Dex behavior
 					if (source.zMove) {
 						this.battle.add('-burst', this, apparentSpecies, species.requiredItem);
@@ -262,9 +269,9 @@ export const Scripts: ModdedBattleScriptsData = {
 					} else if (source.isPrimalOrb) {
 						if (this.illusion) {
 							this.ability = '';
-							this.battle.add('-primal', this.illusion);
+							this.battle.add('-primal', this.illusion, species.requiredItem);
 						} else {
-							this.battle.add('-primal', this);
+							this.battle.add('-primal', this, species.requiredItem);
 						}
 					} else {
 						this.battle.add('-mega', this, apparentSpecies, species.requiredItem);
@@ -275,21 +282,25 @@ export const Scripts: ModdedBattleScriptsData = {
 					this.battle.add('-formechange', this, species.name, message);
 				}
 			} else {
-				if (source.effectType === 'Ability') {
+				if (source?.effectType === 'Ability') {
 					this.battle.add('-formechange', this, species.name, message, `[from] ability: ${source.name}`);
 				} else {
 					this.battle.add('-formechange', this, this.illusion ? this.illusion.species.name : species.name, message);
 				}
 			}
-			if (isPermanent && !['disguise', 'iceface', 'ability:disguise', 'ability:iceface'].includes(source.id)) {
-				if (this.illusion) {
+			if (isPermanent && (!source || !['disguise', 'iceface', 'ability:disguise', 'ability:iceface'].includes(source.id))) {
+				if (this.illusion && source) {
+					// Tera forme by Ogerpon or Terapagos breaks the Illusion
 					this.ability = ''; // Don't allow Illusion to wear off
 				}
-				this.setAbility(species.abilities['0'], null, null, true);
-				this.baseAbility = this.ability;
+				const ability = species.abilities[abilitySlot] || species.abilities['0'];
+				// Ogerpon's forme change doesn't override permanent abilities
+				if (source || !this.getAbility().flags['cantsuppress']) this.setAbility(ability, null, null, true);
+				// However, its ability does reset upon switching out
+				this.baseAbility = this.battle.toID(ability);
 			}
-			if (this.terastallized && this.terastallized !== this.apparentType) {
-				this.battle.add('-start', this, 'typechange', this.terastallized, '[silent]');
+			if (this.terastallized) {
+				this.knownType = true;
 				this.apparentType = this.terastallized;
 			}
 			return true;

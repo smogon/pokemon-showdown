@@ -883,25 +883,18 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		},
 	},
 	{
-		name: "[Gen 9] Pokebilities AAA",
+		name: "[Gen 9 Champions] Pokebilities AAA",
 		desc: `Pok&eacute;mon have all of their released abilities simultaneously, as well as one ability they cannot normally use.`,
-		mod: 'pokebilities',
-		ruleset: ['Standard OMs', '!Obtainable Abilities', 'Ability Clause = 2', 'AAA Restricted Abilities', 'Evasion Abilities Clause', 'Evasion Items Clause', 'Sleep Moves Clause', 'Terastal Clause'],
+		mod: 'championspokebilities',
+		ruleset: ['Standard OMs', '+Unobtainable', '!Obtainable Abilities', 'Ability Clause = 2', 'AAA Restricted Abilities'],
 		banlist: [
-			'Annihilape', 'Arcanine-Hisui', 'Arceus', 'Basculegion', 'Basculin', 'Baxcalibur', 'Blaziken', 'Braviary-Hisui', 'Calyrex-Ice', 'Calyrex-Shadow', 'Ceruledge', 'Cetitan',
-			'Chi-Yu', 'Chien-Pao', 'Cinccino', 'Clefable', 'Cloyster', 'Conkeldurr', 'Darkrai', 'Deoxys-Attack', 'Deoxys-Normal', 'Dialga', 'Dialga-Origin', 'Dragapult', 'Dragonite',
-			'Drednaw', 'Enamorus-Incarnate', 'Espathra', 'Eternatus', 'Excadrill', 'Flutter Mane', 'Gholdengo', 'Giratina', 'Giratina-Origin', 'Gouging Fire', 'Groudon', 'Hawlucha',
-			'Ho-Oh', 'Hoopa-Unbound', 'Houndstone', 'Iron Bundle', 'Iron Hands', 'Iron Valiant', 'Kingambit', 'Kingdra', 'Kleavor', 'Koraidon', 'Kyogre', 'Kyurem', 'Kyurem-Black',
-			'Kyurem-White', 'Landorus-Incarnate', 'Lugia', 'Lunala', 'Magearna', 'Mewtwo', 'Mienshao', 'Miraidon', 'Necrozma-Dawn-Wings', 'Necrozma-Dusk-Mane', 'Noivern',
-			'Ogerpon-Hearthflame', 'Palkia', 'Palkia-Origin', 'Poliwrath', 'Porygon-Z', 'Raging Bolt', 'Rayquaza', 'Reshiram', 'Reuniclus', 'Roaring Moon', 'Shaymin-Sky', 'Sneasler',
-			'Solgaleo', 'Spectrier', 'Tornadus-Therian', 'Ursaluna', 'Ursaluna-Bloodmoon', 'Urshifu-Single-Strike', 'Urshifu-Rapid-Strike', 'Venusaur', 'Volcarona', 'Walking Wake',
-			'Weavile', 'Zacian', 'Zacian-Crowned', 'Zapdos-Galar', 'Zekrom', 'Arena Trap', 'Magnet Pull', 'Moody', 'Shadow Tag', 'Regenerator > 2', 'King\'s Rock', 'Quick Claw',
-			'Razor Fang', 'Baton Pass', 'Shed Tail',
+			'Basculegion', 'Basculegion-F', 'Blaziken', 'Dragapult', 'Dragonite', 'Espathra', 'Excadrill', 'Gengar-Mega', 'Gholdengo', 'Hawlucha',
+			'Houndstone', 'Porygon-Z', 'Reuniclus', 'Sneasler', 'Moody', 'Regenerator > 2', 'King\'s Rock', 'Quick Claw', 'Baton Pass', 'Shed Tail',
 		],
 		restricted: [
-			'Comatose', 'Contrary', 'Emergency Exit', 'Fur Coat', 'Good as Gold', 'Gorilla Tactics', 'Hadron Engine', 'Huge Power', 'Ice Scales', 'Illusion', 'Imposter',
-			'Innards Out', 'Magic Bounce', 'Neutralizing Gas', 'Orichalcum Pulse', 'Parental Bond', 'Poison Heal', 'Pure Power', 'Quick Draw', 'Simple', 'Speed Boost', 'Stakeout', 'Stench',
-			'Tinted Lens', 'Toxic Debris', 'Triage', 'Unburden', 'Water Bubble', 'Wimp Out', 'Wonder Guard',
+			'Arena Trap', 'Comatose', 'Contrary', 'Emergency Exit', 'Fur Coat', 'Good as Gold', 'Gorilla Tactics', 'Huge Power', 'Ice Scales', 'Illusion', 'Imposter',
+			'Innards Out', 'Magic Bounce', 'Magnet Pull', 'Neutralizing Gas', 'Orichalcum Pulse', 'Parental Bond', 'Poison Heal', 'Pure Power', 'Quick Draw', 'Shadow Tag',
+			'Simple', 'Speed Boost', 'Spicy Spray', 'Stakeout', 'Tinted Lens', 'Toxic Debris', 'Unburden', 'Water Bubble', 'Wimp Out', 'Wonder Guard',
 		],
 		onValidateSet(set) {
 			const species = this.dex.species.get(set.species);
@@ -3700,10 +3693,10 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			'Speed Boost', 'Heat Rock', 'King\'s Rock', 'Razor Fang', 'Quick Claw', 'Baton Pass', 'Last Respects', 'Shed Tail',
 		],
 	},
-	{
-		name: "[Gen 9] Pokebilities",
+	/* {
+		name: "[Gen 9 Champions] Pokebilities",
 		desc: `Pok&eacute;mon have all of their released abilities simultaneously.`,
-		mod: 'pokebilities',
+		mod: 'championspokebilities',
 		searchShow: false,
 		ruleset: ['Standard OMs', 'Sleep Moves Clause'],
 		banlist: [
@@ -3766,7 +3759,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 			}
 			pokemon.m.innates = undefined;
 		},
-	},
+	}, */
 	{
 		name: "[Gen 9] Pokemoves",
 		desc: `Put a Pok&eacute;mon's name in a moveslot to turn them into a move. The move has 8 PP, 100% accuracy, and a category and Base Power matching their highest attacking stat. Use /pokemove for more info.`,

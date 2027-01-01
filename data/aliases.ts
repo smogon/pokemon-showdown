@@ -72,7 +72,7 @@ export const Aliases: import('../sim/dex').AliasesTable = {
 	gen6ph: "[Gen 6] Pure Hackmons",
 	gen6hackmons: "[Gen 6] Pure Hackmons",
 	sp: "[Gen 9] Shared Power",
-	pokeaaa: "[Gen 9] Pokebilities AAA",
+	pokeaaa: "[Gen 9 Champions] Pokebilities AAA",
 	cc1v1: "[Gen 9] Challenge Cup 1v1",
 	cc2v2: "[Gen 9] Challenge Cup 2v2",
 	hc: "[Gen 9] Hackmons Cup",
