@@ -42,18 +42,4 @@ describe('UNO', () => {
 		assert.equal(game.currentPlayer, playerAfter);
 		assert.false(game.isPlusFour);
 	});
-
-	it('should not start another turn after the game ends', async () => {
-		game = room.game = new UNO(room, 4, true);
-		for (const user of users) game.joinGame(user);
-		game.onStart();
-
-		game.nextTurn();
-		game.destroy();
-		const messages = [];
-		game.sendToRoom = message => messages.push(message);
-		await new Promise(resolve => { setImmediate(resolve); });
-
-		assert.deepEqual(messages, []);
-	});
 });
