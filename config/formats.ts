@@ -587,7 +587,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		mod: 'gen2',
 		ruleset: ['[Gen 2] UU'],
 		banlist: [
-			'UU', 'Aerodactyl', 'Ampharos', 'Bellossom', 'Blastoise', 'Chansey', 'Electabuzz', 'Girafarig', 'Gligar', 'Granbull', 'Gyarados', 'Haunter',
+			'Aerodactyl', 'Ampharos', 'Bellossom', 'Blastoise', 'Chansey', 'Electabuzz', 'Girafarig', 'Gligar', 'Granbull', 'Gyarados', 'Haunter',
 			'Hypno', 'Kadabra', 'Lanturn', 'Magneton', 'Mr. Mime', 'Nidoqueen', 'Piloswine', 'Pinsir', 'Quagsire', 'Qwilfish', 'Scyther', 'Slowbro', 'Swagger',
 		],
 		unbanlist: ['Agility + Baton Pass'],
