@@ -4619,7 +4619,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 					this.ruleTable.isRestricted(`ability:${this.dex.abilities.get(set.ability).id}`)) {
 					const nativeMegaPrimal = (item.megaStone || item.isPrimalOrb) && item.itemUser?.includes(species.baseSpecies);
 					const nativeRusted = item.name.startsWith('Rusted') &&
-						(item.itemUser?.includes(species.baseSpecies) || item.name.includes(species.baseSpecies));
+						item.itemUser?.some(user => this.dex.species.get(user).baseSpecies === species.baseSpecies);
 					const isForcedForme = !!item.forcedForme &&
 						(species.baseSpecies === this.dex.species.get(item.forcedForme).baseSpecies);
 					if (!nativeMegaPrimal && !nativeRusted && !isForcedForme) {
