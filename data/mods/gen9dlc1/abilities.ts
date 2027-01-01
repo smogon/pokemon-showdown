@@ -28,7 +28,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				pokemon.useItem(pokemon, this.effect)) {
 				this.effectState.fromBooster = true;
 				this.effectState.bestStat = pokemon.getBestStat(false, true);
-				this.add('-start', pokemon, 'ability: Protosynthesis', '[fromitem]');
+				this.add('-activate', pokemon, 'ability: Protosynthesis', '[fromitem]');
 				this.add('-start', pokemon, 'protosynthesis' + this.effectState.bestStat);
 			}
 		},

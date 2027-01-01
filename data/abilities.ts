@@ -3526,8 +3526,13 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 				pokemon.useItem(pokemon, this.effect)) {
 				this.effectState.fromBooster = true;
 				this.effectState.bestStat = pokemon.getBestStat(false, true);
-				this.add('-start', pokemon, 'ability: Protosynthesis', '[fromitem]');
+				this.add('-activate', pokemon, 'ability: Protosynthesis', '[fromitem]');
 				this.add('-start', pokemon, 'protosynthesis' + this.effectState.bestStat);
+			}
+		},
+		onUpdate(pokemon) {
+			if (pokemon.isStarted && !this.effectState.bestStat && pokemon.hasItem('boosterenergy')) {
+				((this.effect as any).onStart as (p: Pokemon) => void).call(this, pokemon);
 			}
 		},
 		onWeatherChange(pokemon) {
@@ -3548,9 +3553,13 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 				pokemon.useItem(pokemon, this.effect)) {
 				this.effectState.fromBooster = true;
 				this.effectState.bestStat = pokemon.getBestStat(false, true);
-				this.add('-start', pokemon, 'ability: Protosynthesis', '[fromitem]');
+				this.add('-activate', pokemon, 'ability: Protosynthesis', '[fromitem]');
 				this.add('-start', pokemon, 'protosynthesis' + this.effectState.bestStat);
 			}
+		},
+		onEnd(pokemon) {
+			if (pokemon.beingCalledBack || !this.effectState.bestStat) return;
+			this.add('-end', pokemon, 'Protosynthesis', '[silent]');
 		},
 		onModifyAtkPriority: 5,
 		onModifyAtk(atk, pokemon) {
@@ -3583,7 +3592,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 		onModifySpe(spe, pokemon) {
 			if (this.effectState.bestStat === 'spe') {
 				this.debug('Protosynthesis spe boost');
-				return this.chainModify([5325, 4096]);
+				return this.chainModify(1.5);
 			}
 		},
 		flags: { failroleplay: 1, noreceiver: 1, noentrain: 1, notrace: 1, failskillswap: 1, notransform: 1 },
@@ -3676,8 +3685,13 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 				pokemon.useItem(pokemon, this.effect)) {
 				this.effectState.fromBooster = true;
 				this.effectState.bestStat = pokemon.getBestStat(false, true);
-				this.add('-start', pokemon, 'ability: Quark Drive', '[fromitem]');
+				this.add('-activate', pokemon, 'ability: Quark Drive', '[fromitem]');
 				this.add('-start', pokemon, 'quarkdrive' + this.effectState.bestStat);
+			}
+		},
+		onUpdate(pokemon) {
+			if (pokemon.isStarted && !this.effectState.bestStat && pokemon.hasItem('boosterenergy')) {
+				((this.effect as any).onStart as (p: Pokemon) => void).call(this, pokemon);
 			}
 		},
 		onTerrainChange(pokemon) {
@@ -3697,9 +3711,13 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 				pokemon.useItem(pokemon, this.effect)) {
 				this.effectState.fromBooster = true;
 				this.effectState.bestStat = pokemon.getBestStat(false, true);
-				this.add('-start', pokemon, 'ability: Quark Drive', '[fromitem]');
+				this.add('-activate', pokemon, 'ability: Quark Drive', '[fromitem]');
 				this.add('-start', pokemon, 'quarkdrive' + this.effectState.bestStat);
 			}
+		},
+		onEnd(pokemon) {
+			if (pokemon.beingCalledBack || !this.effectState.bestStat) return;
+			this.add('-end', pokemon, 'Quark Drive', '[silent]');
 		},
 		onModifyAtkPriority: 5,
 		onModifyAtk(atk, pokemon) {
@@ -3732,7 +3750,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 		onModifySpe(spe, pokemon) {
 			if (this.effectState.bestStat === 'spe') {
 				this.debug('Quark Drive spe boost');
-				return this.chainModify([5325, 4096]);
+				return this.chainModify(1.5);
 			}
 		},
 		flags: { failroleplay: 1, noreceiver: 1, noentrain: 1, notrace: 1, failskillswap: 1, notransform: 1 },
