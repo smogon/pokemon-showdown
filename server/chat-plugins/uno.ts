@@ -302,6 +302,7 @@ export class UNO extends Rooms.RoomGame<UNOPlayer> {
 
 	nextTurn(starting?: boolean) {
 		void this.onAwaitUno().then(() => {
+			if (this.ended) return;
 			if (!starting) this.onNextPlayer();
 
 			if (this.timer) clearTimeout(this.timer);
