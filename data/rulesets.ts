@@ -3015,7 +3015,7 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 		checkCanLearn(move, species, setSources, set) {
 			const impersonation = this.dex.species.get(set.name);
 			const baseCheckCanLearn = this.checkCanLearn(move, species, setSources, set);
-			if (baseCheckCanLearn) return baseCheckCanLearn;
+			if (baseCheckCanLearn || impersonation.baseSpecies === species.baseSpecies) return baseCheckCanLearn;
 			return this.checkCanLearn(move, impersonation, this.allSources(impersonation), set);
 		},
 		onResidualOrder: 29,
