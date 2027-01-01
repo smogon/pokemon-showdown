@@ -2688,7 +2688,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		damageCallback(pokemon) {
 			const lastDamagedBy = pokemon.getLastDamagedBy(true);
 			if (lastDamagedBy !== undefined) {
-				return (lastDamagedBy.damage * 1.5) || 1;
+				return this.trunc(lastDamagedBy.damage * 1.5) || 1;
 			}
 			return 0;
 		},
@@ -11669,7 +11669,7 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		damageCallback(pokemon) {
 			const lastDamagedBy = pokemon.getLastDamagedBy(true);
 			if (lastDamagedBy !== undefined) {
-				return (lastDamagedBy.damage * 1.5) || 1;
+				return this.trunc(lastDamagedBy.damage * 1.5) || 1;
 			}
 			return 0;
 		},

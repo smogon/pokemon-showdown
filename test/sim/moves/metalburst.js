@@ -69,4 +69,17 @@ describe('Metal Burst', () => {
 		assert.fullHP(blissey);
 		assert.equal(manectric.hp, manectric.maxhp - battle.dex.moves.get('dragonrage').damage * 1.5);
 	});
+
+	it(`should deal truncated damage to a Substitute`, () => {
+		battle = common.createBattle([[
+			{ species: 'wynaut', level: 1, moves: ['substitute', 'seismictoss'] },
+		], [
+			{ species: 'registeel', item: 'laggingtail', moves: ['metalburst'] },
+		]]);
+		battle.makeChoices('move substitute', 'move metalburst');
+		const wynaut = battle.p1.active[0];
+		const subHp = wynaut.volatiles['substitute'].hp;
+		battle.makeChoices('move seismictoss', 'move metalburst');
+		assert.equal(wynaut.volatiles['substitute'].hp, subHp - 1);
+	});
 });
