@@ -2756,7 +2756,8 @@ export const Rulesets: import('../sim/dex-formats').FormatDataTable = {
 					s.types.every(type => species.types.includes(type)) &&
 					s.types.length === species.types.length && !this.ruleTable.isBannedSpecies(s)
 				));
-			const someCanLearn = matchingSpecies.some(s => this.checkCanLearn(move, s, setSources, set) === null);
+			const someCanLearn = matchingSpecies.some(s =>
+				s.id !== species.id && this.checkCanLearn(move, s, this.allSources(s), set) === null);
 			if (someCanLearn) return null;
 			return this.checkCanLearn(move, species, setSources, set);
 		},
