@@ -5,8 +5,8 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	},
 	milotic: {
 		inherit: true,
-		evoType: "other",
-		evoCondition: "trade holding Prism Scale or level-up with high Beauty",
+		evoType: "levelExtra",
+		evoCondition: "with high Beauty",
 	},
 	magnezone: {
 		inherit: true,

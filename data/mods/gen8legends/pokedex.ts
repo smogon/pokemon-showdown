@@ -5,7 +5,12 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	},
 	quilava: {
 		inherit: true,
+		evoLevel: 17,
 		evos: ["Typhlosion-Hisui"],
+	},
+	porygon2: {
+		inherit: true,
+		evoType: "useItem",
 	},
 	cherrimsunshine: {
 		inherit: true,
@@ -14,6 +19,10 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	mimejr: {
 		inherit: true,
 		evos: ["Mr. Mime"],
+	},
+	porygonz: {
+		inherit: true,
+		evoType: "useItem",
 	},
 	dewott: {
 		inherit: true,

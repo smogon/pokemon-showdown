@@ -1,4 +1,8 @@
 export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable = {
+	raticatealola: {
+		inherit: true,
+		evoCondition: undefined, // no inherit
+	},
 	pichu: {
 		inherit: true,
 		evos: [],
@@ -35,6 +39,11 @@ export const Pokedex: import('../../../sim/dex-species').ModdedSpeciesDataTable 
 	gloom: {
 		inherit: true,
 		evos: ["Vileplume"],
+	},
+	persianalola: {
+		inherit: true,
+		evoType: undefined, // no inherit
+		evoLevel: 28,
 	},
 	poliwhirl: {
 		inherit: true,
