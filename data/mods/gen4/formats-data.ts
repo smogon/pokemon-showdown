@@ -757,7 +757,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		tier: "NU",
 	},
 	mamoswine: {
-		tier: "(OU)",
+		tier: "OU",
 	},
 	corsola: {
 		tier: "ZU",
