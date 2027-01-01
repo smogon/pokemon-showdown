@@ -186,8 +186,6 @@ export const Scripts: ModdedBattleScriptsData = {
 				return;
 			}
 
-			if (target?.subFainted) target.subFainted = null;
-
 			this.battle.setActiveMove(move, pokemon, target);
 
 			if (pokemon.moveThisTurn || !this.battle.runEvent('BeforeMove', pokemon, target, move)) {
@@ -468,6 +466,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				this.battle.lastDamage = 0;
 			}
 
+			const targetHadSubstitute = target.volatiles.has('substitute');
 			// If damage is 0 and not false it means it didn't miss, let's calc.
 			if (damage !== false) {
 				if (move.multihit) {
@@ -481,6 +480,7 @@ export const Scripts: ModdedBattleScriptsData = {
 						}
 					}
 					hits = Math.floor(hits);
+					let brokeSubstitute = false;
 					// In gen 1, all the hits have the same damage for multihits move
 					let moveDamage: number | undefined | false = 0;
 					let i: number;
@@ -490,16 +490,21 @@ export const Scripts: ModdedBattleScriptsData = {
 						moveDamage = this.moveHit(target, pokemon, move);
 						if (moveDamage === false) break;
 						damage = (moveDamage || 0);
-						// Move damage is fixed to be the first move's damage
-						if (i === 0) move.damage = damage;
-						if (target.subFainted) {
+						if (i !== 0) continue;
+
+						// Breaking Substitute on hit one ends the move without announcing a hit count
+						if (targetHadSubstitute && !target.volatiles.has('substitute')) {
+							brokeSubstitute = true;
 							i++;
 							break;
 						}
+						// Move damage is fixed to be the first move's damage
+						// Substitute absorbs the hit and returns 0. Read the uncapped damage for subsequent hits
+						move.damage = targetHadSubstitute ? this.battle.lastDamage : damage;
 					}
 					move.damage = null;
 					if (i === 0) return 1;
-					this.battle.add('-hitcount', target, i);
+					if (!brokeSubstitute) this.battle.add('-hitcount', target, i);
 				} else {
 					damage = this.moveHit(target, pokemon, move);
 				}
@@ -510,7 +515,7 @@ export const Scripts: ModdedBattleScriptsData = {
 			}
 
 			if (move.selfdestruct) {
-				if (!target.subFainted) {
+				if (!targetHadSubstitute || target.volatiles.has('substitute')) {
 					this.battle.faint(pokemon, pokemon, move);
 				} else {
 					this.battle.hint(`In Gen 1, the user of ${move.name} will not take damage if it breaks a Substitute.`);

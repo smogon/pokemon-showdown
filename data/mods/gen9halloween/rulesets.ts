@@ -23,7 +23,7 @@ export const RUBBA_DUB_SUB_MOVES: { [f: string]: string } = {
 	'cchang21': 'Wish',
 	'goodchap': 'Sketch',
 	'cat111ca': 'Giga Drain',
-	'dragonpheonix333': 'Tailwind',
+	'dragonphoenix333': 'Tailwind',
 	'bloatationdevice': 'Rage Fist',
 	'mena': 'Wish',
 	'mafusimp': 'Thunder',

@@ -27,6 +27,14 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: "Past",
 	},
+	adrenalineorb: {
+		inherit: true,
+		onAfterBoost(boost, target, source, effect) {
+			if (effect.name === 'Intimidate' && target.boosts['spe'] < 6 && boost.atk) {
+				target.useItem();
+			}
+		},
+	},
 	aerodactylite: {
 		inherit: true,
 		isNonstandard: null,

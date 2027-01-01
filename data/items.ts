@@ -119,10 +119,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 			// which deletes boost.atk,
 			// but not if the holder's attack is already at -6 (or +6 if it has Contrary),
 			// which sets boost.atk to 0
-			if (target.boosts['spe'] === 6 || boost.atk === 0) {
-				return;
-			}
-			if (effect.name === 'Intimidate') {
+			if (effect.name === 'Intimidate' && target.boosts['spe'] < 6 && boost.atk !== 0) {
 				target.useItem();
 			}
 		},
@@ -7460,7 +7457,7 @@ export const Items: import('../sim/dex-items').ItemDataTable = {
 		gen: 9,
 	},
 	upgrade: {
-		name: "Up-Grade",
+		name: "Upgrade",
 		spritenum: 523,
 		fling: {
 			basePower: 30,

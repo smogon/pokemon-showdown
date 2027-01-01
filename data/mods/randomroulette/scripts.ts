@@ -7,6 +7,9 @@ export const Scripts: ModdedBattleScriptsData = {
 	start() {
 		// Choose a random format
 		this.gen = this.random(1, 10);
+		if (this.format.id.includes('sharedpower')) {
+			this.gen = this.random(3, 10);
+		}
 		const format = Dex.formats.get(
 			`gen${this.gen}randombattle@@@${[...this.format.ruleset, ...(this.format.customRules || [])].join(',')}`
 		);

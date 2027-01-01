@@ -237,6 +237,11 @@ export class UNO extends Rooms.RoomGame<UNOPlayer> {
 
 		if (removingCurrentPlayer) {
 			this.onNextPlayer();
+			if (this.isPlusFour) {
+				// the next player already drew 4 cards, so their turn is still skipped
+				this.isPlusFour = false;
+				this.onNextPlayer();
+			}
 		}
 		this.removePlayer(player);
 		if (removingCurrentPlayer) {

@@ -313,7 +313,7 @@
         ]
     },
     "arcanine": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
@@ -323,7 +323,7 @@
         ]
     },
     "arcaninehisui": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
@@ -438,7 +438,7 @@
         ]
     },
     "farfetchd": {
-        "level": 60,
+        "level": 61,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -459,7 +459,7 @@
         ]
     },
     "gengarmega": {
-        "level": 48,
+        "level": 47,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -865,7 +865,7 @@
         ]
     },
     "ampharos": {
-        "level": 53,
+        "level": 52,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -900,7 +900,7 @@
         ]
     },
     "politoed": {
-        "level": 51,
+        "level": 50,
         "sets": [
             {
                 "role": "Choice Item user",
@@ -931,7 +931,7 @@
         ]
     },
     "umbreon": {
-        "level": 53,
+        "level": 54,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -1262,7 +1262,7 @@
         ]
     },
     "sableye": {
-        "level": 58,
+        "level": 57,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -1307,7 +1307,7 @@
         ]
     },
     "aggron": {
-        "level": 56,
+        "level": 57,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
@@ -1427,7 +1427,7 @@
         ]
     },
     "cameruptmega": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -1651,7 +1651,7 @@
         ]
     },
     "salamence": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Doubles Wallbreaker",
@@ -1661,7 +1661,7 @@
         ]
     },
     "salamencemega": {
-        "level": 45,
+        "level": 44,
         "sets": [
             {
                 "role": "Doubles Wallbreaker",
@@ -1867,7 +1867,7 @@
         ]
     },
     "staraptormega": {
-        "level": 44,
+        "level": 43,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -2034,7 +2034,7 @@
         ]
     },
     "lucariomegaz": {
-        "level": 47,
+        "level": 46,
         "sets": [
             {
                 "role": "Offensive Protect",
@@ -2069,7 +2069,7 @@
         ]
     },
     "abomasnow": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
@@ -2135,7 +2135,7 @@
         ]
     },
     "glaceon": {
-        "level": 54,
+        "level": 55,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -2225,7 +2225,7 @@
         ]
     },
     "froslassmega": {
-        "level": 45,
+        "level": 44,
         "sets": [
             {
                 "role": "Doubles Support",
@@ -2325,7 +2325,7 @@
         ]
     },
     "regigigas": {
-        "level": 53,
+        "level": 54,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -2601,7 +2601,7 @@
         ]
     },
     "krookodile": {
-        "level": 50,
+        "level": 49,
         "sets": [
             {
                 "role": "Choice Item user",
@@ -2950,7 +2950,7 @@
         ]
     },
     "chesnaughtmega": {
-        "level": 52,
+        "level": 53,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -3156,7 +3156,7 @@
         ]
     },
     "meowstic": {
-        "level": 54,
+        "level": 53,
         "sets": [
             {
                 "role": "Doubles Bulky Attacker",
@@ -3331,7 +3331,7 @@
         ]
     },
     "tyrantrum": {
-        "level": 52,
+        "level": 53,
         "sets": [
             {
                 "role": "Choice Item user",
@@ -3897,7 +3897,7 @@
         ]
     },
     "appletun": {
-        "level": 57,
+        "level": 58,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -4023,7 +4023,7 @@
         ]
     },
     "runerigus": {
-        "level": 54,
+        "level": 55,
         "sets": [
             {
                 "role": "Doubles Bulky Setup",
@@ -4063,7 +4063,7 @@
         ]
     },
     "falinksmega": {
-        "level": 49,
+        "level": 50,
         "sets": [
             {
                 "role": "Doubles Setup Sweeper",
@@ -4259,7 +4259,7 @@
         ]
     },
     "meowscarada": {
-        "level": 49,
+        "level": 50,
         "sets": [
             {
                 "role": "Choice Item user",
@@ -4536,7 +4536,7 @@
         ]
     },
     "flamigo": {
-        "level": 53,
+        "level": 52,
         "sets": [
             {
                 "role": "Choice Item user",
@@ -4651,7 +4651,7 @@
         ]
     },
     "baxcaliburmega": {
-        "level": 49,
+        "level": 48,
         "sets": [
             {
                 "role": "Offensive Protect",

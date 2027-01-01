@@ -80,6 +80,7 @@ export const commands: Chat.ChatCommands = {
 	ds6: 'dexsearch',
 	ds7: 'dexsearch',
 	ds8: 'dexsearch',
+	ds9: 'dexsearch',
 	dsearch: 'dexsearch',
 	nds: 'dexsearch',
 	async dexsearch(target, room, user, connection, cmd, message) {

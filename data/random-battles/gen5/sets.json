@@ -221,7 +221,7 @@
         ]
     },
     "ninetales": {
-        "level": 78,
+        "level": 79,
         "sets": [
             {
                 "role": "Bulky Setup",
@@ -837,7 +837,7 @@
         ]
     },
     "jolteon": {
-        "level": 79,
+        "level": 78,
         "sets": [
             {
                 "role": "Fast Attacker",
@@ -1066,7 +1066,7 @@
         ]
     },
     "noctowl": {
-        "level": 95,
+        "level": 94,
         "sets": [
             {
                 "role": "Bulky Support",
@@ -1624,7 +1624,7 @@
         ]
     },
     "raikou": {
-        "level": 76,
+        "level": 75,
         "sets": [
             {
                 "role": "Fast Attacker",
@@ -1710,7 +1710,7 @@
         ]
     },
     "celebi": {
-        "level": 80,
+        "level": 79,
         "sets": [
             {
                 "role": "Fast Attacker",
@@ -1786,7 +1786,7 @@
         ]
     },
     "linoone": {
-        "level": 84,
+        "level": 83,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -1871,7 +1871,7 @@
         ]
     },
     "gardevoir": {
-        "level": 86,
+        "level": 87,
         "sets": [
             {
                 "role": "Fast Attacker",
@@ -2189,7 +2189,7 @@
         ]
     },
     "grumpig": {
-        "level": 90,
+        "level": 91,
         "sets": [
             {
                 "role": "Bulky Attacker",
@@ -2244,7 +2244,7 @@
         ]
     },
     "altaria": {
-        "level": 87,
+        "level": 88,
         "sets": [
             {
                 "role": "Bulky Setup",
@@ -2425,7 +2425,7 @@
         ]
     },
     "tropius": {
-        "level": 91,
+        "level": 92,
         "sets": [
             {
                 "role": "Staller",
@@ -2704,7 +2704,7 @@
         ]
     },
     "deoxys": {
-        "level": 73,
+        "level": 74,
         "sets": [
             {
                 "role": "Wallbreaker",
@@ -2744,7 +2744,7 @@
         ]
     },
     "deoxysspeed": {
-        "level": 78,
+        "level": 79,
         "sets": [
             {
                 "role": "Fast Support",
@@ -3163,7 +3163,7 @@
         ]
     },
     "lucario": {
-        "level": 81,
+        "level": 82,
         "sets": [
             {
                 "role": "Fast Attacker",
@@ -3179,7 +3179,7 @@
         ]
     },
     "hippowdon": {
-        "level": 80,
+        "level": 81,
         "sets": [
             {
                 "role": "Bulky Support",
@@ -3265,7 +3265,7 @@
         ]
     },
     "magnezone": {
-        "level": 82,
+        "level": 81,
         "sets": [
             {
                 "role": "Fast Attacker",
@@ -3663,7 +3663,7 @@
         ]
     },
     "cresselia": {
-        "level": 80,
+        "level": 79,
         "sets": [
             {
                 "role": "Bulky Setup",
@@ -3739,7 +3739,7 @@
         ]
     },
     "arceus": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -3750,7 +3750,7 @@
         ]
     },
     "arceusbug": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Bulky Setup",
@@ -3765,7 +3765,7 @@
         ]
     },
     "arceusdark": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Bulky Setup",
@@ -3775,7 +3775,7 @@
         ]
     },
     "arceusdragon": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -3791,7 +3791,7 @@
         ]
     },
     "arceuselectric": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -3801,7 +3801,7 @@
         ]
     },
     "arceusfighting": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Bulky Setup",
@@ -3811,7 +3811,7 @@
         ]
     },
     "arceusfire": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -3821,7 +3821,7 @@
         ]
     },
     "arceusflying": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Bulky Setup",
@@ -3831,7 +3831,7 @@
         ]
     },
     "arceusghost": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Bulky Attacker",
@@ -3841,7 +3841,7 @@
         ]
     },
     "arceusgrass": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Bulky Setup",
@@ -3856,7 +3856,7 @@
         ]
     },
     "arceusground": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -3872,7 +3872,7 @@
         ]
     },
     "arceusice": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Bulky Setup",
@@ -3882,7 +3882,7 @@
         ]
     },
     "arceuspoison": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -3893,7 +3893,7 @@
         ]
     },
     "arceuspsychic": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -3904,7 +3904,7 @@
         ]
     },
     "arceusrock": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -3920,7 +3920,7 @@
         ]
     },
     "arceussteel": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Bulky Attacker",
@@ -3935,7 +3935,7 @@
         ]
     },
     "arceuswater": {
-        "level": 71,
+        "level": 70,
         "sets": [
             {
                 "role": "Bulky Attacker",
@@ -4406,7 +4406,7 @@
         ]
     },
     "archeops": {
-        "level": 75,
+        "level": 76,
         "sets": [
             {
                 "role": "Fast Attacker",
@@ -4826,7 +4826,7 @@
         ]
     },
     "volcarona": {
-        "level": 73,
+        "level": 74,
         "sets": [
             {
                 "role": "Setup Sweeper",
@@ -4907,7 +4907,7 @@
         ]
     },
     "thundurustherian": {
-        "level": 74,
+        "level": 73,
         "sets": [
             {
                 "role": "Fast Attacker",

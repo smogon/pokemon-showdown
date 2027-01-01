@@ -1825,7 +1825,7 @@ export class Battle {
 		boost = target.getCappedBoost(boost);
 		boost = this.runEvent('TryBoost', target, source, effect, { ...boost });
 		let success = null;
-		let boosted = isSecondary;
+		let abilityAnnounced = isSecondary;
 		let boostName: BoostID;
 		for (boostName in boost) {
 			const currentBoost: SparseBoostsTable = {
@@ -1857,9 +1857,9 @@ export class Battle {
 					} else if (effect.effectType === 'Item') {
 						this.add(msg, target, boostName, boostBy, '[from] item: ' + effect.name);
 					} else {
-						if (effect.effectType === 'Ability' && !boosted) {
+						if (effect.effectType === 'Ability' && !abilityAnnounced) {
 							this.add('-ability', target, effect.name, 'boost');
-							boosted = true;
+							abilityAnnounced = true;
 						}
 						this.add(msg, target, boostName, boostBy);
 					}
@@ -2022,7 +2022,6 @@ export class Battle {
 					substitute.hp -= damage;
 					if (substitute.hp <= 0) {
 						foe.removeVolatile('substitute');
-						foe.subFainted = true;
 					} else {
 						this.add('-activate', foe, 'Substitute', '[damage]');
 					}
@@ -2608,7 +2607,6 @@ export class Battle {
 			}
 			action.target.fainted = false;
 			action.target.faintQueued = false;
-			action.target.subFainted = false;
 			action.target.status = '';
 			action.target.hp = 1; // Needed so hp functions works
 			action.target.sethp(action.target.maxhp / 2);

@@ -175,7 +175,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		boost = target.getCappedBoost(boost);
 		boost = this.runEvent('TryBoost', target, source, effect, { ...boost });
 		let success = null;
-		let boosted = isSecondary;
+		let abilityAnnounced = isSecondary;
 		let boostName: BoostID;
 		if (target.set.name === 'phoopes') {
 			if (boost.spa) {
@@ -215,9 +215,9 @@ export const Scripts: ModdedBattleScriptsData = {
 					} else if (effect.effectType === 'Item') {
 						this.add(msg, target, boostName, boostBy, '[from] item: ' + effect.name);
 					} else {
-						if (effect.effectType === 'Ability' && !boosted) {
+						if (effect.effectType === 'Ability' && !abilityAnnounced) {
 							this.add('-ability', target, effect.name, 'boost');
-							boosted = true;
+							abilityAnnounced = true;
 						}
 						this.add(msg, target, boostName, boostBy);
 					}
@@ -462,7 +462,6 @@ export const Scripts: ModdedBattleScriptsData = {
 			}
 			action.target.fainted = false;
 			action.target.faintQueued = false;
-			action.target.subFainted = false;
 			action.target.status = '';
 			action.target.hp = 1; // Needed so hp functions works
 			action.target.sethp(action.target.maxhp / 2);

@@ -215,6 +215,15 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		inherit: true,
 		isNonstandard: "Unobtainable",
 	},
+	lightningrod: {
+		inherit: true,
+		onTryHit(target, source, move) {
+			if (target !== source && move.type === 'Electric') {
+				this.boost({ spa: 1 });
+				return null;
+			}
+		},
+	},
 	lingeringaroma: {
 		inherit: true,
 		isNonstandard: "Unobtainable",
@@ -234,6 +243,15 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	mistysurge: {
 		inherit: true,
 		isNonstandard: "Unobtainable",
+	},
+	motordrive: {
+		inherit: true,
+		onTryHit(target, source, move) {
+			if (target !== source && move.type === 'Electric') {
+				this.boost({ spe: 1 });
+				return null;
+			}
+		},
 	},
 	multitype: {
 		inherit: true,
@@ -344,6 +362,15 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			pokemon.maybeTrapped = false;
 		},
 	},
+	sapsipper: {
+		inherit: true,
+		onTryHit(target, source, move) {
+			if (target !== source && move.type === 'Grass') {
+				this.boost({ atk: 1 });
+				return null;
+			}
+		},
+	},
 	serenegrace: {
 		inherit: true,
 		isNonstandard: "Unobtainable",
@@ -387,6 +414,15 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	steelworker: {
 		inherit: true,
 		isNonstandard: "Unobtainable",
+	},
+	stormdrain: {
+		inherit: true,
+		onTryHit(target, source, move) {
+			if (target !== source && move.type === 'Water') {
+				this.boost({ spa: 1 });
+				return null;
+			}
+		},
 	},
 	swordofruin: {
 		inherit: true,
@@ -465,6 +501,12 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	wellbakedbody: {
 		inherit: true,
 		isNonstandard: "Unobtainable",
+		onTryHit(target, source, move) {
+			if (target !== source && move.type === 'Fire') {
+				this.boost({ def: 2 });
+				return null;
+			}
+		},
 	},
 	wimpout: {
 		inherit: true,
@@ -483,6 +525,12 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	windrider: {
 		inherit: true,
 		isNonstandard: "Unobtainable",
+		onTryHit(target, source, move) {
+			if (target !== source && move.flags['wind']) {
+				this.boost({ atk: 1 }, target, target);
+				return null;
+			}
+		},
 	},
 	wonderguard: {
 		inherit: true,

@@ -1,4 +1,5 @@
 export const Scripts: ModdedBattleScriptsData = {
+	inherit: 'champions',
 	gen: 9,
 	init() {
 		// Since twoturnmove isn't currently implemented using linked volatiles,
@@ -212,7 +213,6 @@ export const Scripts: ModdedBattleScriptsData = {
 			}
 			action.target.fainted = false;
 			action.target.faintQueued = false;
-			action.target.subFainted = false;
 			action.target.status = '';
 			action.target.hp = 1; // Needed so hp functions works
 			action.target.sethp(action.target.maxhp / 2);
