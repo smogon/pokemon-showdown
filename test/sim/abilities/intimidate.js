@@ -31,6 +31,20 @@ describe('Intimidate', () => {
 		assert.statStage(battle.p1.active[0], 'atk', 0);
 	});
 
+	it('should not show the Substitute hint when U-turn KOs its target', () => {
+		battle = common.gen(4).createBattle([[
+			{ species: "Scizor", moves: ['uturn'] },
+			{ species: "Gyarados", ability: 'intimidate', moves: ['splash'] },
+		], [
+			{ species: "Magikarp", level: 1, moves: ['splash'] },
+			{ species: "Snorlax", moves: ['rest'] },
+		]]);
+		battle.makeChoices('move uturn', 'move splash');
+		battle.makeChoices('switch gyarados', '');
+		assert.fainted(battle.p2.active[0]);
+		assert.false.log(battle, '|-hint|In Gen 4, Intimidate');
+	});
+
 	it('should not activate if U-turn breaks the Substitute in Gen 4', () => {
 		battle = common.gen(4).createBattle({ gameType: 'doubles' }, [[
 			{ species: "Gengar", level: 1, item: 'leftovers', ability: 'levitate', moves: ['substitute'] },
@@ -46,6 +60,7 @@ describe('Intimidate', () => {
 
 		const activate = '|-ability|p2a: Gyarados|Intimidate|boost';
 		assert.false.log(battle, activate);
+		assert.log(battle, '|-hint|In Gen 4, Intimidate');
 		assert.statStage(battle.p1.active[0], 'atk', 0);
 		assert.statStage(battle.p1.active[1], 'atk', 0);
 
