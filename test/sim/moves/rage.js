@@ -18,9 +18,9 @@ describe('Rage [Gen 1]', () => {
 		]]);
 		const nidoking = battle.p1.active[0];
 		battle.makeChoices();
-		assert.equal(nidoking.volatiles['rage'].accuracy, 255);
+		assert.equal(nidoking.volatiles.get('rage').accuracy, 255);
 		battle.makeChoices();
-		assert.equal(nidoking.volatiles['rage'].accuracy, 127);
+		assert.equal(nidoking.volatiles.get('rage').accuracy, 127);
 		assert.log(battle, '-miss|p1a: Nidoking');
 	});
 });

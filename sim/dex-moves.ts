@@ -318,6 +318,7 @@ export interface ActiveMove extends MutableMove {
 	allies?: Pokemon[];
 	auraBooster?: Pokemon;
 	causedCrashDamage?: boolean;
+	flungItem?: ID;
 	forceStatus?: ID;
 	hasAuraBreak?: boolean;
 	hasBounced?: boolean;

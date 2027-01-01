@@ -19,7 +19,7 @@ describe('Lansat Berry', () => {
 		const holder = battle.p1.active[0];
 		battle.makeChoices('move sleeptalk', 'move aurasphere');
 		assert.false.holdsItem(holder);
-		assert('focusenergy' in holder.volatiles);
+		assert(holder.volatiles.has('focusenergy'));
 	});
 
 	it('should start to apply the effect even in middle of an attack', () => {

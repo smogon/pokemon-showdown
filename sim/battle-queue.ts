@@ -233,7 +233,7 @@ export class BattleQueue {
 						pokemon: action.pokemon,
 					}));
 				}
-				if (action.maxMove && !action.pokemon.volatiles['dynamax']) {
+				if (action.maxMove && !action.pokemon.volatiles.has('dynamax')) {
 					actions.unshift(...this.resolveAction({
 						choice: 'runDynamax',
 						pokemon: action.pokemon,
@@ -408,6 +408,12 @@ export class BattleQueue {
 		}
 	}
 
+	sort() {
+		// this.log.push('SORT ' + this.debugQueue());
+		this.battle.speedSort(this.list);
+		return this;
+	}
+
 	clear() {
 		this.list = [];
 	}
@@ -419,12 +425,6 @@ export class BattleQueue {
 		return this.list.map(
 			queueAction => this.debug(queueAction)
 		).join('\n') + '\n';
-	}
-
-	sort() {
-		// this.log.push('SORT ' + this.debugQueue());
-		this.battle.speedSort(this.list);
-		return this;
 	}
 }
 

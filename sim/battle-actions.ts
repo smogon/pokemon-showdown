@@ -170,7 +170,7 @@ export class BattleActions {
 				if (this.battle.gen === 1) {
 					pokemon.side.lastSelectedMoveSlot = 0;
 					for (const poke of pokemon.foes()) {
-						if (poke.volatiles['partialtrappinglock'] && poke.moveSlots[poke.side.lastSelectedMoveSlot].id === 'metronome') {
+						if (poke.volatiles.has('partialtrappinglock') && poke.moveSlots[poke.side.lastSelectedMoveSlot].id === 'metronome') {
 							// this is not done for Mirror Move, potentially resulting in a desync
 							poke.side.lastSelectedMove = 'metronome' as ID;
 							poke.side.lastEnemySelectedMove = 'metronome' as ID;
@@ -350,7 +350,7 @@ export class BattleActions {
 
 		// Dancer Petal Dance hack
 		// TODO: implement properly
-		const noLock = externalMove && !pokemon.volatiles['lockedmove'];
+		const noLock = externalMove && !pokemon.volatiles.has('lockedmove');
 
 		if (zMove) {
 			if (pokemon.illusion) {
@@ -400,7 +400,7 @@ export class BattleActions {
 				this.runMove(move.id, dancer, dancersTargetLoc, { sourceEffect: this.dex.abilities.get('dancer'), externalMove: true });
 			}
 		}
-		if (noLock && pokemon.volatiles['lockedmove']) delete pokemon.volatiles['lockedmove'];
+		if (noLock && pokemon.volatiles.has('lockedmove')) pokemon.volatiles.delete('lockedmove');
 		if (this.battle.gen <= 4) {
 			for (const faintData of this.battle.faintQueue) {
 				if (faintData.faintEventDone) continue;
@@ -688,7 +688,7 @@ export class BattleActions {
 		if (move.id === 'helpinghand') return new Array(targets.length).fill(true);
 		const hitResults: boolean[] = [];
 		for (const [i, target] of targets.entries()) {
-			if (target.volatiles['commanding']) {
+			if (target.volatiles.has('commanding')) {
 				hitResults[i] = false;
 			} else if (this.battle.gen >= 8 && move.id === 'toxic' && pokemon.hasType('Poison')) {
 				hitResults[i] = true;
@@ -765,7 +765,7 @@ export class BattleActions {
 					if (move.ohko === 'Ice' && this.battle.gen >= 7 && !pokemon.hasType('Ice')) {
 						accuracy = 20;
 					}
-					if (!target.volatiles['dynamax'] && pokemon.level >= target.level &&
+					if (!target.volatiles.has('dynamax') && pokemon.level >= target.level &&
 						(move.ohko === true || !target.hasType(move.ohko))) {
 						accuracy += (pokemon.level - target.level);
 					} else {
@@ -838,7 +838,7 @@ export class BattleActions {
 					} else {
 						this.battle.add('-activate', target, `move: ${move.name}`, '[broken]');
 					}
-					if (this.battle.gen >= 6) delete target.volatiles['stall'];
+					if (this.battle.gen >= 6) target.volatiles.delete('stall');
 				}
 			}
 		}
@@ -1347,7 +1347,7 @@ export class BattleActions {
 				this.battle.faint(source, source, move);
 			}
 			if (moveData.selfSwitch) {
-				if (this.battle.canSwitch(source.side) && !source.volatiles['commanded']) {
+				if (this.battle.canSwitch(source.side) && !source.volatiles.has('commanded')) {
 					didSomething = true;
 				} else {
 					didSomething = this.combineResults(didSomething, false);
@@ -1367,7 +1367,7 @@ export class BattleActions {
 				}
 			}
 			this.battle.debug('move failed because it did nothing');
-		} else if (move.selfSwitch && source.hp && !source.volatiles['commanded'] &&
+		} else if (move.selfSwitch && source.hp && !source.volatiles.has('commanded') &&
 			(this.battle.canSwitch(source.side) || move.id === 'revivalblessing')) {
 			source.switchFlag = move.id;
 		}
@@ -1710,7 +1710,7 @@ export class BattleActions {
 		if (!basePower) return 0;
 		basePower = this.battle.clampIntRange(basePower, 1);
 		// Hacked Max Moves have 0 base power, even if you Dynamax
-		if ((!source.volatiles['dynamax'] && move.isMax) || (move.isMax && this.dex.moves.get(move.baseMove).isMax)) {
+		if ((!source.volatiles.has('dynamax') && move.isMax) || (move.isMax && this.dex.moves.get(move.baseMove).isMax)) {
 			basePower = 0;
 		}
 

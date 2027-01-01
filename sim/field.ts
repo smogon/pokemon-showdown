@@ -5,19 +5,19 @@
  * @license MIT
  */
 
+import type { ConditionMap, EffectState } from './condition-map';
 import { State } from './state';
-import { type EffectState } from './pokemon';
 import { toID } from './dex';
 
 export class Field {
 	readonly battle: Battle;
 	readonly id: ID;
 
-	weather: ID;
+	#weather!: ID;
 	weatherState: EffectState;
-	terrain: ID;
+	#terrain!: ID;
 	terrainState: EffectState;
-	pseudoWeather: { [id: string]: EffectState };
+	#pseudoWeather: ConditionMap;
 
 	constructor(battle: Battle) {
 		this.battle = battle;
@@ -29,7 +29,33 @@ export class Field {
 		this.weatherState = this.battle.initEffectState({ id: '' });
 		this.terrain = '';
 		this.terrainState = this.battle.initEffectState({ id: '' });
-		this.pseudoWeather = {};
+		this.#pseudoWeather = battle.initConditionMap(this);
+	}
+
+	get weather() {
+		return this.#weather;
+	}
+	set weather(value: ID) {
+		if (this.#weather === value) return;
+		this.#weather = value;
+		this.battle.eventHandlers.updateField(this, 'weather');
+	}
+
+	get terrain() {
+		return this.#terrain;
+	}
+	set terrain(value: ID) {
+		if (this.#terrain === value) return;
+		this.#terrain = value;
+		this.battle.eventHandlers.updateField(this, 'terrain');
+	}
+
+	get pseudoWeather(): ConditionMap {
+		return this.#pseudoWeather;
+	}
+	set pseudoWeather(states: ConditionMap | Readonly<Record<string, EffectState>>) {
+		this.#pseudoWeather = this.battle.initConditionMap(this, states);
+		this.battle.eventHandlers.reindexConditions(this);
 	}
 
 	toJSON(): AnyObject {
@@ -192,23 +218,24 @@ export class Field {
 		if (source === 'debug') source = this.battle.sides[0].active[0];
 		status = this.battle.dex.conditions.get(status);
 
-		let state = this.pseudoWeather[status.id];
+		let state = this.pseudoWeather.get(status.id);
 		if (state) {
 			if (!(status as any).onFieldRestart) return false;
 			return this.battle.singleEvent('FieldRestart', status, state, this, source, sourceEffect);
 		}
-		state = this.pseudoWeather[status.id] = this.battle.initEffectState({
+		state = this.battle.initEffectState({
 			id: status.id,
 			source,
 			sourceSlot: source?.getSlot(),
 			duration: status.duration,
 		});
+		this.#pseudoWeather.set(status.id, state);
 		if (status.durationCallback) {
 			if (!source) throw new Error(`setting fieldcond without a source`);
 			state.duration = status.durationCallback.call(this.battle, source, source, sourceEffect);
 		}
 		if (!this.battle.singleEvent('FieldStart', status, state, this, source, sourceEffect)) {
-			delete this.pseudoWeather[status.id];
+			this.pseudoWeather.delete(status.id);
 			return false;
 		}
 		this.battle.runEvent('PseudoWeatherChange', source, source, status);
@@ -217,15 +244,15 @@ export class Field {
 
 	getPseudoWeather(status: string | Effect) {
 		status = this.battle.dex.conditions.get(status);
-		return this.pseudoWeather[status.id] ? status : null;
+		return this.pseudoWeather.has(status.id) ? status : null;
 	}
 
 	removePseudoWeather(status: string | Effect) {
 		status = this.battle.dex.conditions.get(status);
-		const state = this.pseudoWeather[status.id];
+		const state = this.pseudoWeather.get(status.id);
 		if (!state) return false;
 		this.battle.singleEvent('FieldEnd', status, state, this);
-		delete this.pseudoWeather[status.id];
+		this.pseudoWeather.delete(status.id);
 		return true;
 	}
 

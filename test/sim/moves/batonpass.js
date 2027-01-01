@@ -22,9 +22,9 @@ describe(`Baton Pass`, () => {
 		const wingull = battle.p1.active[0];
 		assert.species(wingull, 'Wingull');
 		assert.statStage(wingull, 'atk', 2);
-		assert('focusenergy' in wingull.volatiles);
-		assert('substitute' in wingull.volatiles);
-		assert('leechseed' in wingull.volatiles);
+		assert(wingull.volatiles.has('focusenergy'));
+		assert(wingull.volatiles.has('substitute'));
+		assert(wingull.volatiles.has('leechseed'));
 	});
 
 	it(`should fail to switch the user out if no Pokemon can be switched in`, () => {

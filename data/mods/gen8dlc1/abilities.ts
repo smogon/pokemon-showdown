@@ -23,7 +23,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				['mimikyu', 'mimikyutotem'].includes(target.species.id) && !target.transformed
 			) {
 				if (["rollout", "iceball"].includes(effect.id)) {
-					source.volatiles[effect.id].contactHitCount--;
+					source.volatiles.get(effect.id)!.contactHitCount--;
 				}
 
 				this.add("-activate", target, "ability: Disguise");
@@ -48,7 +48,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				target.species.id === 'eiscue' && !target.transformed
 			) {
 				if (["rollout", "iceball"].includes(effect.id)) {
-					source.volatiles[effect.id].contactHitCount--;
+					source.volatiles.get(effect.id)!.contactHitCount--;
 				}
 
 				this.add("-activate", target, "ability: Disguise");

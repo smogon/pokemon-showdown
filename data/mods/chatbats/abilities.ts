@@ -52,7 +52,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			pokemon.clearBoosts();
 			// forces the UI to update part II
 			this.add('-clearboost', pokemon, '[from] ability: Call Illumise', '[silent]');
-			for (const volatile in pokemon.volatiles) {
+			for (const volatile of pokemon.volatiles.keys()) {
 				this.add('-end', pokemon, volatile);
 			}
 			pokemon.clearVolatile(true);
@@ -108,7 +108,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			pokemon.clearBoosts();
 			// forces the UI to update part II
 			this.add('-clearboost', pokemon, '[from] ability: Call Volbeat', '[silent]');
-			for (const volatile in pokemon.volatiles) {
+			for (const volatile of pokemon.volatiles.keys()) {
 				this.add('-end', pokemon, volatile);
 			}
 			pokemon.clearVolatile(true);
@@ -369,7 +369,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (!['sudowoodo'].includes(target.species.id)) {
 				return;
 			}
-			const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+			const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 			if (hitSub) return;
 
 			if (!target.runImmunity(move.type)) return;
@@ -381,7 +381,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				return;
 			}
 
-			const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+			const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 			if (hitSub) return;
 
 			if (!target.runImmunity(move.type)) return;
@@ -436,7 +436,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (!['mimikyu', 'mimikyutotem'].includes(target.species.id)) {
 				return;
 			}
-			const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+			const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 			if (hitSub) return;
 
 			if (!target.runImmunity(move.type)) return;
@@ -448,7 +448,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				return;
 			}
 
-			const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+			const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 			if (hitSub) return;
 
 			if (!target.runImmunity(move.type)) return;
@@ -533,13 +533,13 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		onModifyAtkPriority: 1,
 		onModifyAtk(atk, pokemon) {
-			if (pokemon.volatiles['dynamax']) return;
+			if (pokemon.volatiles.has('dynamax')) return;
 			this.debug('bsc Attack boost');
 			return this.chainModify(1.5);
 		},
 		// ends move lock properly
 		onAfterMove(pokemon) {
-			if (pokemon.volatiles['bloodsoakedcrescent']?.duration === 1) {
+			if (pokemon.volatiles.get('bloodsoakedcrescent')?.duration === 1) {
 				pokemon.removeVolatile('bloodsoakedcrescent');
 				this.add('-end', pokemon, 'Blood-Soaked Rage');
 			}
@@ -547,7 +547,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		// applies move lock
 		onAfterMoveSecondarySelf(pokemon, source, move) {
 			if (move.id === 'dragondance') return;
-			if (!pokemon.volatiles['bloodsoakedcrescent']) {
+			if (!pokemon.volatiles.has('bloodsoakedcrescent')) {
 				this.add('-start', pokemon, 'Blood-Soaked Rage');
 			}
 			pokemon.addVolatile('bloodsoakedcrescent');
@@ -559,7 +559,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			onResidual(target) {
 				if (target.status === 'slp') {
 					// don't lock, and bypass confusion for calming
-					delete target.volatiles['bloodsoakedcrescent'];
+					target.volatiles.delete('bloodsoakedcrescent');
 				}
 				this.effectState.trueDuration--;
 			},
@@ -577,7 +577,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				target.addVolatile('confusion');
 			},
 			onLockMove(pokemon) {
-				if (pokemon.volatiles['dynamax']) return;
+				if (pokemon.volatiles.has('dynamax')) return;
 				return this.effectState.move;
 			},
 		},

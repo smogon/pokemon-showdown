@@ -65,8 +65,9 @@ export const Conditions: import('../../../sim/dex-conditions').ModdedConditionDa
 	confusion: {
 		inherit: true,
 		onBeforeMove(pokemon) {
-			pokemon.volatiles['confusion'].time--;
-			if (!pokemon.volatiles['confusion'].time) {
+			const confusion = pokemon.volatiles.get('confusion')!;
+			confusion.time--;
+			if (!confusion.time) {
 				pokemon.removeVolatile('confusion');
 				return;
 			}

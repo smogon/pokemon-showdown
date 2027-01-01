@@ -26,11 +26,11 @@ export const Scripts: ModdedBattleScriptsData = {
 					stat = Math.floor(stat * numerators[-boost] / 100);
 				}
 			}
-			if (this.status === 'par' && statName === 'spe' && this.volatiles['parspeeddrop']) {
+			if (this.status === 'par' && statName === 'spe' && this.volatiles.has('parspeeddrop')) {
 				stat = Math.floor(stat / 4);
 			}
 			if (!unmodified) {
-				if (this.status === 'brn' && statName === 'atk' && this.volatiles['brnattackdrop']) {
+				if (this.status === 'brn' && statName === 'atk' && this.volatiles.has('brnattackdrop')) {
 					stat = Math.floor(stat / 2);
 				}
 			}
@@ -42,8 +42,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			// Screens
 			if (!unboosted) {
 				if (
-					(statName === 'def' && this.side.sideConditions['reflect']) ||
-					(statName === 'spd' && this.side.sideConditions['lightscreen'])
+					(statName === 'def' && this.side.sideConditions.has('reflect')) ||
+					(statName === 'spd' && this.side.sideConditions.has('lightscreen'))
 				) {
 					stat *= 2;
 				}
@@ -485,10 +485,10 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (boostBy) {
 				success = true;
 				// Check for boost increases deleting attack or speed drops
-				if (i === 'atk' && target.status === 'brn' && target.volatiles['brnattackdrop']) {
+				if (i === 'atk' && target.status === 'brn' && target.volatiles.has('brnattackdrop')) {
 					target.removeVolatile('brnattackdrop');
 				}
-				if (i === 'spe' && target.status === 'par' && target.volatiles['parspeeddrop']) {
+				if (i === 'spe' && target.status === 'par' && target.volatiles.has('parspeeddrop')) {
 					target.removeVolatile('parspeeddrop');
 				}
 				if (!effect || effect.effectType === 'Move') {

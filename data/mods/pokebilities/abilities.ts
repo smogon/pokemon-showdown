@@ -55,14 +55,14 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 					continue;
 				}
 				// Can't suppress a Tatsugiri inside of Dondozo already
-				if (target.volatiles['commanding']) {
+				if (target.volatiles.has('commanding')) {
 					continue;
 				}
 				if (target.illusion) {
 					this.singleEvent('End', this.dex.abilities.get('Illusion'), target.abilityState, target, pokemon, 'neutralizinggas');
 				}
-				if (target.volatiles['slowstart']) {
-					delete target.volatiles['slowstart'];
+				if (target.volatiles.has('slowstart')) {
+					target.volatiles.delete('slowstart');
 					this.add('-end', target, 'Slow Start', '[silent]');
 				}
 				if (strongWeathers.includes(target.getAbility().id)) {
@@ -108,7 +108,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 					if (pokemon.m.innates) {
 						for (const innate of pokemon.m.innates) {
 							// permanent abilities
-							if (pokemon.volatiles['ability:' + innate]) continue;
+							if (pokemon.volatiles.has('ability:' + innate)) continue;
 							if (innate === "gluttony") pokemon.abilityState.gluttony = false;
 							pokemon.addVolatile('ability:' + innate, pokemon);
 						}
@@ -201,7 +201,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onDamagingHit(damage, target, source, move) {
 			const isAbility = target.ability === 'wanderingspirit';
 			if (isAbility) {
-				if (source.getAbility().flags['failskillswap'] || target.volatiles['dynamax']) return;
+				if (source.getAbility().flags['failskillswap'] || target.volatiles.has('dynamax')) return;
 
 				if (this.checkMoveMakesContact(move, source, target)) {
 					const sourceAbility = source.setAbility('wanderingspirit', target);
@@ -217,7 +217,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				// Make Wandering Spirit replace a random ability
 				const possibleAbilities = [source.ability, ...(source.m.innates || [])]
 					.filter(val => !this.dex.abilities.get(val).flags['failskillswap']);
-				if (!possibleAbilities.length || target.volatiles['dynamax']) return;
+				if (!possibleAbilities.length || target.volatiles.has('dynamax')) return;
 				if (move.flags['contact']) {
 					const sourceAbility = this.sample(possibleAbilities);
 					if (sourceAbility === source.ability) {

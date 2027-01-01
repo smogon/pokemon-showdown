@@ -14,8 +14,8 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				if (target.illusion) {
 					this.singleEvent('End', this.dex.abilities.get('Illusion'), target.abilityState, target, pokemon, 'neutralizinggas');
 				}
-				if (target.volatiles['slowstart']) {
-					delete target.volatiles['slowstart'];
+				if (target.volatiles.has('slowstart')) {
+					target.volatiles.delete('slowstart');
 					this.add('-end', target, 'Slow Start', '[silent]');
 				}
 				if (target.m.innate) {
@@ -40,7 +40,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			this.speedSort(sortedActive);
 			for (const pokemon of sortedActive) {
 				if (pokemon.m.innate) {
-					if (!pokemon.volatiles[pokemon.m.innate]) pokemon.addVolatile(pokemon.m.innate, pokemon);
+					if (!pokemon.volatiles.has(pokemon.m.innate)) pokemon.addVolatile(pokemon.m.innate, pokemon);
 				}
 				if (pokemon !== source) {
 					// Will be suppressed by Pokemon#ignoringAbility if needed

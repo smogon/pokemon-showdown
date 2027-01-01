@@ -73,9 +73,9 @@ describe('Mirror Move', () => {
 			]]);
 			const fearow = battle.p1.active[0];
 			battle.makeChoices();
-			assert.false(fearow.volatiles['twoturnmove']);
+			assert.false(fearow.volatiles.has('twoturnmove'));
 			battle.makeChoices();
-			assert(fearow.volatiles['twoturnmove']);
+			assert(fearow.volatiles.has('twoturnmove'));
 		});
 
 		it(`should not copy Metronome if Metronome calls a regular move`, () => {
@@ -95,7 +95,7 @@ describe('Mirror Move', () => {
 				{ species: 'alakazam', moves: ['metronome'] },
 			]]);
 			battle.makeChoices();
-			assert(battle.p2.active[0].volatiles['twoturnmove']);
+			assert(battle.p2.active[0].volatiles.has('twoturnmove'));
 			assert.log(battle, '|move|p1a: Fearow|Metronome|p1a: Fearow|[from] move: Mirror Move');
 		});
 	});

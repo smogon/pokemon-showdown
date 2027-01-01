@@ -128,7 +128,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onFaint(target, source, effect) {
 				if (!source || !effect || target.isAlly(source)) return;
 				if (effect.effectType === 'Move' && !effect.flags['futuremove']) {
-					if (source.volatiles['dynamax']) {
+					if (source.volatiles.has('dynamax')) {
 						this.add('-hint', "Dynamaxed Pokémon are immune to Destiny Bond.");
 						return;
 					}
@@ -157,7 +157,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					// Oversight in the interaction between these moves and the Lock-On effect
 					return false;
 				}
-				if (target === source.volatiles['lockon']?.source) return;
+				if (target === source.volatiles.get('lockon')?.source) return;
 				return false;
 			},
 			onSourceModifyDamage: undefined, // no inherit
@@ -225,7 +225,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					// Oversight in the interaction between these moves and the Lock-On effect
 					return false;
 				}
-				if (target === source.volatiles['lockon']?.source) return;
+				if (target === source.volatiles.get('lockon')?.source) return;
 				return false;
 			},
 			onSourceModifyDamage: undefined, // no inherit
@@ -248,7 +248,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	foresight: {
 		inherit: true,
 		onTryHit(target) {
-			if (target.volatiles['foresight']) return false;
+			if (target.volatiles.has('foresight')) return false;
 		},
 		condition: {
 			inherit: true,
@@ -303,7 +303,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onAfterMoveSelfPriority: 2,
 			onAfterMoveSelf(pokemon) {
 				if (!pokemon.hp) return;
-				const leecher = this.getAtSlot(pokemon.volatiles['leechseed'].sourceSlot);
+				const leecher = this.getAtSlot(pokemon.volatiles.get('leechseed')!.sourceSlot);
 				if (!leecher || leecher.fainted || leecher.hp <= 0) {
 					return;
 				}
@@ -332,7 +332,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	lockon: {
 		inherit: true,
 		onTryHit(target) {
-			if (target.volatiles['foresight'] || target.volatiles['lockon']) return false;
+			if (target.volatiles.has('foresight') || target.volatiles.has('lockon')) return false;
 		},
 		condition: {
 			inherit: true,
@@ -365,7 +365,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	mindreader: {
 		inherit: true,
 		onTryHit(target) {
-			if (target.volatiles['foresight'] || target.volatiles['lockon']) return false;
+			if (target.volatiles.has('foresight') || target.volatiles.has('lockon')) return false;
 		},
 	},
 	mirrorcoat: {
@@ -510,10 +510,11 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			onFoeBeforeSwitchOut(pokemon) {
 				const source: Pokemon = this.effectState.source;
 				this.debug('Pursuit start');
+				const encore = source.volatiles.get('encore');
 				if (
 					this.effectState.targetLoc !== source.getLocOf(pokemon) ||
 					!source.isAdjacent(pokemon) || !source.hp ||
-					(source.volatiles['encore'] && source.volatiles['encore'].move !== 'pursuit') ||
+					(encore && encore.move !== 'pursuit') ||
 					!this.queue.cancelMove(source)
 				) {
 					return;
@@ -721,12 +722,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (!damage) {
 					return null;
 				}
-				if (damage > target.volatiles['substitute'].hp) {
-					damage = target.volatiles['substitute'].hp as number;
+				const substitute = target.volatiles.get('substitute')!;
+				if (damage > substitute.hp) {
+					damage = substitute.hp as number;
 				}
-				target.volatiles['substitute'].hp -= damage;
+				substitute.hp -= damage;
 				source.lastDamage = damage;
-				if (target.volatiles['substitute'].hp <= 0) {
+				if (substitute.hp <= 0) {
 					target.removeVolatile('substitute');
 				} else {
 					this.add('-activate', target, 'Substitute', '[damage]');
@@ -766,7 +768,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		secondary: {
 			chance: 100,
 			onHit(target, source) {
-				if (source.item || source.volatiles['gem']) {
+				if (source.item || source.volatiles.has('gem')) {
 					return;
 				}
 				const yourItem = target.takeItem(source);

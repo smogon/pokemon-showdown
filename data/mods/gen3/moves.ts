@@ -228,7 +228,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				type: '???',
 			} as unknown as ActiveMove;
 			const damage = this.actions.getDamage(source, target, moveData, true);
-			Object.assign(target.side.slotConditions[target.position]['futuremove'], {
+			Object.assign(target.side.slotConditions[target.position].get('futuremove')!, {
 				duration: 3,
 				move: 'doomdesire',
 				source,
@@ -479,18 +479,19 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		inherit: true,
 		beforeTurnCallback(pokemon, target) {
 			pokemon.addVolatile('pursuit', pokemon, this.dex.getActiveMove('pursuit'));
-			pokemon.volatiles['pursuit'].targetLoc = pokemon.getLocOf(target);
+			pokemon.volatiles.get('pursuit')!.targetLoc = pokemon.getLocOf(target);
 		},
 		condition: {
 			inherit: true,
 			onFoeBeforeSwitchOut(pokemon) {
 				const source: Pokemon = this.effectState.source;
 				this.debug('Pursuit start');
+				const encore = source.volatiles.get('encore');
 				if (
 					this.effectState.targetLoc !== source.getLocOf(pokemon) ||
-					['frz', 'slp'].includes(source.status) || (source.hasAbility('truant') && source.volatiles['truant']) ||
+					['frz', 'slp'].includes(source.status) || (source.hasAbility('truant') && source.volatiles.has('truant')) ||
 					!source.isAdjacent(pokemon) || !source.hp ||
-					(source.volatiles['encore'] && source.volatiles['encore'].move !== 'pursuit') ||
+					(encore && encore.move !== 'pursuit') ||
 					!this.queue.cancelMove(source)
 				) {
 					return;

@@ -68,8 +68,8 @@ describe('Magic Bounce', () => {
 		battle.makeChoices('auto', 'auto');
 		assert.statStage(battle.p1.active[0], 'atk', 0);
 		assert.statStage(battle.p2.active[0], 'atk', 0);
-		assert.false(battle.p1.sideConditions['stealthrock']);
-		assert(battle.p2.sideConditions['stealthrock']);
+		assert.false(battle.p1.sideConditions.has('stealthrock'));
+		assert(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it(`should only activate for the fastest Pokemon in a Free-for-all battle`, () => {
@@ -83,7 +83,7 @@ describe('Magic Bounce', () => {
 			{ species: 'Hattrem', ability: 'magicbounce', moves: ['sleeptalk'] },
 		]]);
 		battle.makeChoices();
-		assert.deepEqual(battle.sides.map(side => !!side.sideConditions.stealthrock), [true, false, true, true]);
+		assert.deepEqual(battle.sides.map(side => side.sideConditions.has('stealthrock')), [true, false, true, true]);
 	});
 
 	it(`should activate from fastest to slowest based on unmodified speed`, () => {
@@ -98,7 +98,7 @@ describe('Magic Bounce', () => {
 		]]);
 		battle.makeChoices('move trickroom', 'auto', 'auto', 'auto');
 		battle.makeChoices();
-		assert.deepEqual(battle.sides.map(side => !!side.sideConditions.stealthrock), [true, false, true, true]);
+		assert.deepEqual(battle.sides.map(side => side.sideConditions.has('stealthrock')), [true, false, true, true]);
 	});
 
 	it(`[Gen 5] should bounce moves that target the foe's side while semi-invulnerable`, () => {
@@ -112,7 +112,7 @@ describe('Magic Bounce', () => {
 		battle.makeChoices('auto', 'auto');
 		assert.statStage(battle.p1.active[0], 'atk', 0);
 		assert.statStage(battle.p2.active[0], 'atk', 0);
-		assert(battle.p1.sideConditions['stealthrock']);
-		assert.false(battle.p2.sideConditions['stealthrock']);
+		assert(battle.p1.sideConditions.has('stealthrock'));
+		assert.false(battle.p2.sideConditions.has('stealthrock'));
 	});
 });

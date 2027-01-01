@@ -94,9 +94,9 @@ describe("Dynamax", () => {
 		battle.makeChoices();
 		battle.makeChoices('move psychic', 'auto');
 		const wynaut = battle.p1.active[0];
-		assert(wynaut.volatiles['dynamax'], 'End of 3rd turn, Wynaut should still be Dynamaxed.');
+		assert(wynaut.volatiles.has('dynamax'), 'End of 3rd turn, Wynaut should still be Dynamaxed.');
 		battle.makeChoices('', 'switch 2');
-		assert.false(wynaut.volatiles['dynamax'], 'Start of 4th turn, Wynaut should not be Dynamaxed.');
+		assert.false(wynaut.volatiles.has('dynamax'), 'Start of 4th turn, Wynaut should not be Dynamaxed.');
 	});
 
 	it('should be impossible to Dynamax when all the base moves are disabled', () => {
@@ -108,7 +108,7 @@ describe("Dynamax", () => {
 		battle.makeChoices();
 		assert.cantMove(() => battle.choose('p1', 'move splash dynamax'));
 		battle.makeChoices('move struggle dynamax', 'move splash');
-		assert.false(battle.p1.active[0].volatiles['dynamax'], 'Feebas should not be Dynamaxed.');
+		assert.false(battle.p1.active[0].volatiles.has('dynamax'), 'Feebas should not be Dynamaxed.');
 
 		battle = common.gen(8).createBattle([[
 			{ species: "Feebas", moves: ['splash'] },
@@ -118,9 +118,9 @@ describe("Dynamax", () => {
 		battle.makeChoices();
 		battle.makeChoices('move 1', 'auto');
 		battle.makeChoices('move splash dynamax', 'move splash');
-		assert.false(battle.p1.active[0].volatiles['dynamax'], 'Feebas should not be Dynamaxed.');
+		assert.false(battle.p1.active[0].volatiles.has('dynamax'), 'Feebas should not be Dynamaxed.');
 		battle.makeChoices('testfight dynamax', 'move splash');
-		assert.false(battle.p1.active[0].volatiles['dynamax'], 'Feebas should not be Dynamaxed.');
+		assert.false(battle.p1.active[0].volatiles.has('dynamax'), 'Feebas should not be Dynamaxed.');
 	});
 
 	it(`should not allow the user to select max moves with 0 base PP remaining`, () => {
@@ -181,7 +181,7 @@ describe("Dynamax", () => {
 		battle.makeChoices('switch 2'); // Eject Pack back to Wynaut, to Dynamax
 		const wynaut = battle.p1.active[0];
 		assert.statStage(wynaut, 'def', 0, 'Wynaut should not have used Max Steelspike this turn.');
-		assert(wynaut.volatiles['dynamax'], 'Wynaut should be currently Dynamaxed.');
+		assert(wynaut.volatiles.has('dynamax'), 'Wynaut should be currently Dynamaxed.');
 	});
 
 	describe(`Hacked Max Moves`, () => {

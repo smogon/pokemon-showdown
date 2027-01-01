@@ -42,7 +42,7 @@ describe('Healing Wish', () => {
 		assert.equal(battle.requestState, 'switch');
 		// sand happens after Jirachi faints and before any switch-in
 		battle.makeChoices('switch Caterpie', ''); // Caterpie does not consume Healing Wish
-		assert(battle.p1.slotConditions[0]['healingwish']);
+		assert(battle.p1.slotConditions[0].has('healingwish'));
 	});
 
 	it('should heal an ally fully after Ally Switch', () => {
@@ -59,11 +59,11 @@ describe('Healing Wish', () => {
 		assert.equal(battle.requestState, 'switch');
 		// Rotom does not consume Healing Wish
 		battle.makeChoices('switch rotom', '');
-		assert(battle.p1.slotConditions[0]['healingwish']);
+		assert(battle.p1.slotConditions[0].has('healingwish'));
 		// Caterpie gets healed by Healing Wish triggered by Ally Switch
 		battle.makeChoices('move allyswitch, move stringshot', 'move sleeptalk, move protect');
 		assert.equal(battle.p1.active[0].hp, 231); // Caterpie start in slot 1 -> Ally Switch-ed to slot 0
-		assert.false(battle.p1.slotConditions[0]['healingwish']);
+		assert.false(battle.p1.slotConditions[0].has('healingwish'));
 	});
 
 	it(`should fail to switch the user out if no Pokemon can be switched in`, () => {

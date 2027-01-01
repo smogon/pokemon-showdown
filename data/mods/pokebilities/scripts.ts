@@ -102,15 +102,15 @@ export const Scripts: ModdedBattleScriptsData = {
 			// Certain Abilities won't activate while Transformed, even if they ordinarily couldn't be suppressed (e.g. Disguise)
 			if (this.getAbility().flags['notransform'] && this.transformed) return true;
 			if (this.getAbility().flags['cantsuppress']) return false;
-			if (this.volatiles['gastroacid']) return true;
+			if (this.volatiles.has('gastroacid')) return true;
 
 			// Check if any active pokemon have the ability Neutralizing Gas
 			if (this.hasItem('Ability Shield') || this.ability === ('neutralizinggas' as ID)) return false;
 			for (const pokemon of this.battle.getAllActive()) {
 				// can't use hasAbility because it would lead to infinite recursion
 				if ((pokemon.m.innates?.includes('neutralizinggas') || pokemon.ability === ('neutralizinggas' as ID)) &&
-					!pokemon.volatiles['gastroacid'] && !pokemon.transformed &&
-					!pokemon.abilityState.ending && !this.volatiles['commanding']) {
+					!pokemon.volatiles.has('gastroacid') && !pokemon.transformed &&
+					!pokemon.abilityState.ending && !this.volatiles.has('commanding')) {
 					return true;
 				}
 			}
@@ -121,11 +121,12 @@ export const Scripts: ModdedBattleScriptsData = {
 			if (this.ignoringAbility()) return false;
 			if (Array.isArray(ability)) return ability.some(abil => this.hasAbility(abil));
 			ability = this.battle.toID(ability);
-			return this.ability === ability || !!this.volatiles['ability:' + ability];
+			return this.ability === ability || this.volatiles.has('ability:' + ability);
 		},
 		transformInto(pokemon, effect) {
 			const species = pokemon.species;
-			if (pokemon.fainted || this.illusion || pokemon.illusion || (pokemon.volatiles['substitute'] && this.battle.gen >= 5) ||
+			if (pokemon.fainted || this.illusion || pokemon.illusion ||
+				(pokemon.volatiles.has('substitute') && this.battle.gen >= 5) ||
 				(pokemon.transformed && this.battle.gen >= 2) || (this.transformed && this.battle.gen >= 5) ||
 				species.name === 'Eternatus-Eternamax') {
 				return false;
@@ -137,7 +138,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			this.weighthg = pokemon.weighthg;
 
 			const types = pokemon.getTypes(true, true);
-			this.setType(pokemon.volatiles['roost'] ? pokemon.volatiles['roost'].typeWas : types, true);
+			const roost = pokemon.volatiles.get('roost');
+			this.setType(roost ? roost.typeWas : types, true);
 			this.addedType = pokemon.addedType;
 			this.knownType = this.isAlly(pokemon) && pokemon.knownType;
 			this.apparentType = pokemon.apparentType;
@@ -179,10 +181,12 @@ export const Scripts: ModdedBattleScriptsData = {
 				const volatilesToCopy = ['dragoncheer', 'focusenergy', 'gmaxchistrike', 'laserfocus'];
 				for (const volatile of volatilesToCopy) this.removeVolatile(volatile);
 				for (const volatile of volatilesToCopy) {
-					if (pokemon.volatiles[volatile]) {
+					if (pokemon.volatiles.has(volatile)) {
 						this.addVolatile(volatile);
-						if (volatile === 'gmaxchistrike') this.volatiles[volatile].layers = pokemon.volatiles[volatile].layers;
-						if (volatile === 'dragoncheer') this.volatiles[volatile].hasDragonType = pokemon.volatiles[volatile].hasDragonType;
+						if (volatile === 'gmaxchistrike') this.volatiles.get(volatile)!.layers = pokemon.volatiles.get(volatile)!.layers;
+						if (volatile === 'dragoncheer') {
+							this.volatiles.get(volatile)!.hasDragonType = pokemon.volatiles.get(volatile)!.hasDragonType;
+						}
 					}
 				}
 			}

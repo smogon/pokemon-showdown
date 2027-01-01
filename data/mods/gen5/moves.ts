@@ -166,7 +166,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	defog: {
 		inherit: true,
 		onHit(pokemon) {
-			if (!pokemon.volatiles['substitute']) this.boost({ evasion: -1 });
+			if (!pokemon.volatiles.has('substitute')) this.boost({ evasion: -1 });
 			const sideConditions = ['reflect', 'lightscreen', 'safeguard', 'mist', 'spikes', 'toxicspikes', 'stealthrock'];
 			for (const condition of sideConditions) {
 				if (pokemon.side.removeSideCondition(condition)) {
@@ -281,7 +281,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		basePower: 100,
 		onTry(source, target) {
 			if (!target.side.addSlotCondition(target, 'futuremove')) return false;
-			Object.assign(target.side.slotConditions[target.position]['futuremove'], {
+			Object.assign(target.side.slotConditions[target.position].get('futuremove')!, {
 				duration: 3,
 				move: 'futuresight',
 				source,
@@ -671,12 +671,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				if (this.checkMoveBypassesProtect(move, source, target)) return;
 				this.add('-activate', target, 'Quick Guard');
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				return null;
 			},
@@ -774,7 +771,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onTryHit(target, source, move) {
 			if (target.fainted) return false;
 			if (source.removeVolatile(move.id)) {
-				if (target !== source.volatiles['twoturnmove'].source) return false;
+				if (target !== source.volatiles.get('twoturnmove')!.source) return false;
 
 				if (target.hasType('Flying')) {
 					this.add('-immune', target);
@@ -782,7 +779,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					return null;
 				}
 			} else {
-				if (target.volatiles['substitute'] || target.isAlly(source)) {
+				if (target.volatiles.has('substitute') || target.isAlly(source)) {
 					return false;
 				}
 
@@ -861,12 +858,13 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.attrLastMove('[still]');
 					return null;
 				}
-				if (damage > target.volatiles['substitute'].hp) {
-					damage = target.volatiles['substitute'].hp as number;
+				const substitute = target.volatiles.get('substitute')!;
+				if (damage > substitute.hp) {
+					damage = substitute.hp as number;
 				}
-				target.volatiles['substitute'].hp -= damage;
+				substitute.hp -= damage;
 				source.lastDamage = damage;
-				if (target.volatiles['substitute'].hp <= 0) {
+				if (substitute.hp <= 0) {
 					if (move.ohko) this.add('-ohko');
 					target.removeVolatile('substitute');
 				} else {

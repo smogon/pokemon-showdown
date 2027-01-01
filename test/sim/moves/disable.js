@@ -65,7 +65,7 @@ describe('Disable', () => {
 				{ species: 'Muk', moves: ['roar'] },
 			]]);
 			battle.makeChoices();
-			assert('disable' in battle.p2.active[0].volatiles);
+			assert(battle.p2.active[0].volatiles.has('disable'));
 		});
 
 		it(`should fail if opponent has no moves with PP`, () => {
@@ -90,8 +90,9 @@ describe('Disable', () => {
 			muk.moveSlots[1].pp = 0;
 			muk.moveSlots[2].pp = 0;
 			battle.makeChoices('auto', 'move tackle');
-			assert(!!muk.volatiles['disable']);
-			assert.equal(muk.volatiles.disable.slotIndex, 3);
+			const disable = muk.volatiles.get('disable');
+			assert(disable);
+			assert.equal(muk.volatiles.get('disable').slotIndex, 3);
 		});
 
 		it(`should keep the slot disabled even if the move is replaced by Mimic`, () => {
@@ -103,8 +104,8 @@ describe('Disable', () => {
 			const disabled = battle.p1.active[0];
 			battle.makeChoices('move mimic', 'move disable');
 			assert.equal(disabled.moveSlots[0].id, 'tackle');
-			assert.equal(disabled.volatiles['disable'].slotIndex, 1);
-			assert.equal(disabled.volatiles['disable'].move, 'tackle');
+			assert.equal(disabled.volatiles.get('disable').slotIndex, 1);
+			assert.equal(disabled.volatiles.get('disable').move, 'tackle');
 			assert.cantMove(() => battle.p1.choose('move 2'));
 			// can select the Tackle in the first slot, but the move will still fail
 			battle.makeChoices('move 1', 'move tackle');

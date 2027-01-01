@@ -1,56 +1,36 @@
-import { Pokemon, Side } from "../../../sim";
+import { type Battle, Pokemon, Side } from "../../../sim";
+import { BattleEventHandlers, type EventListener } from "../../../sim/battle-event-handlers";
 import { Field } from "../../../sim/field";
 
 export const Scripts: ModdedBattleScriptsData = {
 	gen: 9,
 	inherit: 'gen9',
+	eventHandlers: {
+		findForFieldEvent(eventName, targets) {
+			if (eventName !== 'SwitchIn' || !targets) {
+				return BattleEventHandlers.prototype.findForFieldEvent.call(this, eventName, targets);
+			}
+			const handlers: EventListener[] = [];
+			this['appendField'](handlers, 'onFieldSwitchIn');
+			for (const side of this.battle.sides) {
+				if (side.n < 2 || !side.allySide) this['appendSide'](handlers, side, 'onSideSwitchIn');
+				for (const active of side.active) {
+					if (!active) continue;
+					this['appendPokemon'](handlers, active, 'onAnySwitchIn');
+					if (!targets.includes(active)) continue;
+					const allyHandler = getAllySwitchInHandler(this.battle, active, targets);
+					if (allyHandler) handlers.push(allyHandler);
+					this['appendPokemon'](handlers, active, 'onSwitchIn');
+					this['appendSide'](handlers, side, 'onSwitchIn', active);
+					this['appendField'](handlers, 'onSwitchIn', active);
+					this['appendBattle'](handlers, 'onSwitchIn', active);
+				}
+			}
+			return handlers;
+		},
+	},
 	fieldEvent(eventid, targets) {
-		const callbackName = `on${eventid}`;
-		let getKey: undefined | 'duration';
-		if (eventid === 'Residual') {
-			getKey = 'duration';
-		}
-		let handlers = this.findFieldEventHandlers(this.field, `onField${eventid}`, getKey);
-		for (const side of this.sides) {
-			if (side.n < 2 || !side.allySide) {
-				handlers = handlers.concat(this.findSideEventHandlers(side, `onSide${eventid}`, getKey));
-			}
-			for (const active of side.active) {
-				if (!active) continue;
-				if (eventid === 'SwitchIn') {
-					handlers = handlers.concat(this.findPokemonEventHandlers(active, `onAny${eventid}`));
-				}
-				if (targets && !targets.includes(active)) continue;
-				// The ally of the pokemon
-				const ally = active.side.active.find(mon => mon && mon !== active && !mon.fainted);
-				if (eventid === 'SwitchIn' && ally?.m.innate && targets && !targets.includes(ally)) {
-					const volatileState = ally.volatiles[ally.m.innate];
-					if (volatileState) {
-						const volatile = this.dex.conditions.getByID(ally.m.innate as ID);
-						// @ts-expect-error dynamic lookup
-						let callback = volatile[callbackName];
-						// @ts-expect-error dynamic lookup
-						if (this.gen >= 5 && !volatile.onSwitchIn && !volatile.onAnySwitchIn) {
-							callback = volatile.onStart;
-						}
-						if (callback !== undefined) {
-							const allyHandler = this.resolvePriority({
-								effect: volatile, callback, state: volatileState, end: ally.removeVolatile, effectHolder: ally,
-							}, callbackName);
-							// if only one Pokemon is switching in, activate its ally's new innate at the speed of the one switching in
-							allyHandler.speed = this.resolvePriority({
-								effect: volatile, callback, state: volatileState, end: ally.removeVolatile, effectHolder: active,
-							}, callbackName).speed;
-							handlers.push(allyHandler);
-						}
-					}
-				}
-				handlers = handlers.concat(this.findPokemonEventHandlers(active, callbackName, getKey));
-				handlers = handlers.concat(this.findSideEventHandlers(side, callbackName, undefined, active));
-				handlers = handlers.concat(this.findFieldEventHandlers(this.field, callbackName, undefined, active));
-				handlers = handlers.concat(this.findBattleEventHandlers(callbackName, getKey, active));
-			}
-		}
+		const handlers = this.eventHandlers.findForFieldEvent(eventid, targets);
 		this.speedSort(handlers);
 		while (handlers.length) {
 			const handler = handlers[0];
@@ -79,13 +59,13 @@ export const Scripts: ModdedBattleScriptsData = {
 				} else if (effect.effectType === 'Status') {
 					expectedStateLocation = handler.state.target.statusState;
 				} else {
-					expectedStateLocation = handler.state.target.volatiles[effect.id];
+					expectedStateLocation = handler.state.target.volatiles.get(effect.id);
 				}
 				if (expectedStateLocation !== handler.state) {
 					continue;
 				}
 			} else if (handler.state?.target instanceof Side && !handler.state.isSlotCondition) {
-				if ((handler.state.target.sideConditions[effect.id] !== handler.state)) {
+				if ((handler.state.target.sideConditions.get(effect.id) !== handler.state)) {
 					continue;
 				}
 			} else if (handler.state?.target instanceof Field) {
@@ -95,7 +75,7 @@ export const Scripts: ModdedBattleScriptsData = {
 				} else if (effect.effectType === 'Terrain') {
 					expectedStateLocation = handler.state.target.terrainState;
 				} else {
-					expectedStateLocation = handler.state.target.pseudoWeather[effect.id];
+					expectedStateLocation = handler.state.target.pseudoWeather.get(effect.id);
 				}
 				if (expectedStateLocation !== handler.state) {
 					continue;
@@ -138,7 +118,7 @@ export const Scripts: ModdedBattleScriptsData = {
 
 		const dynamaxEnding: Pokemon[] = [];
 		for (const pokemon of this.getAllActive()) {
-			if (pokemon.volatiles['dynamax']?.turns <= 0) {
+			if (pokemon.volatiles.get('dynamax')?.turns <= 0) {
 				dynamaxEnding.push(pokemon);
 			}
 		}
@@ -153,16 +133,18 @@ export const Scripts: ModdedBattleScriptsData = {
 		// Gen 1 partial trapping ends when either Pokemon or a switch in faints to residual damage
 		if (this.gen === 1) {
 			for (const pokemon of this.getAllActive()) {
-				if (pokemon.volatiles['partialtrappinglock']) {
-					const target = pokemon.volatiles['partialtrappinglock'].locked;
-					if (target.hp <= 0 || !target.volatiles['partiallytrapped']) {
-						delete pokemon.volatiles['partialtrappinglock'];
+				const partialTrappingLock = pokemon.volatiles.get('partialtrappinglock');
+				if (partialTrappingLock) {
+					const target = partialTrappingLock.locked;
+					if (target.hp <= 0 || !target.volatiles.has('partiallytrapped')) {
+						pokemon.volatiles.delete('partialtrappinglock');
 					}
 				}
-				if (pokemon.volatiles['partiallytrapped']) {
-					const source = pokemon.volatiles['partiallytrapped'].source;
-					if (source.hp <= 0 || !source.volatiles['partialtrappinglock']) {
-						delete pokemon.volatiles['partiallytrapped'];
+				const partiallyTrapped = pokemon.volatiles.get('partiallytrapped');
+				if (partiallyTrapped) {
+					const source = partiallyTrapped.source;
+					if (source.hp <= 0 || !source.volatiles.has('partialtrappinglock')) {
+						pokemon.volatiles.delete('partiallytrapped');
 					}
 				}
 			}
@@ -194,9 +176,10 @@ export const Scripts: ModdedBattleScriptsData = {
 					moveSlot.disabled = false;
 					moveSlot.disabledSource = '';
 				}
-				if (pokemon.volatiles['encore']) {
+				const encore = pokemon.volatiles.get('encore');
+				if (encore) {
 					// Encore check happens earlier than PiC move swapping, so end encore here.
-					const encoredMove = pokemon.volatiles['encore'].move;
+					const encoredMove = encore.move;
 					if (!pokemon.moves.includes(encoredMove)) {
 						pokemon.removeVolatile('encore');
 					}
@@ -374,7 +357,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		transformInto(pokemon, effect) {
 			const species = pokemon.species;
 			if (
-				pokemon.fainted || this.illusion || pokemon.illusion || (pokemon.volatiles['substitute'] && this.battle.gen >= 5) ||
+				pokemon.fainted || this.illusion || pokemon.illusion || (pokemon.volatiles.has('substitute') && this.battle.gen >= 5) ||
 				(pokemon.transformed && this.battle.gen >= 2) || (this.transformed && this.battle.gen >= 5) ||
 				species.name === 'Eternatus-Eternamax' || (['Ogerpon', 'Terapagos'].includes(species.baseSpecies) &&
 					(this.terastallized || pokemon.terastallized))
@@ -395,7 +378,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			this.weighthg = pokemon.weighthg;
 
 			const types = pokemon.getTypes(true, true);
-			this.setType(pokemon.volatiles['roost'] ? pokemon.volatiles['roost'].typeWas : types, true);
+			const roost = pokemon.volatiles.get('roost');
+			this.setType(roost ? roost.typeWas : types, true);
 			this.addedType = pokemon.addedType;
 			this.knownType = this.isAlly(pokemon) && pokemon.knownType;
 			this.apparentType = pokemon.apparentType;
@@ -436,10 +420,12 @@ export const Scripts: ModdedBattleScriptsData = {
 				const volatilesToCopy = ['dragoncheer', 'focusenergy', 'gmaxchistrike', 'laserfocus'];
 				for (const volatile of volatilesToCopy) this.removeVolatile(volatile);
 				for (const volatile of volatilesToCopy) {
-					if (pokemon.volatiles[volatile]) {
+					if (pokemon.volatiles.has(volatile)) {
 						this.addVolatile(volatile);
-						if (volatile === 'gmaxchistrike') this.volatiles[volatile].layers = pokemon.volatiles[volatile].layers;
-						if (volatile === 'dragoncheer') this.volatiles[volatile].hasDragonType = pokemon.volatiles[volatile].hasDragonType;
+						if (volatile === 'gmaxchistrike') this.volatiles.get(volatile)!.layers = pokemon.volatiles.get(volatile)!.layers;
+						if (volatile === 'dragoncheer') {
+							this.volatiles.get(volatile)!.hasDragonType = pokemon.volatiles.get(volatile)!.hasDragonType;
+						}
 					}
 				}
 			}
@@ -503,3 +489,21 @@ export const Scripts: ModdedBattleScriptsData = {
 		},
 	},
 };
+
+function getAllySwitchInHandler(battle: Battle, active: Pokemon, targets: Pokemon[]) {
+	const ally = active.side.active.find(mon => mon && mon !== active && !mon.fainted);
+	if (!ally?.m.innate || targets.includes(ally)) return;
+	const state = ally.volatiles.get(ally.m.innate);
+	if (!state) return;
+	const effect = battle.dex.conditions.getByID(ally.m.innate as ID);
+	// @ts-expect-error dynamic lookup
+	let callback = effect.onSwitchIn;
+	// @ts-expect-error dynamic lookup
+	if (battle.gen >= 5 && !effect.onSwitchIn && !effect.onAnySwitchIn) callback = effect.onStart;
+	if (callback === undefined) return;
+	const end = ally.removeVolatile;
+	const handler = battle.resolvePriority({ effect, callback, state, end, effectHolder: ally }, 'onSwitchIn');
+	// Activate the ally's new innate at the speed of the Pokémon switching in
+	handler.speed = battle.resolvePriority({ effect, callback, state, end, effectHolder: active }, 'onSwitchIn').speed;
+	return handler;
+}

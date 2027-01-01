@@ -198,7 +198,7 @@ describe('Encore', () => {
 			// Chansey is fully paralysed
 			assert.fullHP(battle.p1.active[0]);
 			battle.makeChoices();
-			assert.equal(chansey.volatiles['encore'].move, 'seismictoss');
+			assert.equal(chansey.volatiles.get('encore').move, 'seismictoss');
 		});
 	});
 });

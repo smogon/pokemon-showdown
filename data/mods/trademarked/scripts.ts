@@ -14,7 +14,7 @@ export const Scripts: ModdedBattleScriptsData = {
 
 		const dynamaxEnding: Pokemon[] = [];
 		for (const pokemon of this.getAllActive()) {
-			if (pokemon.volatiles['dynamax']?.turns <= 0) {
+			if (pokemon.volatiles.get('dynamax')?.turns <= 0) {
 				dynamaxEnding.push(pokemon);
 			}
 		}
@@ -29,16 +29,18 @@ export const Scripts: ModdedBattleScriptsData = {
 		// Gen 1 partial trapping ends when either Pokemon or a switch in faints to residual damage
 		if (this.gen === 1) {
 			for (const pokemon of this.getAllActive()) {
-				if (pokemon.volatiles['partialtrappinglock']) {
-					const target = pokemon.volatiles['partialtrappinglock'].locked;
-					if (target.hp <= 0 || !target.volatiles['partiallytrapped']) {
-						delete pokemon.volatiles['partialtrappinglock'];
+				const partialTrappingLock = pokemon.volatiles.get('partialtrappinglock');
+				if (partialTrappingLock) {
+					const target = partialTrappingLock.locked;
+					if (target.hp <= 0 || !target.volatiles.has('partiallytrapped')) {
+						pokemon.volatiles.delete('partialtrappinglock');
 					}
 				}
-				if (pokemon.volatiles['partiallytrapped']) {
-					const source = pokemon.volatiles['partiallytrapped'].source;
-					if (source.hp <= 0 || !source.volatiles['partialtrappinglock']) {
-						delete pokemon.volatiles['partiallytrapped'];
+				const partiallyTrapped = pokemon.volatiles.get('partiallytrapped');
+				if (partiallyTrapped) {
+					const source = partiallyTrapped.source;
+					if (source.hp <= 0 || !source.volatiles.has('partialtrappinglock')) {
+						pokemon.volatiles.delete('partiallytrapped');
 					}
 				}
 			}
@@ -202,7 +204,7 @@ export const Scripts: ModdedBattleScriptsData = {
 						const trademark = this.dex.getActiveMove(move.id);
 						trademark.accuracy = true;
 						this.actions.useMove(trademark, pokemon);
-						if (pokemon.volatiles['choicelock']?.move === trademark.id) {
+						if (pokemon.volatiles.get('choicelock')?.move === trademark.id) {
 							this.debug('removing choicelock caused by trademark');
 							pokemon.removeVolatile('choicelock');
 						}
@@ -216,7 +218,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		transformInto(pokemon, effect) {
 			const species = pokemon.species;
 			if (
-				pokemon.fainted || this.illusion || pokemon.illusion || (pokemon.volatiles['substitute'] && this.battle.gen >= 5) ||
+				pokemon.fainted || this.illusion || pokemon.illusion || (pokemon.volatiles.has('substitute') && this.battle.gen >= 5) ||
 				(pokemon.transformed && this.battle.gen >= 2) || (this.transformed && this.battle.gen >= 5) ||
 				species.name === 'Eternatus-Eternamax' || (['Ogerpon', 'Terapagos'].includes(species.baseSpecies) &&
 					(this.terastallized || pokemon.terastallized)) || this.terastallized === 'Stellar'
@@ -237,7 +239,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			this.weighthg = pokemon.weighthg;
 
 			const types = pokemon.getTypes(true, true);
-			this.setType(pokemon.volatiles['roost'] ? pokemon.volatiles['roost'].typeWas : types, true);
+			const roost = pokemon.volatiles.get('roost');
+			this.setType(roost ? roost.typeWas : types, true);
 			this.addedType = pokemon.addedType;
 			this.knownType = this.isAlly(pokemon) && pokemon.knownType;
 			this.apparentType = pokemon.apparentType;
@@ -278,10 +281,12 @@ export const Scripts: ModdedBattleScriptsData = {
 				// we need to remove all the crit volatiles before adding any crit volatile
 				for (const volatile of volatilesToCopy) this.removeVolatile(volatile);
 				for (const volatile of volatilesToCopy) {
-					if (pokemon.volatiles[volatile]) {
+					if (pokemon.volatiles.has(volatile)) {
 						this.addVolatile(volatile);
-						if (volatile === 'gmaxchistrike') this.volatiles[volatile].layers = pokemon.volatiles[volatile].layers;
-						if (volatile === 'dragoncheer') this.volatiles[volatile].hasDragonType = pokemon.volatiles[volatile].hasDragonType;
+						if (volatile === 'gmaxchistrike') this.volatiles.get(volatile)!.layers = pokemon.volatiles.get(volatile)!.layers;
+						if (volatile === 'dragoncheer') {
+							this.volatiles.get(volatile)!.hasDragonType = pokemon.volatiles.get(volatile)!.hasDragonType;
+						}
 					}
 				}
 			}

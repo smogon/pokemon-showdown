@@ -709,10 +709,12 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 			// we need to be sure to remove all the overlapping crit volatiles before trying to add any
 			for (const volatile of volatilesToCopy) pokemon.removeVolatile(volatile);
 			for (const volatile of volatilesToCopy) {
-				if (ally.volatiles[volatile]) {
+				if (ally.volatiles.has(volatile)) {
 					pokemon.addVolatile(volatile);
-					if (volatile === 'gmaxchistrike') pokemon.volatiles[volatile].layers = ally.volatiles[volatile].layers;
-					if (volatile === 'dragoncheer') pokemon.volatiles[volatile].hasDragonType = ally.volatiles[volatile].hasDragonType;
+					if (volatile === 'gmaxchistrike') pokemon.volatiles.get(volatile)!.layers = ally.volatiles.get(volatile)!.layers;
+					if (volatile === 'dragoncheer') {
+						pokemon.volatiles.get(volatile)!.hasDragonType = ally.volatiles.get(volatile)!.hasDragonType;
+					}
 				}
 			}
 			this.add('-copyboost', pokemon, ally, '[from] ability: Costar');
@@ -783,7 +785,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	},
 	cursedbody: {
 		onDamagingHit(damage, target, source, move) {
-			if (source.volatiles['disable']) return;
+			if (source.volatiles.has('disable')) return;
 			if (!move.isMax && !move.flags['futuremove'] && move.id !== 'struggle') {
 				if (this.randomChance(3, 10)) {
 					source.addVolatile('disable', this.effectState.target);
@@ -981,7 +983,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 			if (!['mimikyu', 'mimikyutotem'].includes(target.species.id)) {
 				return;
 			}
-			const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+			const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 			if (hitSub) return;
 
 			if (!target.runImmunity(move)) return;
@@ -993,7 +995,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 				return;
 			}
 
-			const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+			const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 			if (hitSub) return;
 
 			if (!target.runImmunity(move)) return;
@@ -1673,14 +1675,14 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 		},
 		onModifyAtkPriority: 1,
 		onModifyAtk(atk, pokemon) {
-			if (pokemon.volatiles['dynamax']) return;
+			if (pokemon.volatiles.has('dynamax')) return;
 			// PLACEHOLDER
 			this.debug('Gorilla Tactics Atk Boost');
 			return this.chainModify(1.5);
 		},
 		onDisableMove(pokemon) {
 			if (!pokemon.abilityState.choiceLock) return;
-			if (pokemon.volatiles['dynamax']) return;
+			if (pokemon.volatiles.has('dynamax')) return;
 			for (const moveSlot of pokemon.moveSlots) {
 				if (moveSlot.id !== pokemon.abilityState.choiceLock) {
 					pokemon.disableMove(moveSlot.id, false, this.effectState.sourceEffect);
@@ -1987,7 +1989,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 		onCriticalHit(target, type, move) {
 			if (!target) return;
 			if (move.category !== 'Physical' || target.species.id !== 'eiscue') return;
-			if (target.volatiles['substitute'] && !(move.flags['bypasssub'] || move.infiltrates)) return;
+			if (target.volatiles.has('substitute') && !(move.flags['bypasssub'] || move.infiltrates)) return;
 			if (!target.runImmunity(move)) return;
 			return false;
 		},
@@ -1995,7 +1997,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 			if (!target) return;
 			if (move.category !== 'Physical' || target.species.id !== 'eiscue') return;
 
-			const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
+			const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] && !(move.infiltrates && this.gen >= 6);
 			if (hitSub) return;
 
 			if (!target.runImmunity(move)) return;
@@ -2198,7 +2200,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 					this.add('-ability', pokemon, 'Intimidate', 'boost');
 					activated = true;
 				}
-				if (target.volatiles['substitute']) {
+				if (target.volatiles.has('substitute')) {
 					this.add('-immune', target);
 				} else {
 					this.boost({ atk: -1 }, target, pokemon, null, true);
@@ -2416,7 +2418,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	liquidvoice: {
 		onModifyTypePriority: -1,
 		onModifyType(move, pokemon) {
-			if (move.flags['sound'] && !pokemon.volatiles['dynamax']) { // hardcode
+			if (move.flags['sound'] && !pokemon.volatiles.has('dynamax')) { // hardcode
 				move.type = 'Water';
 			}
 		},
@@ -2476,7 +2478,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	},
 	magician: {
 		onAfterMoveSecondarySelf(source, target, move) {
-			if (!move || source.switchFlag === true || !move.hitTargets || source.item || source.volatiles['gem'] ||
+			if (!move || source.switchFlag === true || !move.hitTargets || source.item || source.volatiles.has('gem') ||
 				move.id === 'fling' || move.category === 'Status') return;
 			const hitTargets = move.hitTargets;
 			this.speedSort(hitTargets);
@@ -2915,14 +2917,14 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 					continue;
 				}
 				// Can't suppress a Tatsugiri inside of Dondozo already
-				if (target.volatiles['commanding']) {
+				if (target.volatiles.has('commanding')) {
 					continue;
 				}
 				if (target.illusion) {
 					this.singleEvent('End', this.dex.abilities.get('Illusion'), target.abilityState, target, pokemon, 'neutralizinggas');
 				}
-				if (target.volatiles['slowstart']) {
-					delete target.volatiles['slowstart'];
+				if (target.volatiles.has('slowstart')) {
+					target.volatiles.delete('slowstart');
 					this.add('-end', target, 'Slow Start', '[silent]');
 				}
 				if (strongWeathers.includes(target.getAbility().id)) {
@@ -3007,12 +3009,12 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	},
 	oblivious: {
 		onUpdate(pokemon) {
-			if (pokemon.volatiles['attract']) {
+			if (pokemon.volatiles.has('attract')) {
 				this.add('-activate', pokemon, 'ability: Oblivious');
 				pokemon.removeVolatile('attract');
 				this.add('-end', pokemon, 'move: Attract', '[from] ability: Oblivious');
 			}
-			if (pokemon.volatiles['taunt']) {
+			if (pokemon.volatiles.has('taunt')) {
 				this.add('-activate', pokemon, 'ability: Oblivious');
 				pokemon.removeVolatile('taunt');
 				// Taunt's volatile already sends the -end message when removed
@@ -3143,7 +3145,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	},
 	owntempo: {
 		onUpdate(pokemon) {
-			if (pokemon.volatiles['confusion']) {
+			if (pokemon.volatiles.has('confusion')) {
 				this.add('-activate', pokemon, 'ability: Own Tempo');
 				pokemon.removeVolatile('confusion');
 			}
@@ -3226,7 +3228,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	},
 	perishbody: {
 		onDamagingHit(damage, target, source, move) {
-			if (!this.checkMoveMakesContact(move, source, target) || source.volatiles['perishsong']) return;
+			if (!this.checkMoveMakesContact(move, source, target) || source.volatiles.has('perishsong')) return;
 			this.add('-ability', target, 'Perish Body');
 			source.addVolatile('perishsong');
 			target.addVolatile('perishsong');
@@ -3519,12 +3521,12 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 			// Protosynthesis is not affected by Utility Umbrella
 			if (this.field.isWeather('sunnyday')) {
 				pokemon.addVolatile('protosynthesis');
-			} else if (!pokemon.volatiles['protosynthesis']?.fromBooster && !this.field.isWeather('sunnyday')) {
+			} else if (!pokemon.volatiles.get('protosynthesis')?.fromBooster && !this.field.isWeather('sunnyday')) {
 				pokemon.removeVolatile('protosynthesis');
 			}
 		},
 		onEnd(pokemon) {
-			delete pokemon.volatiles['protosynthesis'];
+			pokemon.volatiles.delete('protosynthesis');
 			this.add('-end', pokemon, 'Protosynthesis', '[silent]');
 		},
 		condition: {
@@ -3655,12 +3657,12 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 		onTerrainChange(pokemon) {
 			if (this.field.isTerrain('electricterrain')) {
 				pokemon.addVolatile('quarkdrive');
-			} else if (!pokemon.volatiles['quarkdrive']?.fromBooster) {
+			} else if (!pokemon.volatiles.get('quarkdrive')?.fromBooster) {
 				pokemon.removeVolatile('quarkdrive');
 			}
 		},
 		onEnd(pokemon) {
-			delete pokemon.volatiles['quarkdrive'];
+			pokemon.volatiles.delete('quarkdrive');
 			this.add('-end', pokemon, 'Quark Drive', '[silent]');
 		},
 		condition: {
@@ -4725,7 +4727,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 			pokemon.syrupTriggered = true;
 			this.add('-ability', pokemon, 'Supersweet Syrup');
 			for (const target of pokemon.adjacentFoes()) {
-				if (target.volatiles['substitute']) {
+				if (target.volatiles.has('substitute')) {
 					this.add('-immune', target);
 				} else {
 					this.boost({ evasion: -1 }, target, pokemon, null, true);
@@ -4902,7 +4904,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 		onModifyAccuracyPriority: -1,
 		onModifyAccuracy(accuracy, target) {
 			if (typeof accuracy !== 'number') return;
-			if (target?.volatiles['confusion']) {
+			if (target?.volatiles.has('confusion')) {
 				this.debug('Tangled Feet - decreasing accuracy');
 				return this.chainModify(0.5);
 			}
@@ -5115,7 +5117,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	toxicdebris: {
 		onDamagingHit(damage, target, source, move) {
 			const side = source.isAlly(target) ? source.side.foe : source.side;
-			const toxicSpikes = side.sideConditions['toxicspikes'];
+			const toxicSpikes = side.sideConditions.get('toxicspikes');
 			if (move.category === 'Physical' && (!toxicSpikes || toxicSpikes.layers < 2)) {
 				this.add('-activate', target, 'ability: Toxic Debris');
 				side.addSideCondition('toxicspikes', target);
@@ -5538,7 +5540,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	},
 	windrider: {
 		onStart(pokemon) {
-			if (pokemon.side.sideConditions['tailwind']) {
+			if (pokemon.side.sideConditions.has('tailwind')) {
 				this.boost({ atk: 1 }, pokemon, pokemon);
 			}
 		},
@@ -5565,7 +5567,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	wonderguard: {
 		onTryHit(target, source, move) {
 			if (target === source || move.category === 'Status' || move.id === 'struggle') return;
-			if (move.id === 'skydrop' && !source.volatiles['skydrop']) return;
+			if (move.id === 'skydrop' && !source.volatiles.has('skydrop')) return;
 			this.debug('Wonder Guard immunity: ' + move.id);
 			if (target.runEffectiveness(move) <= 0 || !target.runImmunity(move)) {
 				if (move.smartTarget) {
@@ -5608,9 +5610,9 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 			}
 		},
 		onEnd(pokemon) {
-			if (!pokemon.volatiles['zenmode'] || !pokemon.hp) return;
+			if (!pokemon.volatiles.has('zenmode') || !pokemon.hp) return;
 			pokemon.transformed = false;
-			delete pokemon.volatiles['zenmode'];
+			pokemon.volatiles.delete('zenmode');
 			if (pokemon.species.baseSpecies === 'Darmanitan' && pokemon.species.battleOnly) {
 				pokemon.formeChange(pokemon.species.battleOnly as string, this.effect, false, '0', '[silent]');
 			}

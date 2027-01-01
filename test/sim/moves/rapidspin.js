@@ -21,7 +21,7 @@ describe('Rapid Spin', () => {
 		}
 		battle.makeChoices('move toxicspikes', 'move rapidspin');
 		const side = battle.p2.sideConditions;
-		assert(!side['stealthrock'] && !side['spikes'] && !side['toxicspikes'] && !side['stickyweb']);
+		assert(!side.get('stealthrock') && !side.get('spikes') && !side.get('toxicspikes') && !side.get('stickyweb'));
 	});
 
 	it(`should remove entry hazards past a Substitute`, () => {
@@ -32,7 +32,7 @@ describe('Rapid Spin', () => {
 		]]);
 		battle.makeChoices();
 		battle.makeChoices('move substitute', 'move rapidspin');
-		assert(!battle.p2.sideConditions['stealthrock']);
+		assert(!battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it(`should not remove hazards if the user faints`, () => {
@@ -43,7 +43,7 @@ describe('Rapid Spin', () => {
 			{ species: 'Wynaut', moves: ['sleeptalk'] },
 		]]);
 		battle.makeChoices();
-		assert(battle.p2.sideConditions['stealthrock']);
+		assert(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it(`should not remove hazards if the user has Sheer Force`, () => {
@@ -53,7 +53,7 @@ describe('Rapid Spin', () => {
 			{ species: 'Armaldo', ability: 'sheerforce', moves: ['rapidspin'] },
 		]]);
 		battle.makeChoices();
-		assert(battle.p2.sideConditions['stealthrock']);
+		assert(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it(`should remove hazards if the user has Sheer Force [Gen 7]`, () => {
@@ -63,6 +63,6 @@ describe('Rapid Spin', () => {
 			{ species: 'Armaldo', ability: 'sheerforce', moves: ['rapidspin'] },
 		]]);
 		battle.makeChoices();
-		assert.false(battle.p2.sideConditions['stealthrock']);
+		assert.false(battle.p2.sideConditions.has('stealthrock'));
 	});
 });

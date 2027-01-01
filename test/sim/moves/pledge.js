@@ -21,8 +21,8 @@ describe('Pledge moves', () => {
 		battle.makeChoices('move 1 1, move 1 1', 'move 1 1, move 1 2');
 
 		// Incineroar should start Grass Pledge first, then faint to Water Pledge
-		assert(battle.p2.sideConditions['waterpledge']);
-		assert(battle.p2.sideConditions['grasspledge']);
+		assert(battle.p2.sideConditions.has('waterpledge'));
+		assert(battle.p2.sideConditions.has('grasspledge'));
 		assert.fainted(battle.p1.active[1]);
 	});
 });

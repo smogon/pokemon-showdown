@@ -18,7 +18,7 @@ describe('Thousand Waves', () => {
 			{ species: "Starmie", moves: ['sleeptalk'] },
 		]]);
 		battle.makeChoices('move thousandwaves', 'move sleeptalk');
-		assert(battle.p2.active[0].volatiles['trapped']);
+		assert(battle.p2.active[0].volatiles.has('trapped'));
 		battle.makeChoices('move thousandwaves', 'switch 2');
 		assert.species(battle.p2.active[0], 'Starmie');
 	});
@@ -34,7 +34,7 @@ describe('Thousand Waves', () => {
 			battle.makeChoices('move thousandwaves', 'move batonpass');
 			battle.makeChoices('', 'switch 2');
 			assert.species(battle.p2.active[0], 'Starmie');
-			assert(battle.p2.active[0].volatiles['trapped']);
+			assert(battle.p2.active[0].volatiles.has('trapped'));
 			assert.trapped(() => battle.makeChoices('move sleeptalk', 'switch 2'));
 			assert.species(battle.p2.active[0], 'Starmie');
 		});

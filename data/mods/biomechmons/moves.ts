@@ -3,7 +3,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	covet: {
 		inherit: true,
 		onAfterHit(target, source, move) {
-			if (source.item || source.volatiles['gem']) {
+			if (source.item || source.volatiles.has('gem')) {
 				return;
 			}
 			const yourItem = target.takeItem(source);
@@ -226,7 +226,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		onTryHit(target, source) {
 			const targetAbility = target.getAbility();
 			const sourceAbility = source.getAbility();
-			if (sourceAbility.flags['failskillswap'] || targetAbility.flags['failskillswap'] || target.volatiles['dynamax']) {
+			if (sourceAbility.flags['failskillswap'] || targetAbility.flags['failskillswap'] || target.volatiles.has('dynamax')) {
 				return false;
 			}
 			let sourceCanBeSet = this.runEvent('SetAbility', source, source, this.effect, targetAbility);
@@ -294,7 +294,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					source.m.scrambled.items.push({ thing: targetAbility.id, inSlot: 'Ability' });
 					const effect = 'item:' + this.toID(targetAbility.id);
 					source.addVolatile(effect);
-					source.volatiles[effect].inSlot = 'Ability';
+					source.volatiles.get(effect)!.inSlot = 'Ability';
 				} else {
 					source.m.scrambled.moves.push({ thing: targetAbility.id, inSlot: 'Ability' });
 					const bmmMove = this.dex.moves.get(targetAbility.id);
@@ -320,7 +320,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					target.m.scrambled.items.push({ thing: sourceAbility.id, inSlot: 'Ability' });
 					const effect = 'item:' + this.toID(sourceAbility.id);
 					target.addVolatile(effect);
-					target.volatiles[effect].inSlot = 'Ability';
+					target.volatiles.get(effect)!.inSlot = 'Ability';
 				} else {
 					target.m.scrambled.moves.push({ thing: sourceAbility.id, inSlot: 'Ability' });
 					const bmmMove = this.dex.moves.get(sourceAbility.id);
@@ -402,7 +402,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 	thief: {
 		inherit: true,
 		onAfterHit(target, source, move) {
-			if (source.item || source.volatiles['gem']) {
+			if (source.item || source.volatiles.has('gem')) {
 				return;
 			}
 			const yourItem = target.takeItem(source);

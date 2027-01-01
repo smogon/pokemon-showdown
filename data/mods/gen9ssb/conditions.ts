@@ -715,12 +715,12 @@ export const Conditions: { [id: IDEntry]: ModdedConditionData & { innateName?: s
 		shortDesc: "This Pokemon cannot be infatuated or taunted. Immune to Intimidate.",
 		onUpdate(pokemon) {
 			if (pokemon.illusion) return;
-			if (pokemon.volatiles['attract']) {
+			if (pokemon.volatiles.has('attract')) {
 				this.add('-activate', pokemon, 'ability: Oblivious');
 				pokemon.removeVolatile('attract');
 				this.add('-end', pokemon, 'move: Attract', '[from] ability: Oblivious');
 			}
-			if (pokemon.volatiles['taunt']) {
+			if (pokemon.volatiles.has('taunt')) {
 				this.add('-activate', pokemon, 'ability: Oblivious');
 				pokemon.removeVolatile('taunt');
 				// Taunt's volatile already sends the -end message when removed
@@ -751,7 +751,7 @@ export const Conditions: { [id: IDEntry]: ModdedConditionData & { innateName?: s
 			this.add(`c:|${getName('Clem')}|Je suis peut-être con comme une table`);
 		},
 		onSwitchOut(pokemon) {
-			if (pokemon.volatiles['flipped']) {
+			if (pokemon.volatiles.has('flipped')) {
 				pokemon.removeVolatile('flipped');
 				changeSet(this, pokemon, ssbSets['Clem']);
 				this.add(`c:|${getName('Clem')}|┬──┬◡ﾉ(° -°ﾉ)`);
@@ -1240,7 +1240,7 @@ export const Conditions: { [id: IDEntry]: ModdedConditionData & { innateName?: s
 			const message = this.sample(['Justice for the 97', 'up the reds']);
 			this.add(`c:|${getName('Kennedy')}|${message}`);
 			if (source?.name === 'Clem') {
-				if (source.volatiles['flipped']) {
+				if (source.volatiles.has('flipped')) {
 					source.removeVolatile('flipped');
 					changeSet(this, source, ssbSets['Clem']);
 					this.add(`c:|${getName('Kennedy')}|┬──┬◡ﾉ(° -°ﾉ)`);
@@ -1275,21 +1275,21 @@ export const Conditions: { [id: IDEntry]: ModdedConditionData & { innateName?: s
 		onSourceAfterFaint(length, target, source, effect) {
 			const message = this.sample(['ALLEZZZZZ', 'VAMOSSSSS', 'FORZAAAAA', 'LET\'S GOOOOO']);
 			this.add(`c:|${getName('Kennedy')}|${message}`);
-			if (source.species.id === 'cinderace' && this.field.pseudoWeather['anfieldatmosphere'] &&
+			if (source.species.id === 'cinderace' && this.field.pseudoWeather.has('anfieldatmosphere') &&
 				!source.transformed && effect?.effectType === 'Move' && source.hp && source.side.foePokemonLeft()) {
 				this.add('-activate', source, 'ability: Battle Bond');
 				source.formeChange('Cinderace-Gmax', this.effect, true);
 				source.baseMaxhp = Math.floor(Math.floor(
 					2 * source.species.baseStats['hp'] + source.set.ivs['hp'] + Math.floor(source.set.evs['hp'] / 4) + 100
 				) * source.level / 100 + 10);
-				const newMaxHP = source.volatiles['dynamax'] ? (2 * source.baseMaxhp) : source.baseMaxhp;
+				const newMaxHP = source.volatiles.has('dynamax') ? (2 * source.baseMaxhp) : source.baseMaxhp;
 				source.hp = newMaxHP - (source.maxhp - source.hp);
 				source.maxhp = newMaxHP;
 				this.add('-heal', source, source.getHealth, '[silent]');
 			}
 		},
 		onUpdate(pokemon) {
-			if (pokemon.volatiles['attract']) {
+			if (pokemon.volatiles.has('attract')) {
 				this.add(`c:|${getName('Kennedy')}|NAAA FUCK OFF, I'd rather be dead`);
 				pokemon.faint();
 				this.add('message', 'Kennedy would have been infatuated but fainted mysteriously');
@@ -3167,7 +3167,7 @@ export const Conditions: { [id: IDEntry]: ModdedConditionData & { innateName?: s
 			}
 		},
 		onUpdate(pokemon) {
-			if (this.effectState.source && !this.effectState.source.isActive && pokemon.volatiles['attract']) {
+			if (this.effectState.source && !this.effectState.source.isActive && pokemon.volatiles.has('attract')) {
 				this.debug(`Removing Attract volatile on ${pokemon}`);
 				pokemon.removeVolatile('attract');
 			}
@@ -3207,23 +3207,24 @@ export const Conditions: { [id: IDEntry]: ModdedConditionData & { innateName?: s
 					this.queue.cancelMove(pokemon);
 					pokemon.removeVolatile('twoturnmove');
 				}
-				if (pokemon.volatiles['skydrop']) {
+				const skyDrop = pokemon.volatiles.get('skydrop');
+				if (skyDrop) {
 					applies = true;
 					this.queue.cancelMove(pokemon);
 
-					if (pokemon.volatiles['skydrop'].source) {
-						this.add('-end', pokemon.volatiles['twoturnmove'].source, 'Sky Drop', '[interrupt]');
+					if (skyDrop.source) {
+						this.add('-end', pokemon.volatiles.get('twoturnmove')!.source, 'Sky Drop', '[interrupt]');
 					}
 					pokemon.removeVolatile('skydrop');
 					pokemon.removeVolatile('twoturnmove');
 				}
-				if (pokemon.volatiles['magnetrise']) {
+				if (pokemon.volatiles.has('magnetrise')) {
 					applies = true;
-					delete pokemon.volatiles['magnetrise'];
+					pokemon.volatiles.delete('magnetrise');
 				}
-				if (pokemon.volatiles['telekinesis']) {
+				if (pokemon.volatiles.has('telekinesis')) {
 					applies = true;
-					delete pokemon.volatiles['telekinesis'];
+					pokemon.volatiles.delete('telekinesis');
 				}
 				if (applies) this.add('-activate', pokemon, 'move: Gravity');
 			}
@@ -3297,8 +3298,8 @@ export const Conditions: { [id: IDEntry]: ModdedConditionData & { innateName?: s
 	confusion: {
 		inherit: true,
 		onBeforeMove(pokemon) {
-			pokemon.volatiles['confusion'].time--;
-			if (!pokemon.volatiles['confusion'].time) {
+			pokemon.volatiles.get('confusion')!.time--;
+			if (!pokemon.volatiles.get('confusion')!.time) {
 				pokemon.removeVolatile('confusion');
 				return;
 			}
@@ -3314,7 +3315,7 @@ export const Conditions: { [id: IDEntry]: ModdedConditionData & { innateName?: s
 			if (this.effectState.sourceEffect?.id === 'cringedadjoke') {
 				for (const target of this.getAllActive()) {
 					if (target === pokemon) continue;
-					if (target.volatiles['cringedadjoke']) {
+					if (target.volatiles.has('cringedadjoke')) {
 						this.boost({ atk: 1, def: 1 }, target);
 					}
 				}

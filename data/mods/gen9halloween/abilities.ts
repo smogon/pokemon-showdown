@@ -45,7 +45,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (target.species.id !== 'headlesshorsemanpumpkinhead') {
 				return;
 			}
-			const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] &&
+			const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] &&
 				!(move.infiltrates && this.gen >= 6);
 			if (hitSub) return;
 
@@ -58,7 +58,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				return;
 			}
 
-			const hitSub = target.volatiles['substitute'] && !move.flags['bypasssub'] &&
+			const hitSub = target.volatiles.has('substitute') && !move.flags['bypasssub'] &&
 				!(move.infiltrates && this.gen >= 6);
 			if (hitSub) return;
 
@@ -130,12 +130,12 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		},
 		onCriticalHit(target, source, move) {
 			if (target.species.id !== 'mimikry' || target.m.costumeBroken) return;
-			const hitSub = target.volatiles.substitute && !move.flags.bypasssub && !move.infiltrates;
+			const hitSub = target.volatiles.has('substitute') && !move.flags.bypasssub && !move.infiltrates;
 			if (!hitSub && target.runImmunity(move)) return false;
 		},
 		onEffectiveness(typeMod, target, type, move) {
 			if (!target || move.category === 'Status' || target.species.id !== 'mimikry' || target.m.costumeBroken) return;
-			const hitSub = target.volatiles.substitute && !move.flags.bypasssub && !move.infiltrates;
+			const hitSub = target.volatiles.has('substitute') && !move.flags.bypasssub && !move.infiltrates;
 			if (!hitSub && target.runImmunity(move)) return 0;
 		},
 		onUpdate(pokemon) {
@@ -202,13 +202,13 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		shortDesc: "The user's Trick Room, Magic Room and Wonder Room last two extra turns.",
 		onModifyMove(move) {
 			if (['trickroom', 'magicroom', 'wonderroom'].includes(move.id)) {
-				(move as ActiveMove & { doomRoomWasActive?: boolean }).doomRoomWasActive = !!this.field.pseudoWeather[move.id];
+				(move as ActiveMove & { doomRoomWasActive?: boolean }).doomRoomWasActive = this.field.pseudoWeather.has(move.id);
 			}
 		},
 		onAfterMove(pokemon, target, move) {
 			if (!['trickroom', 'magicroom', 'wonderroom'].includes(move.id) ||
 				(move as ActiveMove & { doomRoomWasActive?: boolean }).doomRoomWasActive !== false) return;
-			const room = this.field.pseudoWeather[move.id];
+			const room = this.field.pseudoWeather.get(move.id);
 			if (room?.source === pokemon && room.duration) room.duration += 2;
 		},
 	},
@@ -324,7 +324,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		onStart(pokemon) {
 			this.add('-ability', pokemon, 'Reassure');
 			for (const foe of pokemon.adjacentFoes()) {
-				if (foe.volatiles['substitute']) this.add('-immune', foe);
+				if (foe.volatiles.has('substitute')) this.add('-immune', foe);
 				else this.boost({ spa: -1 }, foe, pokemon, this.effect, true);
 			}
 		},
@@ -507,7 +507,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				move.accuracy = 100;
 				move.flags['contact'] = 1;
 				move.onTryHit = function (target, source) {
-					if (target.isAlly(source) || target.volatiles['substitute']) return false;
+					if (target.isAlly(source) || target.volatiles.has('substitute')) return false;
 					if (target.getWeight() >= 2000) {
 						this.add('-fail', target, 'move: Sky Drop', '[heavy]');
 						return null;
@@ -734,7 +734,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		rating: 4,
 		shortDesc: "This Pokemon's slicing attacks give the target a perish count of 3.",
 		onSourceDamagingHit(damage, target, source, move) {
-			if (!move.flags['slicing'] || !target.hp || target.volatiles['perishsong']) return;
+			if (!move.flags['slicing'] || !target.hp || target.volatiles.has('perishsong')) return;
 			if (target.addVolatile('perishsong', source, this.effect)) {
 				this.add('-activate', source, 'ability: Swoon');
 				this.add('-start', target, 'perish3');
@@ -766,7 +766,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (pokemon.side.addSideCondition('promotionersblessing', pokemon, this.effect)) {
 				// The switch-in event collected its handlers before the new side condition existed.
 				this.singleEvent('SwitchIn', this.dex.conditions.get('promotionersblessing'),
-					pokemon.side.sideConditions['promotionersblessing'], pokemon);
+					pokemon.side.sideConditions.get('promotionersblessing')!, pokemon);
 			}
 		},
 	},
@@ -780,7 +780,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			if (pokemon.side.pokemon.some(ally => ally !== pokemon && ally.fainted)) pokemon.addVolatile('beathereafter');
 		},
 		onModifySpe(spe, pokemon) {
-			if (pokemon.volatiles['beathereafter']) return this.chainModify(1.5);
+			if (pokemon.volatiles.has('beathereafter')) return this.chainModify(1.5);
 		},
 		condition: {
 			durationCallback(pokemon) {

@@ -46,8 +46,8 @@ export const Scripts: ModdedBattleScriptsData = {
 			// Screens
 			if (!unboosted) {
 				if (
-					(statName === 'def' && this.side.sideConditions['reflect']) ||
-					(statName === 'spd' && this.side.sideConditions['lightscreen'])
+					(statName === 'def' && this.side.sideConditions.has('reflect')) ||
+					(statName === 'spd' && this.side.sideConditions.has('lightscreen'))
 				) {
 					stat *= 2;
 				}
@@ -356,7 +356,7 @@ export const Scripts: ModdedBattleScriptsData = {
 
 				if (moveData.boosts && !target.fainted) {
 					if (
-						target === pokemon.volatiles['lockon']?.source &&
+						target === pokemon.volatiles.get('lockon')?.source &&
 						target.isSemiInvulnerable() && !isSelf
 					) {
 						if (!isSecondary) this.battle.add('-fail', target);
@@ -471,7 +471,7 @@ export const Scripts: ModdedBattleScriptsData = {
 					this.battle.add('-fail', target);
 				}
 			}
-			if (move.selfSwitch && pokemon.hp && !pokemon.volatiles['commanded'] &&
+			if (move.selfSwitch && pokemon.hp && !pokemon.volatiles.has('commanded') &&
 				(this.battle.canSwitch(pokemon.side) || move.id === 'revivalblessing')) {
 				pokemon.switchFlag = move.id;
 			}

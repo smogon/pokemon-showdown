@@ -38,7 +38,7 @@ describe('Sheer Force', () => {
 		]]);
 		battle.makeChoices('move lockon', 'move irondefense');
 		battle.makeChoices('move dynamicpunch', 'move irondefense');
-		assert.false(battle.p2.active[0].volatiles['confusion']);
+		assert.false(battle.p2.active[0].volatiles.has('confusion'));
 		assert.equal(battle.p1.active[0].hp, 262);
 	});
 

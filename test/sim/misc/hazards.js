@@ -112,9 +112,9 @@ describe('Hazards', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.deepEqual(battle.sides.map(side => !!side.sideConditions.stealthrock), [true, true, true, false]);
+		assert.deepEqual(battle.sides.map(side => side.sideConditions.has('stealthrock')), [true, true, true, false]);
 		battle.makeChoices('move stealthrock', 'auto', 'auto', 'auto');
-		assert.deepEqual(battle.sides.map(side => !!side.sideConditions.stealthrock), [true, true, true, true]);
+		assert.deepEqual(battle.sides.map(side => side.sideConditions.has('stealthrock')), [true, true, true, true]);
 	});
 
 	it(`should set up hazards even if there is no target in a Free-for-all battle`, () => {
@@ -132,6 +132,6 @@ describe('Hazards', () => {
 		]]);
 
 		battle.makeChoices('move stealthrock', 'move finalgambit 1', 'move finalgambit 1', 'move finalgambit 1');
-		assert.deepEqual(battle.sides.map(side => !!side.sideConditions.stealthrock), [false, true, true, true]);
+		assert.deepEqual(battle.sides.map(side => side.sideConditions.has('stealthrock')), [false, true, true, true]);
 	});
 });

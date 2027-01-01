@@ -139,9 +139,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 			},
 			onFaint(target) {
-				if (target.volatiles['skydrop'] && target.volatiles['twoturnmove'].source) {
-					this.add('-end', target.volatiles['twoturnmove'].source, 'Sky Drop', '[interrupt]');
-				}
+				if (!target.volatiles.has('skydrop')) return;
+				const source = target.volatiles.get('twoturnmove')!.source;
+				if (source) this.add('-end', source, 'Sky Drop', '[interrupt]');
 			},
 		},
 	},
@@ -259,7 +259,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				if (this.checkMoveBypassesProtect(move, source, target)) return;
 				if (move.smartTarget) move.smartTarget = false;
 				else this.add('-activate', target, 'move: Protect');
-				if (source.volatiles.lockedmove?.duration === 2) delete source.volatiles.lockedmove;
+				if (source.volatiles.get('lockedmove')?.duration === 2) source.volatiles.delete('lockedmove');
 				if (move.category !== 'Status') this.boost({ spa: -1 }, source, target, this.dex.getActiveMove('humanshield'));
 				return this.NOT_FAIL;
 			},
@@ -357,7 +357,8 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		shortDesc: 'Intercepts switches; the incoming Pokemon loses 1 Atk and Sp. Atk.',
 		beforeTurnCallback(pokemon, target) {
 			pokemon.addVolatile('psychotrap', pokemon, this.dex.getActiveMove('psychotrap'));
-			if (pokemon.volatiles.psychotrap) pokemon.volatiles.psychotrap.chosenTarget = target;
+			const psychoTrap = pokemon.volatiles.get('psychotrap');
+			if (psychoTrap) psychoTrap.chosenTarget = target;
 		},
 		onModifyMove(move, source, target) {
 			if (target?.beingCalledBack || target?.switchFlag) {
@@ -369,8 +370,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			duration: 1,
 			onFoeBeforeSwitchOut(pokemon) {
 				const source: Pokemon = this.effectState.source;
+				const encore = source.volatiles.get('encore');
 				if (this.effectState.chosenTarget !== pokemon || !source.isAdjacent(pokemon) || !source.hp ||
-					(source.volatiles.encore && source.volatiles.encore.move !== 'psychotrap') ||
+					(encore && encore.move !== 'psychotrap') ||
 					!this.queue.cancelMove(source)) return;
 				if (!(pokemon as Pokemon & { pursuitActivated?: boolean }).pursuitActivated) {
 					this.add('-activate', pokemon, 'move: Psycho Trap');

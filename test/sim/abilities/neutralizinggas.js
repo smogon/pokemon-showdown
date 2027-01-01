@@ -26,7 +26,7 @@ describe('Neutralizing Gas', () => {
 			{ species: "Mr. Mime", ability: 'filter', item: 'laggingtail', moves: ['substitute'] },
 		]]);
 		battle.makeChoices('move sludgebomb', 'move substitute');
-		assert(!battle.p1.active[0].volatiles['substitute']);
+		assert(!battle.p1.active[0].volatiles.has('substitute'));
 	});
 
 	it('should negate self-healing abilities', () => {

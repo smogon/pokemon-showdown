@@ -20,12 +20,12 @@ describe('Two Turn Moves [Gen 1]', () => {
 		const parasect = battle.p2.active[0];
 		assert.equal(venusaur.moveSlots[0].pp, 16);
 		battle.makeChoices();
-		assert(venusaur.volatiles['twoturnmove']);
+		assert(venusaur.volatiles.has('twoturnmove'));
 		assert.equal(venusaur.moveSlots[0].pp, 16);
 		assert.fullHP(parasect);
 		battle.makeChoices();
 		assert.equal(venusaur.moveSlots[0].pp, 15);
-		assert.false(venusaur.volatiles['twoturnmove']);
+		assert.false(venusaur.volatiles.has('twoturnmove'));
 		assert.false.fullHP(parasect);
 	});
 
@@ -38,7 +38,7 @@ describe('Two Turn Moves [Gen 1]', () => {
 		const aerodactyl = battle.p1.active[0];
 		for (let i = 0; i < 10; i++) {
 			battle.makeChoices();
-			assert(aerodactyl.volatiles['twoturnmove']);
+			assert(aerodactyl.volatiles.has('twoturnmove'));
 			assert.equal(aerodactyl.moveSlots[0].pp, 8);
 		}
 	});
@@ -52,12 +52,12 @@ describe('Two Turn Moves [Gen 1]', () => {
 
 		const aerodactyl = battle.p1.active[0];
 		battle.makeChoices();
-		assert(aerodactyl.volatiles['disable'].time > 1);
-		assert(aerodactyl.volatiles['twoturnmove']);
+		assert(aerodactyl.volatiles.get('disable').time > 1);
+		assert(aerodactyl.volatiles.has('twoturnmove'));
 		battle.makeChoices();
 		assert.log(battle, '|cant|p1a: Aerodactyl|Disable|Sky Attack');
 		assert.equal(aerodactyl.moveSlots[0].pp, 8);
-		assert(!aerodactyl.volatiles['twoturnmove']);
+		assert(!aerodactyl.volatiles.has('twoturnmove'));
 	});
 
 	it(`if called by Metronome or Mirror Move, the calling move uses PP in the attacking turn`, () => {
@@ -97,19 +97,19 @@ describe('Two Turn Moves [Gen 1]', () => {
 		]]);
 		const pidgeot = battle.p2.active[0];
 		battle.makeChoices();
-		assert(pidgeot.volatiles['twoturnmove']);
-		assert(pidgeot.volatiles['invulnerability']);
+		assert(pidgeot.volatiles.has('twoturnmove'));
+		assert(pidgeot.volatiles.has('invulnerability'));
 		battle.makeChoices();
-		assert(!pidgeot.volatiles['twoturnmove']);
-		assert(pidgeot.volatiles['invulnerability']);
+		assert(!pidgeot.volatiles.has('twoturnmove'));
+		assert(pidgeot.volatiles.has('invulnerability'));
 		// Pidgeot dodges almost all moves
 		battle.makeChoices('move thunderbolt', 'move gust');
 		assert.fullHP(pidgeot);
-		assert(pidgeot.volatiles['invulnerability']);
+		assert(pidgeot.volatiles.has('invulnerability'));
 		// Pidgeot can still be hit by Swift
 		battle.makeChoices('move swift', 'move gust');
 		assert.false.fullHP(pidgeot);
-		assert(pidgeot.volatiles['invulnerability']);
+		assert(pidgeot.volatiles.has('invulnerability'));
 	});
 
 	it(`should be soft-locked if it was woken up by Haze during the charging turn`, () => {
@@ -125,7 +125,7 @@ describe('Two Turn Moves [Gen 1]', () => {
 		// Golem is locked into Solar Beam, but the move will never execute
 		for (let i = 0; i < 3; i++) {
 			assert.throws(() => battle.choose('p1', 'switch 2'));
-			assert(battle.p1.active[0].volatiles['twoturnmove']);
+			assert(battle.p1.active[0].volatiles.has('twoturnmove'));
 			const request = battle.p1.activeRequest;
 			assert.equal(request.active[0].moves.length, 1);
 			assert.equal(request.active[0].moves[0].id, 'solarbeam');
@@ -143,9 +143,9 @@ describe('Two Turn Moves [Gen 1]', () => {
 		]]);
 		const aerodactyl = battle.p1.active[0];
 		battle.makeChoices();
-		assert.equal(aerodactyl.volatiles['partiallytrapped'].duration, 1);
+		assert.equal(aerodactyl.volatiles.get('partiallytrapped').duration, 1);
 		battle.makeChoices();
-		assert(!aerodactyl.volatiles['partiallytrapped']);
+		assert(!aerodactyl.volatiles.has('partiallytrapped'));
 		battle.makeChoices('move solarbeam', 'move splash');
 		assert.false.fullHP(battle.p2.active[0]);
 	});

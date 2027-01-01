@@ -25,7 +25,7 @@ describe('Most status moves', () => {
 		battle.makeChoices('move glare', 'switch 2'); // Dusknoir
 		assert.equal(battle.p2.active[0].status, 'par');
 		battle.makeChoices('move confuseray', 'switch 3'); // Slaking
-		assert(battle.p2.active[0].volatiles['confusion']);
+		assert(battle.p2.active[0].volatiles.has('confusion'));
 		battle.makeChoices('move sandattack', 'switch 4'); // Tornadus
 		assert.statStage(battle.p2.active[0], 'accuracy', -1);
 		battle.makeChoices('move sandattack', 'switch 5'); // Unown (Levitate)

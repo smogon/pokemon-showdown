@@ -2,7 +2,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 	magician: {
 		inherit: true,
 		onAfterMoveSecondarySelf(source, target, move) {
-			if (!move || source.switchFlag === true || !move.hitTargets || source.item || source.volatiles['gem'] ||
+			if (!move || source.switchFlag === true || !move.hitTargets || source.item || source.volatiles.has('gem') ||
 				move.id === 'fling' || move.category === 'Status') return;
 			const hitTargets = move.hitTargets;
 			this.speedSort(hitTargets);
@@ -36,14 +36,14 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 					continue;
 				}
 				// Can't suppress a Tatsugiri inside of Dondozo already
-				if (target.volatiles['commanding']) {
+				if (target.volatiles.has('commanding')) {
 					continue;
 				}
 				if (target.illusion) {
 					this.singleEvent('End', this.dex.abilities.get('Illusion'), target.abilityState, target, pokemon, 'neutralizinggas');
 				}
-				if (target.volatiles['slowstart']) {
-					delete target.volatiles['slowstart'];
+				if (target.volatiles.has('slowstart')) {
+					target.volatiles.delete('slowstart');
 					this.add('-end', target, 'Slow Start', '[silent]');
 				}
 				if (strongWeathers.includes(target.getAbility().id)) {
@@ -160,7 +160,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				this.add('-ability', pokemon, ability.name, 'Trace');
 				pokemon.setItem(ability.name);
 				return;
-			} else if (pokemon.volatiles['ability:trace']?.inSlot === 'Move') {
+			} else if (pokemon.volatiles.get('ability:trace')?.inSlot === 'Move') {
 				if (this.dex.abilities.get(ability.name).exists) {
 					pokemon.removeVolatile('ability:trace');
 					pokemon.m.scrambled.abilities.splice(

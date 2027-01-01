@@ -31,7 +31,7 @@ describe("OHKO moves", () => {
 		}
 		const breloom = battle.p2.active[0];
 		assert.equal(breloom.hp, 1);
-		assert.false(breloom.volatiles['substitute']);
+		assert.false(breloom.volatiles.has('substitute'));
 	});
 
 	describe('[Gen 3]', () => {
@@ -46,7 +46,7 @@ describe("OHKO moves", () => {
 			}
 			const breloom = battle.p2.active[0];
 			assert.equal(breloom.hp, 1);
-			assert.equal(breloom.volatiles['substitute'].hp, Math.floor(breloom.maxhp / 4) - 1);
+			assert.equal(breloom.volatiles.get('substitute').hp, Math.floor(breloom.maxhp / 4) - 1);
 		});
 	});
 
@@ -59,7 +59,7 @@ describe("OHKO moves", () => {
 			]]);
 			battle.makeChoices();
 			const vaporeon = battle.p2.active[0];
-			assert.false(vaporeon.volatiles['substitute']);
+			assert.false(vaporeon.volatiles.has('substitute'));
 			assert.equal(vaporeon.hp, vaporeon.maxhp - Math.floor(vaporeon.maxhp / 4));
 		});
 
@@ -85,7 +85,7 @@ describe("OHKO moves", () => {
 			battle.makeChoices('move sleeptalk', 'move substitute');
 			battle.makeChoices('move horndrill', 'move sleeptalk');
 			const vaporeon = battle.p2.active[0];
-			assert.false(vaporeon.volatiles['substitute']);
+			assert.false(vaporeon.volatiles.has('substitute'));
 			assert.equal(vaporeon.hp, vaporeon.maxhp - Math.floor(vaporeon.maxhp / 4));
 		});
 

@@ -45,4 +45,18 @@ describe('Jaboca Berry', () => {
 		assert.fullHP(battle.p1.active[0]);
 		assert.holdsItem(battle.p2.active[0]);
 	});
+
+	it(`should activate after Mummy replaces the attacker's Magic Guard`, () => {
+		battle = common.createBattle([[
+			{ species: 'Clefable', ability: 'magicguard', moves: ['firepunch'] },
+		], [
+			{ species: 'Cofagrigus', ability: 'mummy', item: 'jabocaberry', moves: ['sleeptalk'] },
+		]]);
+
+		const clefable = battle.p1.active[0];
+		battle.makeChoices();
+		assert.false.fullHP(clefable);
+		assert.equal(clefable.ability, 'mummy');
+		assert.false.holdsItem(battle.p2.active[0]);
+	});
 });

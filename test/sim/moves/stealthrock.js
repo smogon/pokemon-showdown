@@ -17,7 +17,7 @@ describe('Stealth Rock', () => {
 			{ species: "Ninjask", moves: ['substitute'] },
 		]]);
 		battle.makeChoices('move stealthrock', 'move substitute');
-		assert(battle.p2.sideConditions['stealthrock']);
+		assert(battle.p2.sideConditions.has('stealthrock'));
 	});
 
 	it('should deal damage to Pokemon switching in based on their type effectiveness against Rock-type', () => {

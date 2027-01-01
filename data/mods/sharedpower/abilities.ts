@@ -10,8 +10,8 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				if (target.illusion) {
 					this.singleEvent('End', this.dex.abilities.get('Illusion'), target.abilityState, target, pokemon, 'neutralizinggas');
 				}
-				if (target.volatiles['slowstart']) {
-					delete target.volatiles['slowstart'];
+				if (target.volatiles.has('slowstart')) {
+					target.volatiles.delete('slowstart');
 					this.add('-end', target, 'Slow Start', '[silent]');
 				}
 				if (target.m.abils?.length) {
@@ -43,7 +43,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 				if (pokemon.m.abils?.length) {
 					for (const innate of pokemon.m.abils) {
 						// permanent abilities
-						if (pokemon.volatiles[innate]) continue;
+						if (pokemon.volatiles.has(innate)) continue;
 						pokemon.addVolatile(innate, pokemon);
 					}
 				}

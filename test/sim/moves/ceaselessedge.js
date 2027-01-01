@@ -20,7 +20,7 @@ describe('Ceaseless Edge', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.equal(battle.p2.sideConditions.spikes?.layers, 1);
+		assert.equal(battle.p2.sideConditions.get('spikes')?.layers, 1);
 	});
 
 	it(`should set up Spikes on the side of the opponent, not necessarily the target, in a double battle`, () => {
@@ -34,8 +34,8 @@ describe('Ceaseless Edge', () => {
 
 		battle.makeChoices('move ceaselessedge -2, move splash', 'move splash, move splash');
 
-		assert.equal(!!(battle.p1.sideConditions.spikes), false);
-		assert.equal(battle.p2.sideConditions.spikes?.layers, 1);
+		assert.false(battle.p1.sideConditions.has('spikes'));
+		assert.equal(battle.p2.sideConditions.get('spikes')?.layers, 1);
 	});
 
 	it(`should still set up Spikes on the side of the opponent that is behind a Substitute`, () => {
@@ -46,7 +46,7 @@ describe('Ceaseless Edge', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.equal(battle.p2.sideConditions.spikes?.layers, 1);
+		assert.equal(battle.p2.sideConditions.get('spikes')?.layers, 1);
 	});
 
 	it(`should not set up Spikes if the move does not hit opponent or its Substitute`, () => {
@@ -57,7 +57,7 @@ describe('Ceaseless Edge', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.equal(!!(battle.p2.sideConditions.spikes), false);
+		assert.false(battle.p2.sideConditions.has('spikes'));
 	});
 
 	it(`should not be bounced back by Magic Bounce`, () => {
@@ -68,8 +68,8 @@ describe('Ceaseless Edge', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.equal(!!(battle.p1.sideConditions.spikes), false);
-		assert.equal(battle.p2.sideConditions.spikes?.layers, 1);
+		assert.false(battle.p1.sideConditions.has('spikes'));
+		assert.equal(battle.p2.sideConditions.get('spikes')?.layers, 1);
 	});
 
 	it(`should have its Spikes prevented by Sheer Force`, () => {
@@ -80,7 +80,7 @@ describe('Ceaseless Edge', () => {
 		]]);
 
 		battle.makeChoices();
-		assert.equal(!!(battle.p2.sideConditions.spikes), false);
+		assert.false(battle.p2.sideConditions.has('spikes'));
 	});
 
 	it(`should not set Spikes when the user faints from Rocky Helmet`, () => {
@@ -92,6 +92,6 @@ describe('Ceaseless Edge', () => {
 		]]);
 
 		battle.makeChoices(); // Samurott will faint to the Rocky Helmet
-		assert.equal(!!(battle.p2.sideConditions.spikes), false);
+		assert.false(battle.p2.sideConditions.has('spikes'));
 	});
 });

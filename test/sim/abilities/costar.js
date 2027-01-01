@@ -25,11 +25,11 @@ describe('Costar', () => {
 		battle.makeChoices('move sleeptalk, switch flamigo', 'move sleeptalk, move sleeptalk');
 
 		const flamigo = battle.p1.active[1];
-		assert(flamigo.volatiles['focusenergy'], "Costar should copy volatile crit modifiers.");
+		assert(flamigo.volatiles.has('focusenergy'), "Costar should copy volatile crit modifiers.");
 
 		battle.makeChoices('switch suicune, move sleeptalk', 'switch weezinggalar, move sleeptalk');
 		battle.makeChoices('move sleeptalk, move sleeptalk', 'switch suicune, move sleeptalk');
-		assert(!flamigo.volatiles['focusenergy'], "Costar should copy having no volatile crit modifiers when re-activated.");
+		assert(!flamigo.volatiles.has('focusenergy'), "Costar should copy having no volatile crit modifiers when re-activated.");
 	});
 
 	it('should copy both positive and negative stat changes', () => {

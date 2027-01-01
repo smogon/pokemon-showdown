@@ -19,7 +19,7 @@ describe('Pledge Moves', () => {
 
 		battle.makeChoices('move sludge 2, move sleeptalk', 'move encore 1, move sleeptalk');
 		battle.makeChoices('move grasspledge 2, move firepledge 2', 'move encore 1, move sleeptalk');
-		assert(!battle.p2.active[0].side.sideConditions['firepledge'], "Fire Pledge should not be active on the opponent's side of the field.");
+		assert(!battle.p2.active[0].side.sideConditions.has('firepledge'), "Fire Pledge should not be active on the opponent's side of the field.");
 		assert(!battle.p1.active[1].moveThisTurn, "Charizard should not have moved this turn.");
 	});
 

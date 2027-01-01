@@ -19,14 +19,14 @@ describe('[Gen 1] Bide', () => {
 		const aerodactyl = battle.p1.active[0];
 		const gyarados = battle.p2.active[0];
 		battle.makeChoices();
-		assert.equal(aerodactyl.volatiles['bide'].time, 2);
+		assert.equal(aerodactyl.volatiles.get('bide').time, 2);
 		// Bide is the only move that can be selected
 		const choices = aerodactyl.getMoveRequestData().moves;
 		assert.equal(choices[0].id, 'bide');
 		assert.false(choices[0].disabled);
 		battle.makeChoices();
 		battle.makeChoices();
-		assert.false(aerodactyl.volatiles['bide']);
+		assert.false(aerodactyl.volatiles.has('bide'));
 		assert.equal(gyarados.maxhp - gyarados.hp, 160);
 	});
 
@@ -39,11 +39,11 @@ describe('[Gen 1] Bide', () => {
 		const aerodactyl = battle.p1.active[0];
 		const gyarados = battle.p2.active[0];
 		battle.makeChoices();
-		assert.equal(aerodactyl.volatiles['bide'].time, 3);
+		assert.equal(aerodactyl.volatiles.get('bide').time, 3);
 		battle.makeChoices();
 		battle.makeChoices();
 		battle.makeChoices();
-		assert.false(aerodactyl.volatiles['bide']);
+		assert.false(aerodactyl.volatiles.has('bide'));
 		assert.equal(gyarados.maxhp - gyarados.hp, 240);
 	});
 
@@ -58,11 +58,11 @@ describe('[Gen 1] Bide', () => {
 		const gyarados = battle.p2.active[0];
 		battle.makeChoices('move whirlwind', 'move substitute');
 		battle.makeChoices();
-		aerodactyl.volatiles['bide'].time = 2;
+		aerodactyl.volatiles.get('bide').time = 2;
 		battle.makeChoices();
 		battle.makeChoices();
-		assert.false(aerodactyl.volatiles['bide']);
-		assert.false(gyarados.volatiles['substitute']);
+		assert.false(aerodactyl.volatiles.has('bide'));
+		assert.false(gyarados.volatiles.has('substitute'));
 	});
 
 	it(`should accumulate damage as the opponent switches or uses moves that don't reset lastDamage`, () => {
@@ -75,12 +75,12 @@ describe('[Gen 1] Bide', () => {
 
 		const aerodactyl = battle.p1.active[0];
 		battle.makeChoices();
-		aerodactyl.volatiles['bide'].time = 3;
+		aerodactyl.volatiles.get('bide').time = 3;
 		battle.makeChoices('auto', 'move splash');
 		battle.makeChoices('auto', 'switch 2');
 		battle.makeChoices();
 		const exeggutor = battle.p2.active[0];
-		assert.false(aerodactyl.volatiles['bide']);
+		assert.false(aerodactyl.volatiles.has('bide'));
 		assert.equal(exeggutor.maxhp - exeggutor.hp, 240);
 	});
 
@@ -101,14 +101,14 @@ describe('[Gen 1] Bide', () => {
 		exeggutor.setStatus('psn');
 		exeggutor.isActive = false;
 		battle.makeChoices();
-		aerodactyl.volatiles['bide'].time = 2;
+		aerodactyl.volatiles.get('bide').time = 2;
 		// Leer resets battle.lastDamage to 0
 		battle.makeChoices('auto', 'move leer');
 		battle.makeChoices('auto', 'switch 2');
 		battle.makeChoices();
-		assert.equal(aerodactyl.volatiles['bide'].time, 1);
+		assert.equal(aerodactyl.volatiles.get('bide').time, 1);
 		battle.makeChoices();
-		assert.false(aerodactyl.volatiles['bide']);
+		assert.false(aerodactyl.volatiles.has('bide'));
 		assert.false.fullHP(battle.p2.active[0]);
 		assert.false.log(battle, 'Desync Clause Mod activated');
 	});
@@ -122,10 +122,10 @@ describe('[Gen 1] Bide', () => {
 
 		const aerodactyl = battle.p1.active[0];
 		battle.makeChoices();
-		aerodactyl.volatiles['bide'].time = 2;
+		aerodactyl.volatiles.get('bide').time = 2;
 		for (let i = 0; i < 9; i++) {
 			battle.makeChoices();
-			assert.equal(aerodactyl.volatiles['bide'].time, 2);
+			assert.equal(aerodactyl.volatiles.get('bide').time, 2);
 		}
 	});
 
@@ -138,10 +138,10 @@ describe('[Gen 1] Bide', () => {
 
 		const aerodactyl = battle.p1.active[0];
 		battle.makeChoices();
-		assert.equal(aerodactyl.volatiles['bide'].time, 3);
-		assert.equal(aerodactyl.volatiles['disable'].slotIndex, 0);
-		assert(aerodactyl.volatiles['disable'].time > 1);
+		assert.equal(aerodactyl.volatiles.get('bide').time, 3);
+		assert.equal(aerodactyl.volatiles.get('disable').slotIndex, 0);
+		assert(aerodactyl.volatiles.get('disable').time > 1);
 		battle.makeChoices();
-		assert.equal(aerodactyl.volatiles['bide'].time, 3);
+		assert.equal(aerodactyl.volatiles.get('bide').time, 3);
 	});
 });

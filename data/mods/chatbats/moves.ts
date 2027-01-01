@@ -560,14 +560,14 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		},
 		// when order up hits, first checks for volatile ordered to ensure that Order Up has not already been used, then starts orderup side condition and switches Dondozo out
 		onHit(target, source, move) {
-			if (source.volatiles['ordered']) return;
+			if (source.volatiles.has('ordered')) return;
 			if (source.species.id === 'mew') return;
 			source.side.addSideCondition('orderup');
 			// stores stat changes and volatiles to reapply after switch
 			(source as any).storedBoosts = { ...source.boosts };
 			(source as any).storedVolatiles = {};
-			for (const volatile in source.volatiles) {
-				(source as any).storedVolatiles[volatile] = source.volatiles[volatile];
+			for (const volatile of source.volatiles.keys()) {
+				(source as any).storedVolatiles[volatile] = source.volatiles.get(volatile);
 			}
 			if (source.side.getSideCondition('orderup')) {
 				this.add('-ability', source, 'Order Up');
@@ -1112,12 +1112,9 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				} else {
 					this.add('-activate', target, 'move: Protect');
 				}
-				const lockedmove = source.getVolatile('lockedmove');
-				if (lockedmove) {
-					// Outrage counter is reset
-					if (source.volatiles['lockedmove'].duration === 2) {
-						delete source.volatiles['lockedmove'];
-					}
+				// Outrage counter is reset
+				if (source.volatiles.get('lockedmove')?.duration === 2) {
+					source.volatiles.delete('lockedmove');
 				}
 				if (this.checkMoveMakesContact(move, source, target)) {
 					source.side.addSideCondition('stickyweb');
@@ -1229,7 +1226,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			this.add('-anim', source, 'Order Up', target);
 		},
 		onHit(target) {
-			if (!this.canSwitch(target.side) || target.volatiles['commanded']) {
+			if (!this.canSwitch(target.side) || target.volatiles.has('commanded')) {
 				this.attrLastMove('[still]');
 				this.add('-fail', target);
 				return this.NOT_FAIL;
@@ -1285,7 +1282,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			this.add('-anim', source, 'X-Scissor', target);
 		},
 		onTryHit(source, target, move) {
-			if (source.volatiles['substitute']) {
+			if (source.volatiles.has('substitute')) {
 				this.add('-fail', source, 'move: Crowverload');
 				return this.NOT_FAIL;
 			}
@@ -1607,7 +1604,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 		ignoreImmunity: true,
 		onTry(source, target) {
 			if (!target.side.addSlotCondition(target, 'sinisterarrows')) return false;
-			Object.assign(target.side.slotConditions[target.position]['sinisterarrows'], {
+			Object.assign(target.side.slotConditions[target.position].get('sinisterarrows')!, {
 				move: 'sinisterarrows',
 				source,
 				moveData: {

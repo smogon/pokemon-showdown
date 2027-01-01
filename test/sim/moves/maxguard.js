@@ -50,7 +50,7 @@ describe('Max Guard', () => {
 		assert.statStage(sunflora, 'spd', 0, 'should block magneticflux');
 		assert.statStage(tsareena, 'atk', 1, 'should not have changed from +1 (intrepidsword) to 0 (psychup)');
 
-		sunflora.volatiles.stall.counter = 1;
+		sunflora.volatiles.get('stall').counter = 1;
 		battle.makeChoices('move sleeptalk, move gearup', 'move teatime, move sleeptalk');
 		assert.statStage(sunflora, 'atk', 0, 'should block gearup');
 		assert.statStage(sunflora, 'spa', 0, 'should block gearup');
