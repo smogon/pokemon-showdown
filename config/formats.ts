@@ -458,7 +458,7 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		column: 2,
 	},
 	{
-		name: "[Gen 9] Random Roulette b12p6 Shared Power",
+		name: "[Gen 9] Random Roulette Shared Power (B12P6)",
 		desc: `Pick your own team in a random generation with Shared Power added! [Gen 3] Random Battle - [Gen 9] Random Battle.`,
 		mod: 'randomroulette',
 		team: 'random',
