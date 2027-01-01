@@ -45,7 +45,7 @@ export class PrefixManager {
 		}
 		if (data.length) {
 			for (const entry of data) {
-				if (Config.forcedprefixes.includes(entry)) continue;
+				if (Config.forcedprefixes.some((x: AnyObject) => x.prefix === entry.prefix && x.type === entry.type)) continue;
 				Config.forcedprefixes.push(entry);
 			}
 		}
