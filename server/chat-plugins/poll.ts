@@ -685,6 +685,7 @@ export const commands: Chat.ChatCommands = {
 export const pages: Chat.PageTable = {
 	pollqueue(args, user) {
 		const room = this.requireRoom();
+		this.checkCan('mute', null, room);
 
 		let buf = `<div class="pad"><strong>${this.TL`Queued polls:`}</strong>`;
 		buf += `<button class="button" name="send" value="/join view-pollqueue-${room.roomid}" style="float: right">`;
