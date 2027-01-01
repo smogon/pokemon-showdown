@@ -329,7 +329,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		natDexTier: "RU",
 	},
 	ninetalesalola: {
-		tier: "OU",
+		tier: "(OU)",
 		doublesTier: "DOU",
 		natDexTier: "RU",
 	},
@@ -1795,7 +1795,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		tier: "LC",
 	},
 	pelipper: {
-		tier: "OU",
+		tier: "(OU)",
 		doublesTier: "DOU",
 		natDexTier: "OU",
 	},
@@ -3534,7 +3534,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		tier: "LC",
 	},
 	bisharp: {
-		tier: "OU",
+		tier: "(OU)",
 		doublesTier: "(DUU)",
 		natDexTier: "RUBL",
 	},
@@ -4101,7 +4101,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		natDexTier: "UUBL",
 	},
 	volcanion: {
-		tier: "OU",
+		tier: "(OU)",
 		doublesTier: "DOU",
 		natDexTier: "RU",
 	},
@@ -4892,7 +4892,7 @@ export const FormatsData: import('../../../sim/dex-species').ModdedSpeciesFormat
 		tier: "LC",
 	},
 	barraskewda: {
-		tier: "OU",
+		tier: "(OU)",
 		doublesTier: "(DUU)",
 		natDexTier: "RU",
 	},
