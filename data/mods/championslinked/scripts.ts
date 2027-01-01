@@ -352,6 +352,9 @@ export const Scripts: ModdedBattleScriptsData = {
 		return action.pokemon!.getLocOf(randomTarget);
 	},
 	actions: {
+		canTerastallize(pokemon) {
+			return null;
+		},
 		runMove(moveOrMoveName, pokemon, targetLoc, options) {
 			pokemon.activeMoveActions++;
 			const zMove = options?.zMove;
