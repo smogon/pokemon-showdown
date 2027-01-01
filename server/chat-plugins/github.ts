@@ -135,7 +135,7 @@ export const GitHub = new class {
 	}
 	isGitbanned(result: PullRequest) {
 		if (!gitData.bans) return false;
-		return gitData.bans[result.sender.login] || gitData.bans[result.pull_request.user.login];
+		return gitData.bans[toID(result.sender.login)] || gitData.bans[toID(result.pull_request.user.login)];
 	}
 	isRateLimited(prNumber: number) {
 		if (this.updates[prNumber]) {
