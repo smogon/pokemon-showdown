@@ -352,6 +352,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		return action.pokemon!.getLocOf(randomTarget);
 	},
 	actions: {
+		inherit: true,
 		runMove(moveOrMoveName, pokemon, targetLoc, options) {
 			pokemon.activeMoveActions++;
 			const zMove = options?.zMove;
@@ -495,6 +496,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		},
 	},
 	queue: {
+		inherit: true,
 		resolveAction(action, midTurn = false) {
 			if (!action) throw new Error(`Action not passed to resolveAction`);
 			if (action.choice === 'pass') return [];
@@ -640,6 +642,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		},
 	},
 	pokemon: {
+		inherit: true,
 		moveUsed(move, targetLoc) {
 			this.lastMove = move;
 			this.moveThisTurn = move.id;
