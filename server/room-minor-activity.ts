@@ -107,6 +107,7 @@ export abstract class MinorActivity {
 	endTimer() {
 		if (!this.timeout) return false;
 		clearTimeout(this.timeout);
+		this.timeout = null;
 		this.timeoutMins = 0;
 		this.timerEnd = 0;
 		return true;
