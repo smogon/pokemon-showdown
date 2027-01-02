@@ -1958,9 +1958,11 @@ export class TeamValidator {
 		}
 
 		if (nonexistentCheck) {
+			const isChampions = dex.currentMod.startsWith('champions');
 			if (thing.isNonstandard === 'Unobtainable') {
 				if (thing.effectType === 'Move') {
-					return `${displayName} is not obtainable without hacking or glitches${dex.gen >= 9 && thing.gen < dex.gen ? ` in Gen ${dex.gen}` : ``}.`;
+					return `${displayName} is not obtainable without hacking or glitches` +
+						`${dex.gen >= 9 && thing.gen < dex.gen ? ` in ${isChampions ? 'Pokémon Champions' : `Gen ${dex.gen}`}` : ``}.`;
 				}
 				return `${displayName} is not obtainable without hacking or glitches.`;
 			}
@@ -1974,7 +1976,7 @@ export class TeamValidator {
 			if (thing.effectType === 'Move' && thing.isNonstandard === 'Gmax') {
 				return `${displayName} is a placeholder for the Gigantamax version of ${thing.isMax as string}. It can't actually exist on a normal moveset.`;
 			}
-			if (thing.isNonstandard === 'Past' || thing.isNonstandard === 'Future') {
+			if (thing.isNonstandard === 'Past' || thing.isNonstandard === 'Future' && !isChampions) {
 				return `${displayName} does not exist in Gen ${dex.gen}.`;
 			}
 			if (thing.isNonstandard === 'CAP') {
@@ -1986,7 +1988,7 @@ export class TeamValidator {
 			if (thing.isNonstandard === 'Legends') {
 				return `${displayName} does not exist in this game, only in Pokémon Legends: Arceus/Z-A.`;
 			}
-			return `${displayName} does not exist in this game.`;
+			return `${displayName} does not exist in ${isChampions ? 'Pokémon Champions' : 'this game'}.`;
 		}
 		if (nonexistentCheck === '') return null;
 		return undefined;
@@ -2110,7 +2112,7 @@ export class TeamValidator {
 			banReason = ruleTable.check('nonexistent', setHas);
 			if (banReason) {
 				if (['Past', 'Future'].includes(ability.isNonstandard)) {
-					return `${set.name}'s ability ${ability.name} does not exist in Gen ${dex.gen}.`;
+					return `${set.name}'s ability ${ability.name} does not exist in ${dex.currentMod.startsWith('champions') ? 'Pokémon Champions' : `Gen ${dex.gen}`}.`;
 				}
 				return `${set.name}'s ability ${ability.name} does not exist in this game.`;
 			}
