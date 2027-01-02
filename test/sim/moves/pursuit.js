@@ -396,6 +396,21 @@ describe(`Pursuit`, () => {
 			battle.makeChoices('', 'switch 3');
 			assert.false.fullHP(deoxys);
 		});
+
+		it(`should record intercepted Pursuit for Encore`, () => {
+			battle = common.gen(4).createBattle([[
+				{ species: 'Furret', moves: ['pursuit', 'tackle', 'splash'] },
+			], [
+				{ species: 'Snorlax', moves: ['splash'] },
+				{ species: 'Deoxys', moves: ['encore'] },
+			]]);
+			const furret = battle.p1.active[0];
+			battle.makeChoices('move tackle', 'move splash');
+			battle.makeChoices('move pursuit', 'switch 2');
+
+			battle.makeChoices('move splash', 'move encore');
+			assert.equal(furret.volatiles['encore']?.move, 'pursuit');
+		});
 	});
 
 	describe(`[Gen 3]`, () => {
@@ -444,6 +459,21 @@ describe(`Pursuit`, () => {
 			const furret = battle.p1.pokemon[1];
 			assert.bounded(furret.maxhp - furret.hp, [25, 30]);
 		});
+
+		it(`should preserve the previous move for Encore on interception`, () => {
+			battle = common.gen(3).createBattle([[
+				{ species: 'Furret', moves: ['pursuit', 'tackle', 'splash'] },
+			], [
+				{ species: 'Snorlax', moves: ['splash'] },
+				{ species: 'Deoxys', moves: ['encore'] },
+			]]);
+			const furret = battle.p1.active[0];
+			battle.makeChoices('move tackle', 'move splash');
+			battle.makeChoices('move pursuit', 'switch 2');
+
+			battle.makeChoices('move splash', 'move encore');
+			assert.equal(furret.volatiles['encore']?.move, 'tackle');
+		});
 	});
 
 	describe(`[Gen 2]`, () => {
@@ -489,6 +519,21 @@ describe(`Pursuit`, () => {
 			assert.equal(battle.p1.active[0].status, 'par');
 			battle.makeChoices('move pursuit', 'switch 2');
 			assert.fullHP(jolteon);
+		});
+
+		it(`should record intercepted Pursuit for Encore`, () => {
+			battle = common.gen(2).createBattle([[
+				{ species: 'Furret', moves: ['pursuit', 'tackle', 'splash'] },
+			], [
+				{ species: 'Snorlax', moves: ['splash'] },
+				{ species: 'Deoxys', moves: ['encore'] },
+			]]);
+			const furret = battle.p1.active[0];
+			battle.makeChoices('move tackle', 'move splash');
+			battle.makeChoices('move pursuit', 'switch 2');
+
+			battle.makeChoices('move splash', 'move encore');
+			assert.equal(furret.volatiles['encore']?.move, 'pursuit');
 		});
 	});
 });

@@ -674,6 +674,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 					this.add('-heal', target, target.getHealth, '[from] move: Healing Wish');
 					target.side.removeSlotCondition(target, 'healingwish');
 					target.lastMove = this.lastMove;
+					target.lastMoveSketch = target.lastMove;
 				} else {
 					target.switchFlag = true;
 				}
@@ -1103,7 +1104,7 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 				}
 				const move = this.dex.getActiveMove('pursuit');
 				source.deductPP(move.id);
-				source.moveUsed(move, pokemon.position);
+				source.lastMove = move;
 				if (this.actions.useMove(move, source, { target: pokemon, sourceEffect: this.effectState.sourceEffect }) &&
 					source.getItem().isChoice) {
 					source.addVolatile('choicelock');
@@ -1213,15 +1214,15 @@ export const Moves: import('../../../sim/dex-moves').ModdedMoveDataTable = {
 			failcopycat: 1, failinstruct: 1, failmimic: 1, nosketch: 1,
 		},
 		onHit(target, source) {
-			if (source.transformed || !target.lastMove || target.volatiles['substitute']) {
+			if (source.transformed || !target.lastMoveSketch || target.volatiles['substitute']) {
 				return false;
 			}
-			if (target.lastMove.flags['nosketch'] || source.moves.includes(target.lastMove.id)) {
+			if (target.lastMoveSketch.flags['nosketch'] || source.moves.includes(target.lastMoveSketch.id)) {
 				return false;
 			}
 			const sketchIndex = source.moves.indexOf('sketch');
 			if (sketchIndex < 0) return false;
-			const move = this.dex.moves.get(target.lastMove.id);
+			const move = this.dex.moves.get(target.lastMoveSketch.id);
 			const sketchedMove = {
 				move: move.name,
 				id: move.id,

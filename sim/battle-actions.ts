@@ -123,14 +123,20 @@ export class BattleActions {
 				// if a pokemon is forced out by Whirlwind/etc or Eject Button/Pack, it can't use its chosen move
 				this.battle.queue.cancelAction(oldActive);
 
-				let newMove = null;
-				if (this.battle.gen === 4 && sourceEffect) {
-					newMove = oldActive.lastMove;
+				let lastMove = null;
+				let lastMoveSketch = null;
+				if (sourceEffect) {
+					if (this.battle.gen === 3) lastMoveSketch = oldActive.lastMoveSketch;
+					if (this.battle.gen === 4) {
+						lastMove = oldActive.lastMove;
+						lastMoveSketch = oldActive.lastMoveSketch;
+					}
 				}
 				if (switchCopyFlag) {
 					pokemon.copyVolatileFrom(oldActive, switchCopyFlag);
 				}
-				if (newMove) pokemon.lastMove = newMove;
+				if (lastMove) pokemon.lastMove = lastMove;
+				if (lastMoveSketch) pokemon.lastMoveSketch = lastMoveSketch;
 				oldActive.clearVolatile();
 			}
 		}
@@ -313,6 +319,8 @@ export class BattleActions {
 		if (!willTryMove) {
 			this.battle.runEvent('MoveAborted', pokemon, target, move);
 			this.battle.clearActiveMove(true);
+			// clear Copycat's flag
+			if (this.battle.gen <= 4) this.battle.lastMove = null;
 			// The event 'BeforeMove' could have returned false or null
 			// false indicates that this counts as a move failing for the purpose of calculating Stomping Tantrum's base power
 			// null indicates the opposite, as the Pokemon didn't have an option to choose anything
@@ -339,6 +347,8 @@ export class BattleActions {
 				if (!pokemon.deductPP(baseMove, null, target) && (move.id !== 'struggle')) {
 					this.battle.add('cant', pokemon, 'nopp', move);
 					this.battle.clearActiveMove(true);
+					// The Gen 4 no-PP script records the attempted move
+					if (this.battle.gen === 4) this.battle.lastMove = move;
 					pokemon.moveThisTurnResult = false;
 					return;
 				}
@@ -452,7 +462,9 @@ export class BattleActions {
 		if (sourceEffect && ['instruct', 'custapberry'].includes(sourceEffect.id)) sourceEffect = null;
 
 		let move = this.dex.getActiveMove(moveOrMoveName);
-		pokemon.lastMoveUsed = move;
+		if (!(this.battle.gen === 4 && target?.pursuitActivated)) {
+			pokemon.lastMoveUsed = move;
+		}
 		if (move.id === 'weatherball' && zMove) {
 			// Z-Weather Ball only changes types if it's used directly,
 			// not if it's called by Z-Sleep Talk or something.
