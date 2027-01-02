@@ -1,6 +1,7 @@
 "use strict";
 
 const fs = require("fs");
+const path = require("path");
 const child_process = require("child_process");
 const esbuild = require('esbuild');
 
@@ -10,7 +11,7 @@ const copyOverDataJSON = (file = 'data') => {
 		if (fs.statSync(`${file}/${f}`).isDirectory()) {
 			copyOverDataJSON(`${file}/${f}`);
 		} else if (f.endsWith('.json')) {
-			fs.copyFileSync(`${file}/${f}`, require('path').resolve('dist', `${file}/${f}`));
+			fs.copyFileSync(`${file}/${f}`, path.resolve('dist', `${file}/${f}`));
 		}
 	}
 };
@@ -41,9 +42,42 @@ const findFilesForPath = path => {
 	return out;
 };
 
+// Prunes anything in dist/ whose source was deleted since last build.
+const removeStaleOutput = (sources, dir = 'dist') => {
+	const outputs = ['.js', '.js.map', '.d.ts', '.d.ts.map'];
+	const built = new Set();
+	for (const source of sources) {
+		if (source.endsWith('.d.ts')) continue;
+		const stem = path.join(dir, source.replace(/\.tsx?$/, ''));
+		for (const ext of outputs) built.add(stem + ext);
+	}
+
+	const shouldKeep = file => (
+		built.has(file) ||
+		fs.existsSync(path.relative(dir, file)) ||
+		file.endsWith('.tsbuildinfo')
+	);
+
+	const prune = cur => {
+		for (const entry of fs.readdirSync(cur, { withFileTypes: true })) {
+			const file = path.join(cur, entry.name);
+			if (entry.isDirectory()) {
+				prune(file);
+				if (!fs.readdirSync(file).length) fs.rmdirSync(file);
+			} else if (!shouldKeep(file)) {
+				fs.rmSync(file, { force: true });
+			}
+		}
+	};
+	if (fs.existsSync(dir)) prune(dir);
+};
+
 exports.transpile = decl => {
+	const files = findFilesForPath('./');
+	const saveDist = ['--save-dist', 'save-dest', '--savedist', 'savedist'].includes(process.argv[2]);
+	if (!saveDist) removeStaleOutput(files);
 	esbuild.buildSync({
-		entryPoints: findFilesForPath('./'),
+		entryPoints: files,
 		outdir: './dist',
 		outbase: '.',
 		format: 'cjs',
