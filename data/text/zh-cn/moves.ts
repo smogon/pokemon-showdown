@@ -3261,6 +3261,7 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 
 		start: "  {POKEMON}的回复行为被封住了！",
 		end: "  {POKEMON}的回复封锁的效果消失了！",
+		block: "  {POKEMON}的回复行为被封住了！",
 		cant: "{POKEMON}因回复封锁而无法使出{MOVE}！",
 		fail: "  但是，对于{POKEMON}没有起到效果！",
 	},

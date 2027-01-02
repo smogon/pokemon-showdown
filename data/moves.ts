@@ -5831,20 +5831,17 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1, reflectable: 1, heal: 1, allyanim: 1, metronome: 1 },
 		onHit(target, source) {
-			let success = false;
-			if (this.field.isTerrain('grassyterrain')) {
-				success = !!this.heal(this.modify(target.baseMaxhp, 0.667));
-			} else {
-				success = !!this.heal(Math.ceil(target.baseMaxhp * 0.5));
-			}
-			if (success && !target.isAlly(source)) {
-				target.staleness = 'external';
-			}
-			if (!success) {
-				this.add('-fail', target, 'heal');
+			const amount = this.field.isTerrain('grassyterrain') ?
+				this.modify(target.baseMaxhp, 0.667) : Math.ceil(target.baseMaxhp * 0.5);
+			const healed = this.heal(amount);
+			if (!healed) {
+				if (healed !== null) this.add('-fail', target, 'heal');
 				return this.NOT_FAIL;
 			}
-			return success;
+			if (!target.isAlly(source)) {
+				target.staleness = 'external';
+			}
+			return true;
 		},
 		target: "normal",
 		type: "Fairy",
@@ -8329,11 +8326,22 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 			},
 			onTryHeal(damage, target, source, effect) {
 				if (effect && (effect.id === 'zpower' || (effect as Move).isZ)) return damage;
-				if (source && target !== source && target.hp !== target.maxhp && effect.name === "Pollen Puff") {
-					this.attrLastMove('[still]');
-					// FIXME: Wrong error message, correct one not supported yet
-					this.add('cant', source, 'move: Heal Block', effect);
-					return null;
+				if (target.hp !== target.maxhp) {
+					if (effect?.effectType === 'Move') {
+						if (effect.target !== 'allies') {
+							this.add('-block', target, 'move: Heal Block', effect);
+							return null;
+						}
+					} else if (effect?.effectType === 'Ability') {
+						if (source && source !== target) {
+							this.add('-block', target, 'move: Heal Block', effect, `[of] ${source}`);
+						} else {
+							this.add('-block', target, 'move: Heal Block', effect);
+						}
+						return null;
+					} else if (!(effect?.effectType === 'Item' && effect.isBerry)) {
+						this.add('-block', target, 'move: Heal Block');
+					}
 				}
 				return false;
 			},
@@ -8412,20 +8420,17 @@ export const Moves: import('../sim/dex-moves').MoveDataTable = {
 		priority: 0,
 		flags: { protect: 1, reflectable: 1, distance: 1, heal: 1, allyanim: 1, metronome: 1, pulse: 1 },
 		onHit(target, source) {
-			let success = false;
-			if (source.hasAbility('megalauncher')) {
-				success = !!this.heal(this.modify(target.baseMaxhp, 0.75));
-			} else {
-				success = !!this.heal(Math.ceil(target.baseMaxhp * 0.5));
-			}
-			if (success && !target.isAlly(source)) {
-				target.staleness = 'external';
-			}
-			if (!success) {
-				this.add('-fail', target, 'heal');
+			const amount = source.hasAbility('megalauncher') ?
+				this.modify(target.baseMaxhp, 0.75) : Math.ceil(target.baseMaxhp * 0.5);
+			const healed = this.heal(amount);
+			if (!healed) {
+				if (healed !== null) this.add('-fail', target, 'heal');
 				return this.NOT_FAIL;
 			}
-			return success;
+			if (!target.isAlly(source)) {
+				target.staleness = 'external';
+			}
+			return true;
 		},
 		target: "any",
 		type: "Psychic",

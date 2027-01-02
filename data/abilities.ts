@@ -491,7 +491,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	},
 	cheekpouch: {
 		onEatItem(item, pokemon) {
-			this.heal(pokemon.baseMaxhp / 3);
+			this.heal(pokemon.baseMaxhp / 3, pokemon, pokemon);
 		},
 		flags: {},
 		name: "Cheek Pouch",
@@ -1098,7 +1098,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	dryskin: {
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Water') {
-				if (!this.heal(target.baseMaxhp / 4)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Dry Skin');
 				}
 				return null;
@@ -1133,7 +1133,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	eartheater: {
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Ground') {
-				if (!this.heal(target.baseMaxhp / 4)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Earth Eater');
 				}
 				return null;
@@ -5351,7 +5351,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	voltabsorb: {
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Electric') {
-				if (!this.heal(target.baseMaxhp / 4)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Volt Absorb');
 				}
 				return null;
@@ -5374,7 +5374,7 @@ export const Abilities: import('../sim/dex-abilities').AbilityDataTable = {
 	waterabsorb: {
 		onTryHit(target, source, move) {
 			if (target !== source && move.type === 'Water') {
-				if (!this.heal(target.baseMaxhp / 4)) {
+				if (this.heal(target.baseMaxhp / 4, target, target) === false) {
 					this.add('-immune', target, '[from] ability: Water Absorb');
 				}
 				return null;

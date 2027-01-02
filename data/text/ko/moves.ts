@@ -3250,6 +3250,7 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 
 		start: "  {POKEMON} 회복 동작을 봉인당했다!",
 		end: "  {POKEMON}의 회복봉인 효과가 사라졌다!",
+		block: "  {POKEMON} 회복 동작을 봉인당했다!",
 		cant: "{POKEMON:topic} 회복봉인 때문에 {MOVE:object} 쓸 수 없다!",
 		fail: "  그러나 {POKEMON}에게는 실패하고 말았다!",
 	},

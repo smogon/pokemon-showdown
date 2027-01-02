@@ -2974,6 +2974,7 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 
 		start: "  {POKEMON} was prevented from healing!",
 		end: "  {POKEMON} is no longer prevented from healing!",
+		block: "  {POKEMON} was prevented from healing!",
 		cant: "{POKEMON} is prevented from healing, so it can't use {MOVE}!",
 		fail: "  But it failed to affect {POKEMON}!",
 	},

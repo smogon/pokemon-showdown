@@ -3257,6 +3257,7 @@ export const MovesText: { [id: IDEntry]: MoveText } = {
 
 		start: "  ¡{POKEMON} no puede curarse!",
 		end: "  ¡{POKEMON} ya puede curarse!",
+		block: "  ¡{POKEMON} no puede curarse!",
 		cant: "¡{POKEMON} no puede usar {MOVE} porque se ha anulado la curación!",
 		fail: "  Pero no ha afectado a {POKEMON}...",
 	},
