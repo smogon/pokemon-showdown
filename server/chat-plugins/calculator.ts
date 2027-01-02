@@ -104,7 +104,9 @@ function solveRPN(rpn: string[]): [number, number] {
 			if (!resultStack.length) throw new SyntaxError(`Unknown syntax error`);
 			resultStack.push(-resultStack.pop()!);
 		} else if (!"^%*/+-".includes(token)) {
-			if (token.endsWith('h')) {
+			if (/^0[xbo]/.test(token)) {
+				// Already prefixed; a trailing 'b' would be a hexadecimal digit
+			} else if (token.endsWith('h')) {
 				// Convert h suffix for hexadecimal to 0x prefix
 				token = `0x${token.slice(0, -1)}`;
 			} else if (token.endsWith('o')) {
@@ -181,7 +183,8 @@ export const commands: Chat.ChatCommands = {
 			if (!base) base = inferredBase;
 			let baseResult = '';
 			if (Number.isFinite(result) && base !== 10) {
-				baseResult = `${BASE_PREFIXES[base]}${result.toString(base).toUpperCase()}`;
+				const sign = result < 0 ? '-' : '';
+				baseResult = `${sign}${BASE_PREFIXES[base]}${Math.abs(result).toString(base).toUpperCase()}`;
 				if (baseResult === expression) baseResult = '';
 			}
 			let resultStr = '';
