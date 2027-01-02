@@ -36,6 +36,14 @@ export const Items: import('../../../sim/dex-items').ModdedItemDataTable = {
 		inherit: true,
 		isNonstandard: "Past",
 	},
+	galaricacuff: {
+		inherit: true,
+		isNonstandard: "Unobtainable",
+	},
+	galaricawreath: {
+		inherit: true,
+		isNonstandard: "Unobtainable",
+	},
 	lovesweet: {
 		inherit: true,
 		isNonstandard: "Past",
