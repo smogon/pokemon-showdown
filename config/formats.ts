@@ -495,8 +495,8 @@ export const Formats: import('../sim/dex-formats').FormatList = [
 		ruleset: ['Standard OMs'],
 		banlist: [
 			'Absol-Mega-Z', 'Alakazam-Mega', 'Baxcalibur', 'Blastoise-Mega', 'Blaziken-Mega', 'Gengar-Mega', 'Lucario-Mega', 'Lucario-Mega-Z', 'Palafin', 'Raichu-Mega-Y',
-			'Salamence-Mega', 'Starmie-Mega', 'Volcarona', 'Chlorophyll', 'Moody', 'Sand Rush', 'Slush Rush', 'Speed Boost', 'Swift Swim', 'Unburden', 'King\'s Rock', 'Quick Claw',
-			'Baton Pass', 'Last Respects', 'Shed Tail',
+			'Raichu-Alola', 'Salamence-Mega', 'Starmie-Mega', 'Swampert-Mega', 'Volcarona', 'Chlorophyll', 'Moody', 'Sand Rush', 'Slush Rush', 'Speed Boost', 'Swift Swim',
+			'Unburden', 'King\'s Rock', 'Quick Claw', 'Baton Pass', 'Last Respects', 'Shed Tail',
 		],
 		restricted: [
 			'Assurance', 'Baneful Bunker', 'Bounce', 'Copycat', 'Detect', 'Dig', 'Dive', 'Encore', 'Endeavor', 'Fake Out', 'Fly', 'Imprison', 'Nasty Plot',
