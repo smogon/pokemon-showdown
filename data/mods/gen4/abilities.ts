@@ -235,7 +235,10 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 		inherit: true,
 		onSwitchInPriority: 10,
 		onStart(pokemon) {
-			const activated = pokemon.adjacentFoes().some(target => (
+			const foes = pokemon.adjacentFoes();
+			if (!foes.length) return;
+
+			const activated = foes.some(target => (
 				!(target.volatiles['substitute'] || target.volatiles['substitutebroken']?.move === 'uturn')
 			));
 
@@ -245,7 +248,7 @@ export const Abilities: import('../../../sim/dex-abilities').ModdedAbilityDataTa
 			}
 			this.add('-ability', pokemon, 'Intimidate', 'boost');
 
-			for (const target of pokemon.adjacentFoes()) {
+			for (const target of foes) {
 				if (target.volatiles['substitute']) {
 					this.add('-immune', target);
 				} else if (target.volatiles['substitutebroken']?.move === 'uturn') {
