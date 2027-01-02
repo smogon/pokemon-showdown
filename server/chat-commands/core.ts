@@ -1671,19 +1671,33 @@ export const commands: Chat.ChatCommands = {
 			return;
 		}
 		if (!target) throw new Chat.ErrorMessage(this.TL`Provide a valid format.`);
-		const originalFormat = Dex.formats.get(target);
+		let formatid = target;
+		if (target.includes('@@@')) {
+			try {
+				// the client is passing a custom rules string
+				formatid = Dex.formats.validate(target);
+			} catch (e: any) {
+				return this.popupReply(e.message);
+			}
+		}
+		const originalFormat = Dex.formats.get(formatid, true);
 		// Note: The default here of Anything Goes isn't normally hit; since the web client will send a default format
 		const format = originalFormat.effectType === 'Format' ? originalFormat : Dex.formats.get('Anything Goes');
 		if (format.effectType !== 'Format') return this.popupReply(this.TL`Please provide a valid format.`);
 
-		return TeamValidatorAsync.get(format.id).validateTeam(user.battleSettings.team, { user: user.id }).then(result => {
-			const matchMessage = (originalFormat === format ? "" : this.TL`The format '${originalFormat.name}' was not found.`);
-			if (result.startsWith('1')) {
-				connection.popup(`${(matchMessage ? matchMessage + "\n\n" : "")}${this.TL`Your team is valid for ${format.name}.`}`);
-			} else {
-				connection.popup(`${(matchMessage ? matchMessage + "\n\n" : "")}${this.TL`Your team was rejected for the following reasons:`}\n\n- ${result.slice(1).replace(/\n/g, '\n- ')}`);
-			}
-		});
+		// format.id drops the rules
+		const validatorFormat = format === originalFormat ? formatid : format.id;
+		return TeamValidatorAsync
+			.get(validatorFormat)
+			.validateTeam(user.battleSettings.team, { user: user.id })
+			.then(result => {
+				const matchMessage = (originalFormat === format ? "" : this.TL`The format '${originalFormat.name}' was not found.`);
+				if (result.startsWith('1')) {
+					connection.popup(`${(matchMessage ? matchMessage + "\n\n" : "")}${this.TL`Your team is valid for ${format.name}.`}`);
+				} else {
+					connection.popup(`${(matchMessage ? matchMessage + "\n\n" : "")}${this.TL`Your team was rejected for the following reasons:`}\n\n- ${result.slice(1).replace(/\n/g, '\n- ')}`);
+				}
+			});
 	},
 	vtmhelp: [`/vtm [format] - Validates your current team (set with /utm).`],
 
